@@ -240,7 +240,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </div>
 <div class="strip">
   <div class="a"><h2>Become a SEACARE Member</h2><p>Sign up to get updates and action alerts from SEACARE, working for healthy and resilient marine and coastal ecosystems across Tanzania.</p></div>
-  <div class="b"><div style="width:100%"><form class="sform" data-signup><input type="email" required placeholder="email address" aria-label="Email address"><button>Join Us</button></form><div class="smsg" aria-live="polite"></div></div></div>
+  <div class="b"><div style="width:100%"><form class="sform" data-signup><input type="email" name="email" required placeholder="email address" aria-label="Email address"><button>Join Us</button></form><div class="smsg" aria-live="polite"></div></div></div>
 </div>
 <div class="wrap">
   <div class="three">
@@ -575,11 +575,12 @@ a{color:var(--blue)}img{display:block;max-width:100%}
       <p><b>Media Inquiries</b><br>Email <a href="mailto:info@seacaretz.org">info@seacaretz.org</a> with the subject line "Media".</p>
     </div>
     <form class="jform" id="contactForm" style="margin-top:0">
-      <label>Name<input required autocomplete="name"></label>
-      <label>Email<input type="email" required autocomplete="email"></label>
-      <label class="full">Subject<select><option>General question</option><option>Membership</option><option>Volunteering</option><option>Donation pledge</option><option>Partnership</option><option>Media</option><option>School visit</option></select></label>
-      <label class="full">Message<textarea rows="5" required></textarea></label>
-      <div class="full"><button class="btn" type="submit">Prepare Message</button></div>
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label class="full">Subject<select name="topic"><option>General question</option><option>Membership</option><option>Volunteering</option><option>Donation pledge</option><option>Partnership</option><option>Media</option><option>School visit</option></select></label>
+      <label class="full">Message<textarea name="message" rows="5" required></textarea></label>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="full"><button class="btn" type="submit">Send Message</button></div>
       <div class="msg" id="contactMsg" aria-live="polite"></div>
     </form>
   </div>
@@ -636,7 +637,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
     <div>
       <h4>Become a Member</h4>
       <p>Sign up today to get updates and action alerts from SEACARE.</p>
-      <form class="sform" data-signup><input type="email" required placeholder="email address" aria-label="Email address"><button>Join</button></form>
+      <form class="sform" data-signup><input type="email" name="email" required placeholder="email address" aria-label="Email address"><button>Join</button></form>
       <div class="smsg" aria-live="polite" style="color:#bbb"></div>
       <h4 style="margin-top:26px">Show Your Support With a Gift</h4>
       <p>Mangroves, reefs and seagrass feed and protect Tanzania's coastal communities, and there is much more to be done.</p>
@@ -825,9 +826,24 @@ const reset=()=>{clearInterval(timer);if(!matchMedia('(prefers-reduced-motion:re
 addEventListener('keydown',e=>{if($('[data-view=home]').hidden||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'){go(cur+1);reset()}if(e.key==='ArrowLeft'){go(cur-1);reset()}if(e.key==='Escape')$$('.modal').forEach(m=>m.classList.remove('open'))});
 
 /* ---------- forms (no server yet: honest messages) ---------- */
-$$('[data-signup]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const m=f.parentElement.querySelector('.smsg');m.textContent='Thank you! Our mailing list opens once SEACARE completes registration. Until then, email info@seacaretz.org to be added.';f.reset()}));
-$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);const body=[...d.entries()].map(([k,v])=>({n:'Name',e:'Email',p:'Phone',c:'Category',r:'Region',i:'Interest',w:'Reason'}[k]+': '+v)).join('\n');const t=$('#joinMsg');t.innerHTML='Your application is ready. Copy it and send it to <b>info@seacaretz.org</b> or WhatsApp <b>+255 765 183 217</b>. <button type="button" class="btn" style="margin-top:10px;display:block">Copy Application</button>';t.querySelector('button').onclick=async ev=>{try{await navigator.clipboard.writeText('SEACARE membership application\n'+body);ev.target.textContent='Copied'}catch(_){ev.target.textContent='Copy not available - please select and copy manually'}}});
-$('#contactForm').addEventListener('submit',e=>{e.preventDefault();$('#contactMsg').innerHTML='Thank you. Please send your message to <b>info@seacaretz.org</b> or WhatsApp <b>+255 765 183 217</b>. Our online form will connect directly after launch.'});
+const FORM_URL='https://formsubmit.co/ajax/info@seacaretz.org';
+async function sendForm(form,subject,fields,msgEl,okText){
+ const btn=form.querySelector('button[type=submit],button:not([type])');const label=btn?btn.textContent:'';
+ if(btn){btn.disabled=true;btn.textContent='Sending...'}
+ msgEl.style.color='';msgEl.textContent='';
+ try{
+  const r=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({...fields,_subject:subject,_template:'table',_captcha:'false',_honey:(form.querySelector('[name=_honey]')||{}).value||''})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');
+  form.reset();msgEl.textContent=okText;
+ }catch(err){
+  msgEl.style.color='#c30d02';
+  msgEl.innerHTML='Sorry, your message could not be sent right now. Please email <a href="mailto:info@seacaretz.org">info@seacaretz.org</a> or WhatsApp +255 765 183 217.';
+ }finally{if(btn){btn.disabled=false;btn.textContent=label}}
+}
+$$('[data-signup]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const m=f.parentElement.querySelector('.smsg');sendForm(f,'New SEACARE mailing list sign-up',{email:f.elements['email'].value,form:'Mailing list sign-up',page:location.href},m,'Thank you! You are on the SEACARE mailing list.')}));
+$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);const L={n:'Full name',e:'Email',p:'Phone / WhatsApp',c:'Category',r:'Region / Island',i:'Area of interest',w:'Why join'};const o={form:'Membership application'};for(const[k,v]of d.entries()){if(L[k])o[L[k]]=v}o.email=d.get('e');sendForm(f,'New SEACARE membership application: '+(d.get('n')||''),o,$('#joinMsg'),'Thank you! Your application has been sent. We will contact you soon.')});
+$('#contactForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;sendForm(f,'SEACARE website: '+f.elements['topic'].value,{name:f.elements['name'].value,email:f.elements['email'].value,topic:f.elements['topic'].value,message:f.elements['message'].value,form:'Contact form'},$('#contactMsg'),'Thank you! Your message has been sent. We will reply soon.')});
 
 /* ---------- give widget ---------- */
 const AM=[[10000,'buys mangrove seedlings for a community planting day'],[25000,'supports a school ocean-literacy session'],[50000,'equips a volunteer for a turtle and beach monitoring season'],[100000,'helps a women\'s seaweed group with training and tools']];let mon=false,sel=1;
