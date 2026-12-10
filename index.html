@@ -614,11 +614,8 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .shield{display:flex;gap:16px;align-items:flex-start}
 .shield svg{flex:none;width:96px;height:96px}
 .shield ul li{font-size:13.5px;padding-left:16px;position:relative;margin-bottom:6px}
-.shield svg .seg{transition:stroke-width .25s,opacity .25s}
-.shield:has(li:hover) .seg{opacity:.35}
-.shield:has(.c0:hover) .s0,.shield:has(.c1:hover) .s1,.shield:has(.c2:hover) .s2,.shield:has(.c3:hover) .s3{opacity:1;stroke-width:13}
+.shield .hands{flex:none;width:110px;height:110px;transition:transform .8s ease}.shield:hover .hands{transform:rotate(20deg) scale(1.04)}
 .shield ul li{cursor:default;transition:color .2s}.shield ul li:hover{color:#fff}
-.shield svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 .shield ul li::before{content:"";position:absolute;left:0;top:6px;width:10px;height:10px;border-radius:50%;background:var(--dot,var(--blue))}
 .foot .sform{border-color:#3b3f44;background:#1b1d20;margin-bottom:6px}.foot .sform input{color:#fff}.foot .sform input::placeholder{color:#aaa}.foot .sform button{border-color:#3b3f44;color:var(--blue)}
 .fdon{display:block;background:#3b3f44;color:#8fd1ff!important;text-align:center;padding:14px;margin-top:8px}
@@ -646,8 +643,8 @@ a{color:var(--blue)}img{display:block;max-width:100%}
     <div>
       <h4>SEACARE's Commitments</h4>
       <div class="shield">
-        <svg viewBox="0 0 100 100" role="img" aria-label="Ring in four equal parts, one for each of SEACARE's four commitments"><circle class="seg s0" cx="50" cy="50" r="40" fill="none" stroke="#0a8fdc" stroke-width="10" stroke-linecap="round" stroke-dasharray="49.83 201.50" stroke-dashoffset="-6.50" transform="rotate(-90 50 50)"/><circle class="seg s1" cx="50" cy="50" r="40" fill="none" stroke="#3e9f3a" stroke-width="10" stroke-linecap="round" stroke-dasharray="49.83 201.50" stroke-dashoffset="-69.33" transform="rotate(-90 50 50)"/><circle class="seg s2" cx="50" cy="50" r="40" fill="none" stroke="#f26a1b" stroke-width="10" stroke-linecap="round" stroke-dasharray="49.83 201.50" stroke-dashoffset="-132.16" transform="rotate(-90 50 50)"/><circle class="seg s3" cx="50" cy="50" r="40" fill="none" stroke="#13a6a1" stroke-width="10" stroke-linecap="round" stroke-dasharray="49.83 201.50" stroke-dashoffset="-195.00" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="27" fill="#fff"/><image href="img/seacare-logo.png" x="25" y="25" width="50" height="50"/></svg>
-        <ul><li class="c0" style="--dot:#0a8fdc">Science-based</li><li class="c1" style="--dot:#3e9f3a">Community-led</li><li class="c2" style="--dot:#f26a1b">Inclusive and safe</li><li class="c3" style="--dot:#13a6a1">Non-partisan</li></ul>
+        <img class="hands" src="img/commitments-hands.png" alt="Five colourful hands joined in a circle, a symbol of working together" width="110" height="110">
+        <ul><li style="--dot:#33a4a5">Science-based</li><li style="--dot:#ec7115">Community-led</li><li style="--dot:#ffca00">Inclusive and safe</li><li style="--dot:#b3b400">Non-partisan</li></ul>
       </div>
       <p style="margin-top:14px"><a href="#accountability">Read our ethics &amp; accountability commitments &rsaquo;</a></p>
     </div>
