@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://seacaretz.org/sitemap.xml
+Sitemap: https://seacare.or.tz/sitemap.xml
