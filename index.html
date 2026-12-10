@@ -732,7 +732,7 @@ const P=[
  why:'Mangroves, reefs and seagrass are nurseries for fish, shields against storms and erosion, and stores of carbon. They are under pressure from cutting, pollution, destructive fishing and warming seas.',
  do:['Plan and support rehabilitation of mangroves, coral reefs, seagrass and other coastal habitats','Coordinate marine litter reduction, coastal clean-ups and pollution prevention','Support community-based ecosystem monitoring and responsible resource management','Promote evidence-based restoration methods with appropriate permits','Track environmental outcomes with the Research & Planning department','Support climate adaptation initiatives led by communities'],
  gal:['sustain-mangrove-restoration','conservation-turtle-monitoring','sustain-mangrove-3','conservation-turtle-1']},
-{id:'livelihoods',name:'Coastal Community Development & Livelihoods',short:'Coastal Livelihoods',img:'livelihood-shell-gatherers',hero:'livelihood-shell-gatherers',tag:'Healthy seas, thriving families',
+{id:'livelihoods',name:'Coastal Community Development & Livelihoods',short:'Coastal Livelihoods',img:'livelihood-fishers',hero:'livelihood-shell-gatherers',heroPos:'30%',tag:'Healthy seas, thriving families',
  intro:'We work with fishers, seaweed farmers, women, young people and other resource users to identify livelihood priorities and co-design projects that raise incomes while protecting the resources they depend on.',
  why:'Conservation only lasts when it works for the people who live closest to the sea. Coastal households need fair access to skills, finance and markets so sustainable choices are also the profitable ones.',
  do:['Work with communities to identify livelihood priorities and co-design projects','Support sustainable fisheries, seaweed farming, responsible aquaculture and ecotourism','Provide skills training, financial literacy, enterprise support and market linkages','Promote fair participation of women, youth, persons with disabilities and underserved groups','Assess social and economic outcomes alongside environmental ones','Make sure conservation activities reflect community needs and local knowledge'],
@@ -790,7 +790,7 @@ let pendingNote=null;
 
 /* ---------- programme page ---------- */
 function progHTML(p){const others=P.filter(o=>o.id!==p.id);return `
-<div class="phero"><img src="img/${p.hero}.jpg" alt=""><div><h1>${esc(p.short)}</h1><p>${esc(p.tag)}</p></div></div>
+<div class="phero"><img src="img/${p.hero}.jpg" alt="" style="object-position:center ${p.heroPos||'50%'}"><div><h1>${esc(p.short)}</h1><p>${esc(p.tag)}</p></div></div>
 <div class="wrap body"><div class="crumb"><a href="#home">Home</a> / <a href="#work">Our Work</a> / ${esc(p.short)}</div>
 <div class="grid2"><div><h2 style="margin-top:0">${esc(p.name)}</h2><p class="lead">${esc(p.intro)}</p><h3>Why It Matters</h3><p>${esc(p.why)}</p></div><img src="img/${p.img}.jpg" alt=""></div>
 <h2>What We Do</h2><ul class="ticks">${p.do.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
