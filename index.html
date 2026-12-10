@@ -154,29 +154,14 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .side{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;background:#c30d02;color:#fff;border-radius:6px 0 0 6px;padding:16px 13px 18px;text-decoration:none;box-shadow:-2px 2px 10px rgba(0,0,0,.25);transition:padding-right .35s,background .35s}
 .side span{writing-mode:vertical-rl;font:700 17px/1 var(--hd);letter-spacing:.14em;text-transform:uppercase}
 .side:hover,.side:focus-visible{background:#9e0a01;padding-right:21px}
-.fishy{position:absolute;top:-38px;left:50%;width:46px;height:40px;margin-left:-23px;animation:bob 2.6s ease-in-out infinite;pointer-events:none}
-.fishy .tail{transform-origin:31px 20px;animation:wag .5s ease-in-out infinite alternate}
-.fishy .fin{transform-origin:22px 17px;animation:wag .7s ease-in-out infinite alternate-reverse}
-.fishy .bub{animation:rise 2.6s ease-in infinite;opacity:0}
-.fishy .bub.b2{animation-delay:1.3s}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}
-@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(-4px,-22px);opacity:0}}
-.side:hover .fishy{animation-duration:1s}
+.hearts{position:absolute;left:50%;bottom:100%;width:0;height:0;pointer-events:none}
+.hearts i{position:absolute;left:0;bottom:0;width:var(--s);height:var(--s);margin-left:calc(var(--s) / -2);opacity:0;animation:floatup var(--d) ease-out forwards}
+.hearts i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+@keyframes floatup{0%{transform:translate(0,0) scale(.3);opacity:0}12%{opacity:1;transform:translate(calc(var(--x) * .15),-14px) scale(1)}60%{opacity:.95}100%{transform:translate(var(--x),-170px) scale(.85) rotate(var(--r));opacity:0}}
 @media(max-width:900px){.side{display:none}}
 </style>
 <a class="side" href="#give" aria-label="Donate">
-  <svg class="fishy" viewBox="0 0 46 40" aria-hidden="true">
-    <circle class="bub" cx="9" cy="14" r="2.2" fill="none" stroke="#8fd1ff" stroke-width="1.2"/>
-    <circle class="bub b2" cx="11" cy="17" r="1.6" fill="none" stroke="#8fd1ff" stroke-width="1.2"/>
-    <g class="tail"><path d="M30 20 L42 11 Q39 20 42 29 Z" fill="#f26a1b"/></g>
-    <ellipse cx="21" cy="20" rx="13" ry="9.5" fill="#f26a1b"/>
-    <path d="M14 13 Q17 20 14 27" stroke="#fff" stroke-width="2.2" fill="none" opacity=".9"/>
-    <path d="M22 11.5 Q24.5 20 22 28.5" stroke="#fff" stroke-width="2.2" fill="none" opacity=".9"/>
-    <g class="fin"><path d="M20 11 Q25 4 29 9 Q25 11 22 12 Z" fill="#d8560c"/></g>
-    <circle cx="12" cy="18" r="2.6" fill="#fff"/><circle cx="11.4" cy="18" r="1.3" fill="#142b58"/>
-    <path d="M8.5 22.5 Q10 23.5 11.5 22.8" stroke="#142b58" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-  </svg>
+  <span class="hearts" aria-hidden="true"></span>
   <span>Donate</span>
 </a>
 
@@ -707,7 +692,7 @@ a{color:#0672b8}
 .shield ul li{font-size:14.5px}
 .legal{font-size:14px;color:#aaa}
 .foot{font-size:15.5px}
-.fishy{margin-left:-28px}
+
 .sform input,.jform input,.jform select,.jform textarea{font-size:16px}
 @media(max-width:600px){
  body{font-size:16.5px}
@@ -850,6 +835,15 @@ function drawAmts(){$('#amts').innerHTML=AM.map((a,i)=>`<button type="button" cl
 $('#amts').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;drawAmts()}};
 $$('#freq button').forEach((b,i)=>b.onclick=()=>{mon=i===1;$$('#freq button').forEach((x,j)=>x.classList.toggle('on',j===i));drawAmts()});drawAmts();
 
+
+/* ---------- floating hearts on the Donate tab ---------- */
+{const box=document.querySelector('.side .hearts');const cols=['#c30d02','#ff3b5c','#ff7a90','#ffffff','#f26a1b'];
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const pop=()=>{if(!box||document.hidden||!box.offsetParent)return;const h=document.createElement('i');const s=12+Math.random()*12;
+  h.style.setProperty('--s',s+'px');h.style.setProperty('--x',(Math.random()*60-40)+'px');h.style.setProperty('--r',(Math.random()*50-25)+'deg');h.style.setProperty('--d',(2.2+Math.random()*1.6)+'s');
+  h.innerHTML='<svg viewBox="0 0 24 24"><path fill="'+cols[Math.random()*cols.length|0]+'" d="M12 21s-7.5-4.6-10-9.2C.4 8.6 2.3 4.5 6.2 4.5c2.2 0 3.6 1.2 4.4 2.5.4.6 2.4.6 2.8 0 .8-1.3 2.2-2.5 4.4-2.5 3.9 0 5.8 4.1 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+  box.appendChild(h);h.addEventListener('animationend',()=>h.remove())};
+ if(!still&&box){setInterval(pop,700);const side=document.querySelector('.side');let burst;side.addEventListener('mouseenter',()=>{burst=setInterval(pop,140)});side.addEventListener('mouseleave',()=>clearInterval(burst))}}
 /* ---------- menu, modals, search ---------- */
 $('#burger').onclick=()=>$('#mnav').classList.toggle('open');
 document.addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('modal'))e.target.closest('.modal').classList.remove('open')});
