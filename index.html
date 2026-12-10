@@ -3,8 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SEACARE | Protecting Tanzania's Coasts</title>
+<title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
+<meta name="description" content="SEACARE (Sustainable Ecosystems and Coastal Action, Research, Empowerment) is a Tanzanian non-profit protecting coral reefs, mangroves and seagrass while supporting coastal livelihoods across Mainland Tanzania and Zanzibar.">
+<meta name="keywords" content="SEACARE, SEACARE Tanzania, marine conservation Tanzania, Zanzibar, mangroves, coral reefs, coastal livelihoods, seaweed farming, fishers, NGO Tanzania">
+<meta name="author" content="SEACARE">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b2545">
+<link rel="canonical" href="https://seacaretz.org/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SEACARE">
+<meta property="og:url" content="https://seacaretz.org/">
+<meta property="og:title" content="SEACARE Tanzania | Protecting Tanzania's Coasts">
+<meta property="og:description" content="A Tanzanian non-profit for marine conservation, coastal livelihoods and marine research across Mainland Tanzania and Zanzibar.">
+<meta property="og:image" content="https://seacaretz.org/img/share-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SEACARE logo over a mangrove channel with the words Protecting Tanzania's coasts">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SEACARE Tanzania | Protecting Tanzania's Coasts">
+<meta name="twitter:description" content="Marine conservation, coastal livelihoods and research across Mainland Tanzania and Zanzibar.">
+<meta name="twitter:image" content="https://seacaretz.org/img/share-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"SEACARE","alternateName":"Sustainable Ecosystems and Coastal Action, Research, Empowerment","url":"https://seacaretz.org/","logo":"https://seacaretz.org/img/seacare-logo.png","description":"Tanzanian non-profit for marine conservation, coastal livelihoods, and marine research and planning across Mainland Tanzania and Zanzibar.","areaServed":["Mainland Tanzania","Zanzibar"],"founder":{"@type":"Person","name":"Ramadhani Yusufu Ndange"},"email":"ramadhanindange@yahoo.com","telephone":"+255765183217","address":{"@type":"PostalAddress","addressCountry":"TZ"}}</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -792,7 +817,7 @@ function route(){const h=(location.hash||'#home').slice(1);const p=P.find(x=>x.i
  if(p)$('#progView').innerHTML=progHTML(p);
  views.forEach(v=>v.hidden=v.dataset.view!==name);
  $('#mnav').classList.remove('open');window.scrollTo(0,0);
- document.title=(name==='home'?'SEACARE | Protecting Tanzania\'s Coasts':(p?p.short:(views.find(v=>v.dataset.view===name).querySelector('h1')||{}).textContent)+' | SEACARE');
+ document.title=(name==='home'?'SEACARE Tanzania | Marine Conservation & Coastal Livelihoods':(p?p.short:(views.find(v=>v.dataset.view===name).querySelector('h1')||{}).textContent)+' | SEACARE');
  if(name==='newsroom'&&pendingNote){showNote(pendingNote);pendingNote=null}else if(name==='newsroom')$('#noteFull').innerHTML='';
  $$('.modal').forEach(m=>m.classList.remove('open'));}
 addEventListener('hashchange',route);route();
