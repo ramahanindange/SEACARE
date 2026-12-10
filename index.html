@@ -848,8 +848,8 @@ $('#joinForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target
 $('#contactForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;sendForm(f,'SEACARE website: '+f.elements['topic'].value,{name:f.elements['name'].value,email:f.elements['email'].value,topic:f.elements['topic'].value,message:f.elements['message'].value,form:'Contact form'},$('#contactMsg'),'Thank you! Your message has been sent. We will reply soon.')});
 
 /* ---------- give widget ---------- */
-const AM=[[10000,'buys mangrove seedlings for a community planting day'],[25000,'supports a school ocean-literacy session'],[50000,'equips a volunteer for a turtle and beach monitoring season'],[100000,'helps a women\'s seaweed group with training and tools']];let mon=false,sel=1;
-function drawAmts(){$('#amts').innerHTML=AM.map((a,i)=>`<button type="button" class="${i===sel?'on':''}" data-i="${i}">TSh ${a[0].toLocaleString('en-US')}</button>`).join('');$('#impact').textContent=`TSh ${AM[sel][0].toLocaleString('en-US')}${mon?' a month':''} ${AM[sel][1]}${mon?', every month':''}. (Example uses of funds.)`}
+const AM=[[10,'buys mangrove seedlings for a community planting day'],[25,'supports a school ocean-literacy session'],[50,'equips a volunteer for a turtle and beach monitoring season'],[100,'helps a women\'s seaweed group with training and tools']];let mon=false,sel=1;
+function drawAmts(){$('#amts').innerHTML=AM.map((a,i)=>`<button type="button" class="${i===sel?'on':''}" data-i="${i}">US$${a[0].toLocaleString('en-US')}</button>`).join('');$('#impact').textContent=`US$${AM[sel][0].toLocaleString('en-US')}${mon?' a month':''} ${AM[sel][1]}${mon?', every month':''}. (Example uses of funds.)`}
 $('#amts').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;drawAmts()}};
 $$('#freq button').forEach((b,i)=>b.onclick=()=>{mon=i===1;$$('#freq button').forEach((x,j)=>x.classList.toggle('on',j===i));drawAmts()});drawAmts();
 
