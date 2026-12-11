@@ -166,6 +166,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </a>
 
 <main id="views">
+<video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="img/hero-reel-poster.jpg" aria-hidden="true"></video>
 
 <!-- ================= HOME ================= -->
 <section data-view="home">
@@ -185,19 +186,20 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:46px;height:46px;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:26px;cursor:pointer}
 .arr:hover{background:rgba(0,0,0,.5)}.arr.l{left:0}.arr.r{right:0}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
-.hero.vid-on .hero-video{opacity:1}
-.hero.vid-on .slide img{opacity:0;transition:opacity .8s}
-.hero.vid-on .slide::after{background:linear-gradient(rgba(0,20,40,.25),rgba(0,20,40,.5))}
+.vid-on .hero-video{opacity:1}
+.vid-on .hero .slide img{opacity:0;transition:opacity .8s}
+.vid-on .hero .slide::after{background:linear-gradient(rgba(0,20,40,.25),rgba(0,20,40,.5))}
 .hero{height:clamp(480px,86vh,860px)}
 .hero .slides{position:relative;z-index:1}
 /* video behind homepage content */
 .hero-video{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}
-.hero.vid-on{background:transparent}
+.vid-on .hero{background:transparent}
+.vid-on section[data-view]:not([data-view=home]){background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .glass{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .glass .pillars{background:rgba(243,247,250,.55)}
 .glass .three p,.glass .pillars span{color:#1f2933}
-.vid-page .feat>img{opacity:0}
-.vid-page .feat::before{background:rgba(5,90,146,.78)}
+.vid-on .feat>img{opacity:0}
+.vid-on .feat::before{background:rgba(5,90,146,.78)}
 .strip{display:grid;grid-template-columns:1fr 1fr}
 .strip .a{background:var(--green);color:#fff;text-align:center;padding:30px 40px}
 .strip .a h2{color:#fff;font-size:clamp(28px,3vw,38px);text-transform:uppercase}
@@ -244,7 +246,6 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 @media(max-width:760px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div class="hero">
-  <video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="img/hero-reel-poster.jpg" aria-hidden="true"></video>
   <div class="slides" id="slides">
     <div class="slide"><img src="img/p-river-field-aerial.jpg" alt="Aerial view of a winding river through green wetland beside a mown field and forest"><div><h1>Our Coasts Need You Today</h1><p>Your support helps SEACARE protect the mangroves, reefs and seagrass that sustain Tanzania's coastal communities.</p><a class="btn or" href="#give">Make Your Gift Today</a></div></div>
     <div class="slide"><img src="img/p-mangrove-planting.jpg" alt="Woman planting mangrove seedlings in tidal mud"><div><h2>Conservation That Works for People</h2><p>Healthy seas and strong coastal livelihoods belong together.</p><a class="btn" href="#livelihoods">See Our Livelihoods Work</a></div></div>
@@ -893,7 +894,7 @@ $('#q').oninput=drawQ;
 (function(){const v=document.getElementById('heroVideo');if(!v)return;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);v.src=innerWidth<820?'img/hero-reel-720.mp4':(w>2200&&px>2600&&!(navigator.connection&&navigator.connection.saveData)?'img/hero-reel-2160.mp4':'img/hero-reel-1080.mp4');
-v.addEventListener('playing',()=>{v.closest('.hero').classList.add('vid-on');v.closest('section').classList.add('vid-page')},{once:true});
+v.addEventListener('playing',()=>document.body.classList.add('vid-on'),{once:true});
 const p=v.play();if(p&&p.catch)p.catch(()=>{});})();
 </script>
 </body>
