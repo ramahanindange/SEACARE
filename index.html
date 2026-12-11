@@ -194,7 +194,20 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 /* video behind homepage content */
 .hero-video{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}
 .vid-on .hero{background:transparent}
-.vid-on section[data-view]:not([data-view=home]){background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.vid-on section[data-view]:not([data-view=home]){background:transparent}
+.vid-on section[data-view]>.wrap,.vid-on #progView>.wrap{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:0 0 0 100vmax rgba(255,255,255,.74);clip-path:inset(0 -100vmax)}
+.vid-on .phero{background:transparent}.vid-on .phero>img,.vid-on .phero>video{opacity:0}
+.vid-on .phero::after{background:linear-gradient(rgba(0,20,40,.3),rgba(0,20,40,.55))}
+.vid-on .strip .a{background:rgba(6,114,184,.78)}.vid-on .strip .b{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.vid-on .card{background:rgba(255,255,255,.55)}
+.vid-on .cta{background:rgba(11,37,69,.78)}
+.vid-on .help{background:rgba(234,245,255,.55)}
+.vid-on .quote,.vid-on .org .box,.vid-on .fnd,.vid-on .jform{background:rgba(243,247,250,.5)}
+.vid-on .note{background:rgba(255,246,238,.6)}
+.vid-on .ml-band div:nth-child(odd),.vid-on .tag-ml{background:rgba(26,143,62,.82)}.vid-on .ml-band div:nth-child(even){background:rgba(18,110,47,.82)}
+.vid-on .zn-band div:nth-child(odd),.vid-on .tag-zn{background:rgba(11,63,134,.82)}.vid-on .zn-band div:nth-child(even){background:rgba(7,45,99,.82)}
+.vid-on .foot{background:rgba(24,27,31,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vid-on .foot .sform{background:rgba(0,0,0,.3)}
 .glass{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .glass .pillars{background:rgba(243,247,250,.55)}
 .glass .three p,.glass .pillars span{color:#1f2933}
