@@ -287,7 +287,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </div>
 <div class="feat"><img src="img/u-coast-reef-aerial.jpg" alt=""><div class="wrap">
   <img class="ci" src="img/sustain-mangrove-restoration.jpg" alt="Person planting mangrove seedlings in shallow water">
-  <div><h4>Featured Programme</h4><h2>Restore the Coast, Feed the Community</h2><p>We are restoring mangroves, reefs and seagrass so they keep serving as nurseries for fish, <b>shields against storms</b> and a source of income for coastal families.</p><a class="btn" href="#conservation" style="background:#0a8fdc">Learn More</a></div>
+  <div><h4>Featured Programme</h4><h2>Restore the Coast, Feed the Community</h2><p>We are restoring mangroves, reefs and seagrass so they keep serving as nurseries for fish, <b>shields against storms</b> and a source of income for coastal families.</p><a class="btn pill" href="#conservation">Learn More</a></div>
   <div><h4>More Programmes</h4><ul><li><a href="#research">Research &amp; Planning</a></li><li><a href="#livelihoods">Coastal Livelihoods</a></li><li><a href="#education">Ocean Literacy</a></li><li><a href="#blue-economy">Blue Economy</a></li><li><a href="#fishers-wellbeing">Fishers' Wellbeing</a></li><li><a href="#work">View All</a></li></ul></div>
 </div></div>
 </section>
@@ -747,6 +747,15 @@ a{color:#0672b8}
  .circles{gap:22px 14px}
 }
 @media(max-width:360px){.brand b{font-size:21px}.btn{padding:14px 20px;font-size:17px}}
+/* pill buttons with arrow (Learn More / Read More) */
+.btn.out,.btn.pill{display:flex;align-items:center;justify-content:center;gap:16px;width:fit-content;max-width:100%;background:#0672b8;color:#fff;border:0;border-radius:999px;font:600 18px/1.2 Lato,Helvetica,Arial,sans-serif;text-transform:none;letter-spacing:0;padding:16px 30px;text-align:left;box-shadow:0 4px 14px rgba(6,114,184,.25);transition:background .2s,transform .2s}
+.btn.out::after,.btn.pill::after,.card span::after{content:"";flex:0 0 auto;width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+.btn.out:hover,.btn.pill:hover{background:#055a92;border:0;transform:translateY(-1px)}
+.btn.out:hover::after,.btn.pill:hover::after,.card:hover span::after{transform:translateX(4px)}
+.more{margin:36px auto 60px}
+.card span{display:inline-flex;align-items:center;gap:12px;width:fit-content;background:#0672b8;color:#fff!important;border-radius:999px;padding:10px 20px;font:600 15px/1.2 Lato,Helvetica,Arial,sans-serif}
+.card span::after{width:18px;height:18px}
+.card:hover span{background:#055a92}
 </style>
 <script>
 {
@@ -813,7 +822,7 @@ const L=[
 $('#objList').innerHTML=OBJ.map((o,i)=>`<li><b>${i+1}.</b> ${esc(o)}</li>`).join('');
 $('#values').innerHTML=VAL.map(v=>`<div class="card"><div><h3>${v[0]}</h3><p>${v[1]}</p></div></div>`).join('');
 $('#deptBoxes').innerHTML=P.filter(p=>!p.help).map(p=>`<div class="box"><h3>${esc(p.short)}</h3><p>Department</p></div>`).join('');
-$('#progCards').innerHTML=P.map(p=>`<a class="card" href="#${p.id}"><img src="img/${p.img}.jpg" alt=""><div><h3>${esc(p.name)}</h3><p>${esc(p.tag)}.</p><span>Learn More &rsaquo;</span></div></a>`).join('');
+$('#progCards').innerHTML=P.map(p=>`<a class="card" href="#${p.id}"><img src="img/${p.img}.jpg" alt=""><div><h3>${esc(p.name)}</h3><p>${esc(p.tag)}.</p><span>Learn More</span></div></a>`).join('');
 $('#homeNotes').innerHTML=N.map(n=>`<a href="#newsroom" data-note="${n.id}"><img src="img/${n.img}.jpg" alt=""><b>Story</b><span>${esc(n.t)}</span></a>`).join('');
 $('#noteCards').innerHTML=N.map(n=>`<a class="card" href="#newsroom" data-note="${n.id}"><img src="img/${n.img}.jpg" alt=""><div><h3>${esc(n.t)}</h3><p>${esc(n.x[0].slice(0,120))}...</p><span>Read Story &rsaquo;</span></div></a>`).join('');
 $('#lifeCards').innerHTML=L.map(l=>`<div class="card"><img src="img/${l[1]}.jpg" alt="${esc(l[0])}"><div><h3>${esc(l[0])}</h3><p>${esc(l[2])}</p></div></div>`).join('');
@@ -829,7 +838,7 @@ function progHTML(p){const others=P.filter(o=>o.id!==p.id);return `
 <h2>What We Do</h2><ul class="ticks">${p.do.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
 ${p.help?`<div class="help"><h3>Need someone to talk to? Unahitaji mtu wa kuzungumza naye?</h3><p>Call the <b>Afya Call Center on 199</b>, the Ministry of Health's free national helpline, which offers confidential health information and counselling, including for mental health. If someone is in immediate danger, call <b>112</b> (police) or <b>115</b> (ambulance).</p><p class="sm">SEACARE does not provide clinical treatment. We raise awareness, train community helpers and connect people with licensed health professionals.</p></div>`:''}
 <div class="gal">${p.gal.map(g=>`<img src="img/${g}.jpg" alt="" loading="lazy">`).join('')}</div>
-<h2>Other Programmes</h2><div class="cards">${others.map(o=>`<a class="card" href="#${o.id}"><img src="img/${o.img}.jpg" alt=""><div><h3>${esc(o.short)}</h3><p>${esc(o.tag)}.</p><span>Learn More &rsaquo;</span></div></a>`).join('')}</div></div>
+<h2>Other Programmes</h2><div class="cards">${others.map(o=>`<a class="card" href="#${o.id}"><img src="img/${o.img}.jpg" alt=""><div><h3>${esc(o.short)}</h3><p>${esc(o.tag)}.</p><span>Learn More</span></div></a>`).join('')}</div></div>
 <div class="cta"><h2>Support ${esc(p.short)}</h2><p>Your gift or your time helps this programme reach more coastal communities.</p><a class="btn or" href="#give">Donate</a><a class="btn" href="#join">Volunteer &amp; Join</a></div>`}
 
 /* ---------- router ---------- */
