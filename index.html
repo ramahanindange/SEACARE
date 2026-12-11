@@ -166,7 +166,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </a>
 
 <main id="views">
-<video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="img/hero-reel-poster.jpg?v=3" aria-hidden="true"></video>
+<video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="img/hero-reel-poster.jpg?v=4" aria-hidden="true"></video>
 
 <!-- ================= HOME ================= -->
 <section data-view="home">
@@ -915,7 +915,7 @@ $('#q').oninput=drawQ;
 <script>
 (function(){const v=document.getElementById('heroVideo');if(!v)return;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);v.src=innerWidth<820?'img/hero-reel-720.mp4?v=3':(w>2200&&px>2600&&!(navigator.connection&&navigator.connection.saveData)?'img/hero-reel-2160.mp4?v=3':'img/hero-reel-1080.mp4?v=3');
+const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);v.src=innerWidth<820?'img/hero-reel-720.mp4?v=4':(w>2200&&px>2600&&!(navigator.connection&&navigator.connection.saveData)?'img/hero-reel-2160.mp4?v=4':'img/hero-reel-1080.mp4?v=4');
 v.addEventListener('playing',()=>document.body.classList.add('vid-on'),{once:true});
 const p=v.play();if(p&&p.catch)p.catch(()=>{});})();
 </script>
