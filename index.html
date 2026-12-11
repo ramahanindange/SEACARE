@@ -190,6 +190,14 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .hero.vid-on .slide::after{background:linear-gradient(rgba(0,20,40,.25),rgba(0,20,40,.5))}
 .hero{height:clamp(480px,86vh,860px)}
 .hero .slides{position:relative;z-index:1}
+/* video behind homepage content */
+.hero-video{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}
+.hero.vid-on{background:transparent}
+.glass{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.glass .pillars{background:rgba(243,247,250,.55)}
+.glass .three p,.glass .pillars span{color:#1f2933}
+.vid-page .feat>img{opacity:0}
+.vid-page .feat::before{background:rgba(5,90,146,.78)}
 .strip{display:grid;grid-template-columns:1fr 1fr}
 .strip .a{background:var(--green);color:#fff;text-align:center;padding:30px 40px}
 .strip .a h2{color:#fff;font-size:clamp(28px,3vw,38px);text-transform:uppercase}
@@ -249,6 +257,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
   <div class="a"><h2>Become a SEACARE Member</h2><p>Sign up to get updates and action alerts from SEACARE, working for healthy and resilient marine and coastal ecosystems across Tanzania.</p></div>
   <div class="b"><div style="width:100%"><form class="sform" data-signup><input type="email" name="email" required placeholder="email address" aria-label="Email address"><button>Join Us</button></form><div class="smsg" aria-live="polite"></div></div></div>
 </div>
+<div class="glass">
 <div class="wrap">
   <div class="three">
     <div><h3>Who We Are</h3><p>SEACARE is a Tanzanian non-profit, non-partisan organisation dedicated to marine conservation, sustainability, coastal community livelihoods, and marine research and planning, across Mainland Tanzania and Zanzibar.</p><a class="btn out" href="#about">Get to Know SEACARE</a></div>
@@ -261,6 +270,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
   <a class="btn out more" href="#newsroom">Read More</a>
 </div>
 <div class="pillars"><div><b>6</b><span>Programme areas</span></div><div><b>12</b><span>Specific objectives in our constitution</span></div><div><b>2</b><span>Jurisdictions: Mainland Tanzania &amp; Zanzibar</span></div><div><b>1</b><span>Shared goal: thriving seas, thriving communities</span></div></div>
+</div>
 <div class="feat"><img src="img/u-coast-reef-aerial.jpg" alt=""><div class="wrap">
   <img class="ci" src="img/sustain-mangrove-restoration.jpg" alt="Person planting mangrove seedlings in shallow water">
   <div><h4>Featured Programme</h4><h2>Restore the Coast, Feed the Community</h2><p>We are restoring mangroves, reefs and seagrass so they keep serving as nurseries for fish, <b>shields against storms</b> and a source of income for coastal families.</p><a class="btn" href="#conservation" style="background:#0a8fdc">Learn More</a></div>
@@ -883,7 +893,7 @@ $('#q').oninput=drawQ;
 (function(){const v=document.getElementById('heroVideo');if(!v)return;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);v.src=innerWidth<820?'img/hero-reel-720.mp4':(w>2200&&px>2600&&!(navigator.connection&&navigator.connection.saveData)?'img/hero-reel-2160.mp4':'img/hero-reel-1080.mp4');
-v.addEventListener('playing',()=>v.closest('.hero').classList.add('vid-on'),{once:true});
+v.addEventListener('playing',()=>{v.closest('.hero').classList.add('vid-on');v.closest('section').classList.add('vid-page')},{once:true});
 const p=v.play();if(p&&p.catch)p.catch(()=>{});})();
 </script>
 </body>
