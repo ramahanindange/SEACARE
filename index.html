@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261211203256">
+<meta name="seacare-build" content="20261211205345">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -170,7 +170,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </a>
 
 <main id="views">
-<video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="img/hero-reel-poster.jpg?v=6" aria-hidden="true"></video>
+<video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="img/hero-reel-poster-s.jpg?v=7" aria-hidden="true"></video>
 
 <!-- ================= HOME ================= -->
 <section data-view="home">
@@ -919,9 +919,22 @@ $('#q').oninput=drawQ;
 </script>
 <script>
 (function(){const v=document.getElementById('heroVideo');if(!v)return;
+/* show the sunset still at once, so the page never falls back to the plain photos */
+v.poster='img/hero-reel-poster-s.jpg?v=7';document.body.classList.add('vid-on');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);v.src=innerWidth<820?'img/hero-reel-720.mp4?v=6':(w>2200&&px>2600&&!(navigator.connection&&navigator.connection.saveData)?'img/hero-reel-2160.mp4?v=6':'img/hero-reel-1080.mp4?v=6');
-v.addEventListener('playing',()=>document.body.classList.add('vid-on'),{once:true});
+const c=navigator.connection||{},dl=c.downlink||0,save=!!c.saveData,mob=innerWidth<820;
+const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);
+const V={s:'img/hero-reel-540.mp4?v=7',m:'img/hero-reel-720.mp4?v=6',l:'img/hero-reel-1080.mp4?v=6',x:'img/hero-reel-2160.mp4?v=6'};
+let pick;
+if(save||(dl&&dl<3))pick=V.s;                     /* slow internet: light version starts in seconds */
+else if(mob)pick=(dl&&dl>=6)?V.m:V.s;              /* phones */
+else if(dl>=10&&w>2200&&px>2600)pick=V.x;          /* fast + very sharp big screen: 4K */
+else if(dl>=6)pick=V.l;                            /* fast: full HD */
+else pick=V.m;                                     /* unknown or medium: HD 720p */
+v.src=pick;v.preload='auto';
+let ok=false;v.addEventListener('playing',()=>{ok=true},{once:true});
+/* if it has not started after 6 seconds, switch to the light version */
+setTimeout(()=>{if(!ok&&v.src.indexOf('540')<0){v.src=V.s;const q=v.play();if(q&&q.catch)q.catch(()=>{})}},6000);
 const p=v.play();if(p&&p.catch)p.catch(()=>{});})();
 </script>
 <script>
