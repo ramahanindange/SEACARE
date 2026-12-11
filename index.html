@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="seacare-build" content="20261211145914">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -918,6 +922,14 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);v.src=innerWidth<820?'img/hero-reel-720.mp4?v=6':(w>2200&&px>2600&&!(navigator.connection&&navigator.connection.saveData)?'img/hero-reel-2160.mp4?v=6':'img/hero-reel-1080.mp4?v=6');
 v.addEventListener('playing',()=>document.body.classList.add('vid-on'),{once:true});
 const p=v.play();if(p&&p.catch)p.catch(()=>{});})();
+</script>
+<script>
+/* always show the newest version: if a newer build is online, reload once */
+(function(){try{var cur=document.querySelector('meta[name="seacare-build"]').content;
+fetch('/?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
+var m=h.match(/name="seacare-build" content="(\d+)"/);if(!m||m[1]===cur)return;
+var k='seacare-reloaded-'+m[1];if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
+var u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString());}).catch(function(){});}catch(e){}})();
 </script>
 </body>
 </html>
