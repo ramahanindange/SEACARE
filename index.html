@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261212145339">
+<meta name="seacare-build" content="20261212150738">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -947,7 +947,8 @@ const key=()=>G[(location.hash||'').slice(1).split(/[?&]/)[0]]||'home';
 const starter=k=>P+(k==='home'?'home-intro.mp4':k+'-360.mp4')+VER;
 const hd=k=>k==='home'?P+['home-360','home-360','home-540','home-720','home-1080','home-2160'][tier]+'.mp4'+VER:P+k+'-'+(tier<=1?'360':tier<=3?'720':'1080')+'.mp4'+VER;
 const poster=k=>P+k+'.jpg'+VER;
-[A,B].forEach(v=>{v.muted=true;v.setAttribute('muted','')});
+const RATE=0.75; /* playback speed of all background videos (1 = normal) */
+[A,B].forEach(v=>{v.muted=true;v.setAttribute('muted','');v.defaultPlaybackRate=RATE;v.playbackRate=RATE;v.addEventListener('loadedmetadata',()=>{v.playbackRate=RATE});v.addEventListener('play',()=>{if(v.playbackRate!==RATE)v.playbackRate=RATE})});
 let cur=null,token=0,curKey=null,first=true;
 const play=v=>{if(reduce)return;const q=v.play();if(q&&q.catch)q.catch(()=>{})};
 const spare=()=>cur===A?B:A;
