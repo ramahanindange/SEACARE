@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <script>document.documentElement.classList.add("vid-on")</script>
-<link rel="preload" as="image" href="img/bg/home.jpg?v=12" fetchpriority="high">
-<link rel="preload" as="video" href="img/bg/home-intro.mp4?v=12" type="video/mp4">
+<link rel="preload" as="image" href="img/bg/home.jpg?v=13" fetchpriority="high">
+<link rel="preload" as="video" href="img/bg/home-intro.mp4?v=13" type="video/mp4">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261212151317">
+<meta name="seacare-build" content="20261212152047">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -173,7 +173,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </a>
 
 <main id="views">
-<video class="bgv" id="bgA" muted loop playsinline autoplay preload="auto" aria-hidden="true" src="img/bg/home-intro.mp4?v=12" poster="img/bg/home.jpg?v=12"></video><video class="bgv" id="bgB" muted loop playsinline preload="none" aria-hidden="true"></video>
+<video class="bgv" id="bgA" muted loop playsinline autoplay preload="auto" aria-hidden="true" src="img/bg/home-intro.mp4?v=13" poster="img/bg/home.jpg?v=13"></video><video class="bgv" id="bgB" muted loop playsinline preload="none" aria-hidden="true"></video>
 
 <!-- ================= HOME ================= -->
 <section data-view="home">
@@ -771,7 +771,7 @@ a{color:#0672b8}
 /* no photo flash before the video background */
 .vid-on .phero>img,.vid-on .phero>video{display:none}
 .hero .slide{background:transparent}
-html.vid-on body{background:#06122b url("img/bg/home.jpg?v=12") center/cover fixed no-repeat}
+html.vid-on body{background:#06122b url("img/bg/home.jpg?v=13") center/cover fixed no-repeat}
 /* page background videos (each section has its own) */
 .bgv{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-2;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .bgv.show{opacity:1}
@@ -942,11 +942,11 @@ const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth
 let tier;if(save)tier=0;else if(dl&&dl<1.2)tier=1;else if(dl&&dl<3)tier=2;else if(mob)tier=(dl&&dl>=6)?3:2;else if(dl>=10&&w>2200&&px>2600)tier=5;else if(dl>=6)tier=4;else tier=3;
 const P='img/bg/',VER='?v=12';
 /* which background each page uses */
-const G={about:'about',people:'gov',accountability:'gov',where:'where',mainland:'mainland',zanzibar:'zanzibar',work:'work',research:'research',education:'research',conservation:'conservation','blue-economy':'conservation',livelihoods:'livelihoods','fishers-wellbeing':'livelihoods',newsroom:'news','coastal-life':'news',give:'give',join:'give',act:'give',contact:'contact'};
+const G={about:'about',people:'gov',accountability:'gov',where:'where',mainland:'mainland',zanzibar:'zanzibar',work:'work',research:'research',education:'research',conservation:'work','blue-economy':'work',livelihoods:'work','fishers-wellbeing':'work',newsroom:'news','coastal-life':'news',give:'give',join:'give',act:'give',contact:'contact'};
 const key=()=>G[(location.hash||'').slice(1).split(/[?&]/)[0]]||'home';
-const starter=k=>P+(k==='home'?'home-intro.mp4':k+'-360.mp4')+VER;
-const hd=k=>k==='home'?P+['home-360','home-360','home-540','home-720','home-1080','home-2160'][tier]+'.mp4'+VER:P+k+'-'+(tier<=1?'360':tier<=3?'720':'1080')+'.mp4'+VER;
-const poster=k=>P+k+'.jpg'+VER;
+const starter=k=>k==='home'?P+'home-intro.mp4?v=13':P+k+'-360.mp4'+VER;
+const hd=k=>k==='home'?P+['home-360','home-360','home-540','home-720','home-1080','home-2160'][tier]+'.mp4?v=13':P+k+'-'+(tier<=1?'360':tier<=3?'720':'1080')+'.mp4'+VER;
+const poster=k=>P+k+'.jpg'+(k==='home'?'?v=13':VER);
 const RATE=1; /* videos are already slowed and smoothed (30 fps) in the files */
 [A,B].forEach(v=>{v.muted=true;v.setAttribute('muted','');v.defaultPlaybackRate=RATE;v.playbackRate=RATE;v.addEventListener('loadedmetadata',()=>{v.playbackRate=RATE});v.addEventListener('play',()=>{if(v.playbackRate!==RATE)v.playbackRate=RATE})});
 let cur=null,token=0,curKey=null,first=true;
