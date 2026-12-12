@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261212030309">
+<meta name="seacare-build" content="20261212032614">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -119,7 +119,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .mnav a.mdon{background:#c30d02;color:#fff;margin:12px 22px 4px;text-align:center;border-radius:6px;padding:14px}
 @media(max-width:1240px){.tabs a{width:92px;font-size:22px}.brand small{display:none}.dd>a,.menu>a{padding:0 12px}}
 @media(max-width:1000px){.don{width:250px}.don form{width:224px}}
-@media(max-width:900px){.menu,.tabs,.ctry{display:none}.burger{display:block}.main{height:72px}.brand img{width:54px;height:54px}.brand b{font-size:32px}.don{width:auto;padding:0 12px}.don label{display:none}.don form{width:auto;height:46px}.don button{padding:0 14px;height:38px}.util{height:38px}}
+@media(max-width:900px){.menu,.tabs{display:none}.burger{display:block}.main{height:72px}.brand img{width:54px;height:54px}.brand b{font-size:32px}.don{width:auto;padding:0 12px}.don label{display:none}.don form{width:auto;height:46px}.don button{padding:0 14px;height:38px}.util{height:38px}}
 @media(max-width:420px){.brand b{font-size:23px}.brand img{width:42px;height:42px}.brand{gap:6px;padding-right:6px}.burger{padding:0 8px}.don{padding:0 8px}.don button{padding:0 12px}}
 </style>
 <header class="hdr">
@@ -764,6 +764,12 @@ a{color:#0672b8}
 #heroIntro{opacity:1}
 #heroVideo{opacity:0!important;transition:opacity 1.2s}
 #heroVideo.on{opacity:1!important}
+/* region bar: works on every screen size */
+.where .sub{left:max(0px,calc(100% - 210px));right:auto;width:210px;min-width:0}
+.dd.open>.sub{display:block}
+@media(hover:none){.where:not(.open):hover .sub,.where:not(.open):focus-within .sub{display:none}}
+@media(max-width:900px){.where{padding-left:14px}.where>a{font-size:13px;padding-right:12px}.ctry>a{padding:0 14px;font-size:12px}.util{height:40px}.where>a{line-height:40px}.where .sub a{padding:14px 18px;font-size:14px}}
+@media(max-width:360px){.where{padding-left:10px}.where>a{font-size:12px;padding-right:8px}.where>a::after{margin-left:6px}.ctry>a{padding:0 10px;font-size:11px}}
 </style>
 <script>
 {
@@ -958,6 +964,15 @@ var k='seacare-reloaded-'+m[1];try{if(sessionStorage.getItem(k))return;sessionSt
 var u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString());}).catch(function(){busy=false});}
 check();addEventListener('hashchange',check);addEventListener('pageshow',check);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});setInterval(check,300000);})();
+</script>
+<script>
+/* region menu on touch screens: tap to open, tap a region to choose, tap elsewhere to close */
+(function(){const w=document.querySelector('.where');if(!w)return;const a=w.querySelector(':scope>a');
+const touch=()=>matchMedia('(hover: none)').matches||innerWidth<=1024&&navigator.maxTouchPoints>0;
+a.addEventListener('click',e=>{if(!touch())return;e.preventDefault();w.classList.toggle('open');a.setAttribute('aria-expanded',w.classList.contains('open'))});
+w.querySelectorAll('.sub a').forEach(x=>x.addEventListener('click',()=>{w.classList.remove('open');a.setAttribute('aria-expanded','false');a.blur()}));
+document.addEventListener('click',e=>{if(!w.contains(e.target))w.classList.remove('open')});
+addEventListener('hashchange',()=>w.classList.remove('open'));})();
 </script>
 </body>
 </html>
