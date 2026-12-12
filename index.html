@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <script>document.documentElement.classList.add("vid-on")</script>
-<link rel="preload" as="image" href="img/hero-reel-poster-s.jpg?v=7" fetchpriority="high">
-<link rel="preload" as="video" href="img/hero-intro.mp4?v=9" type="video/mp4">
+<link rel="preload" as="image" href="img/bg/home.jpg?v=10" fetchpriority="high">
+<link rel="preload" as="video" href="img/bg/home-intro.mp4?v=10" type="video/mp4">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261212133125">
+<meta name="seacare-build" content="20261212143633">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -173,8 +173,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </a>
 
 <main id="views">
-<video class="hero-video" id="heroIntro" src="img/hero-intro.mp4?v=9" poster="img/hero-reel-poster-s.jpg?v=7" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
-<video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="img/hero-reel-poster-s.jpg?v=7" aria-hidden="true"></video>
+<video class="bgv" id="bgA" muted loop playsinline autoplay preload="auto" aria-hidden="true" src="img/bg/home-intro.mp4?v=10" poster="img/bg/home.jpg?v=10"></video><video class="bgv" id="bgB" muted loop playsinline preload="none" aria-hidden="true"></video>
 
 <!-- ================= HOME ================= -->
 <section data-view="home">
@@ -763,9 +762,6 @@ a{color:#0672b8}
 .card span{display:inline-flex;align-items:center;gap:12px;width:fit-content;background:#0672b8;color:#fff!important;border-radius:999px;padding:10px 20px;font:600 15px/1.2 Lato,Helvetica,Arial,sans-serif}
 .card span::after{width:18px;height:18px}
 .card:hover span{background:#055a92}
-#heroIntro{opacity:1}
-#heroVideo{opacity:0!important;transition:opacity 1.2s}
-#heroVideo.on{opacity:1!important}
 /* region bar: works on every screen size */
 .where .sub{left:max(0px,calc(100% - 210px));right:auto;width:210px;min-width:0}
 .dd.open>.sub{display:block}
@@ -775,7 +771,10 @@ a{color:#0672b8}
 /* no photo flash before the video background */
 .vid-on .phero>img,.vid-on .phero>video{display:none}
 .hero .slide{background:transparent}
-html.vid-on body{background:#3a3027 url("img/hero-reel-poster-s.jpg?v=7") center/cover fixed no-repeat}
+html.vid-on body{background:#06122b url("img/bg/home.jpg?v=10") center/cover fixed no-repeat}
+/* page background videos (each section has its own) */
+.bgv{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-2;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.bgv.show{opacity:1}
 </style>
 <script>
 {
@@ -934,31 +933,38 @@ $('#q').oninput=drawQ;
 }
 </script>
 <script>
-(function(){const v=document.getElementById('heroVideo'),intro=document.getElementById('heroIntro');if(!v)return;
-/* the small intro clip (200 KB) starts the birds moving at once; the HD video loads behind it and fades in */
-document.body.classList.add('vid-on');
-function playIntro(){if(intro){const q=intro.play();if(q&&q.catch)q.catch(()=>{})}}
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){if(intro)intro.pause();return;}
-playIntro();
+(function(){const A=document.getElementById('bgA'),B=document.getElementById('bgB');if(!A)return;
+document.documentElement.classList.add('vid-on');document.body.classList.add('vid-on');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const c=navigator.connection||{},dl=c.downlink||0,save=!!c.saveData,mob=innerWidth<820;
-if(save)return;                                    /* data saver: keep the light intro loop only */
 const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth*(devicePixelRatio||1);
-const V={xs:'img/hero-reel-360.mp4?v=8',s:'img/hero-reel-540.mp4?v=7',m:'img/hero-reel-720.mp4?v=6',l:'img/hero-reel-1080.mp4?v=6',x:'img/hero-reel-2160.mp4?v=6'};
-let pick;
-if(dl&&dl<1.2)pick=V.xs;
-else if(dl&&dl<3)pick=V.s;
-else if(mob)pick=(dl&&dl>=6)?V.m:V.s;
-else if(dl>=10&&w>2200&&px>2600)pick=V.x;
-else if(dl>=6)pick=V.l;
-else pick=V.m;
-let shown=false;
-function show(){if(shown)return;shown=true;const q=v.play();if(q&&q.catch)q.catch(()=>{});v.classList.add('on');setTimeout(()=>{if(intro)intro.pause()},1500);}
-v.muted=true;v.preload='auto';v.addEventListener('canplaythrough',show);
-/* start loading the HD video only after the page and the intro are going */
-function load(){v.src=pick;v.load();
-  setTimeout(()=>{if(!shown&&v.src.indexOf('360')<0){v.src=V.xs;v.load();}},20000);}
-if(document.readyState==='complete')setTimeout(load,300);else addEventListener('load',()=>setTimeout(load,300),{once:true});
-})();
+/* quality tier from the visitor's connection: 0 data-saver, 1 very slow, 2 slow, 3 medium, 4 fast, 5 fast + big sharp screen */
+let tier;if(save)tier=0;else if(dl&&dl<1.2)tier=1;else if(dl&&dl<3)tier=2;else if(mob)tier=(dl&&dl>=6)?3:2;else if(dl>=10&&w>2200&&px>2600)tier=5;else if(dl>=6)tier=4;else tier=3;
+const P='img/bg/',VER='?v=10';
+/* which background each page uses */
+const G={about:'about',people:'gov',accountability:'gov',where:'where',mainland:'where',zanzibar:'where',work:'work',research:'work',conservation:'work',livelihoods:'work',education:'work','blue-economy':'work','fishers-wellbeing':'work',newsroom:'news','coastal-life':'news',give:'give',join:'give',act:'give',contact:'contact'};
+const key=()=>G[(location.hash||'').slice(1).split(/[?&]/)[0]]||'home';
+const starter=k=>P+(k==='home'?'home-intro.mp4':k+'-360.mp4')+VER;
+const hd=k=>k==='home'?P+['home-360','home-360','home-540','home-720','home-1080','home-2160'][tier]+'.mp4'+VER:P+k+'-'+(tier<=1?'360':tier<=3?'720':'1080')+'.mp4'+VER;
+const poster=k=>P+k+'.jpg'+VER;
+[A,B].forEach(v=>{v.muted=true;v.setAttribute('muted','')});
+let cur=null,token=0,curKey=null,first=true;
+const play=v=>{if(reduce)return;const q=v.play();if(q&&q.catch)q.catch(()=>{})};
+const spare=()=>cur===A?B:A;
+function ready(v,ev,cb){if(v.readyState>=(ev==='canplay'?3:4)){cb();return}const h=()=>{v.removeEventListener(ev,h);cb()};v.addEventListener(ev,h)}
+function show(v){if(cur&&cur!==v){const old=cur;old.style.zIndex=-3;setTimeout(()=>{if(cur!==old){old.classList.remove('show');old.pause()}},1200)}v.style.zIndex=-2;v.classList.add('show');cur=v}
+function go(){const k=key();if(k===curKey)return;curKey=k;const t=++token;
+ document.body.style.backgroundImage='url("'+poster(k)+'")';
+ const v=(first&&k==='home')?A:spare();first=false;
+ v.poster=poster(k);
+ if(reduce){v.removeAttribute('src');v.load();show(v);return}
+ const s=starter(k);if(v.getAttribute('src')!==s){v.src=s;v.load()}
+ ready(v,'canplay',()=>{if(t!==token)return;play(v);show(v);
+   if(tier===0)return;const h=hd(k);if(h===s)return;
+   setTimeout(()=>{if(t!==token)return;const n=spare();n.poster=poster(k);n.src=h;n.load();
+     ready(n,'canplaythrough',()=>{if(t!==token)return;play(n);show(n)})},1300)});
+}
+go();addEventListener('hashchange',go);})();
 </script>
 <script>
 /* always show the newest version: if a newer build is online, reload once */
