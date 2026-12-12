@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add("vid-on")</script>
+<link rel="preload" as="image" href="img/hero-reel-poster-s.jpg?v=7" fetchpriority="high">
+<link rel="preload" as="video" href="img/hero-intro.mp4?v=9" type="video/mp4">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261212132237">
+<meta name="seacare-build" content="20261212133125">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -265,9 +268,9 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </style>
 <div class="hero">
   <div class="slides" id="slides">
-    <div class="slide"><img src="img/p-river-field-aerial.jpg" alt="Aerial view of a winding river through green wetland beside a mown field and forest"><div><h1>Our Coasts Need You Today</h1><p>Your support helps SEACARE protect the mangroves, reefs and seagrass that sustain Tanzania's coastal communities.</p><a class="btn or" href="#give">Make Your Gift Today</a></div></div>
-    <div class="slide"><img src="img/p-mangrove-planting.jpg" alt="Woman planting mangrove seedlings in tidal mud"><div><h2>Conservation That Works for People</h2><p>Healthy seas and strong coastal livelihoods belong together.</p><a class="btn" href="#livelihoods">See Our Livelihoods Work</a></div></div>
-    <div class="slide"><img src="img/dolphins.jpg" alt="Pod of dolphins swimming just below the ocean surface"><div><h2>Science for the Sea</h2><p>Research, monitoring and planning that turn evidence into action.</p><a class="btn" href="#research">Explore Research &amp; Planning</a></div></div>
+    <div class="slide"><div><h1>Our Coasts Need You Today</h1><p>Your support helps SEACARE protect the mangroves, reefs and seagrass that sustain Tanzania's coastal communities.</p><a class="btn or" href="#give">Make Your Gift Today</a></div></div>
+    <div class="slide"><div><h2>Conservation That Works for People</h2><p>Healthy seas and strong coastal livelihoods belong together.</p><a class="btn" href="#livelihoods">See Our Livelihoods Work</a></div></div>
+    <div class="slide"><div><h2>Science for the Sea</h2><p>Research, monitoring and planning that turn evidence into action.</p><a class="btn" href="#research">Explore Research &amp; Planning</a></div></div>
   </div>
   <button class="arr l" data-dir="-1" aria-label="Previous slide">&#8249;</button><button class="arr r" data-dir="1" aria-label="Next slide">&#8250;</button>
   <div class="dots" id="dots"><button class="on" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div>
@@ -366,7 +369,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 <section data-view="where" hidden>
 <style>.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:26px}.place{position:relative;min-height:380px;color:#fff;display:flex;align-items:flex-end;overflow:hidden}.place img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.place::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,20,40,.85))}.place div{position:relative;z-index:1;padding:28px}.place{text-decoration:none}.place h3{color:#fff;font-size:36px;text-transform:uppercase}.place .go{display:inline-block;margin-top:12px;font:700 17px var(--hd);text-transform:uppercase;letter-spacing:.04em;color:#fff;border-bottom:2px solid currentColor}.place:hover img{transform:scale(1.03)}.place img{transition:transform .5s}
 .place.ml-c::before,.place.zn-c::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;z-index:2}.place.ml-c::before{background:#1a8f3e}.place.zn-c::before{background:#0b3f86}.place p{margin:0;font-size:16px}@media(max-width:760px){.places{grid-template-columns:1fr}}</style>
-<div class="phero"><img src="img/planning-stone-town.jpg" alt="Coastline of Stone Town, Zanzibar"><div><h1>Where We Work</h1><p>Across the United Republic of Tanzania, from the mainland coast to the islands of Zanzibar</p></div></div>
+<div class="phero"><img loading="lazy" src="img/planning-stone-town.jpg" alt="Coastline of Stone Town, Zanzibar"><div><h1>Where We Work</h1><p>Across the United Republic of Tanzania, from the mainland coast to the islands of Zanzibar</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Where We Work</div>
   <p class="lead">Our intended area of operation is the whole United Republic of Tanzania, including Mainland Tanzania and Zanzibar, subject to the registration framework, laws, permits and approvals that apply in each jurisdiction.</p>
@@ -383,7 +386,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 <!-- ================= MAINLAND & ZANZIBAR ================= -->
 <style>.region-band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:26px 0;color:#fff}.region-band div{padding:22px 20px}.region-band b{display:block;font:700 22px/1.1 var(--hd);text-transform:uppercase;margin-bottom:6px}.region-band span{font-size:15px;opacity:.95}.ml-band div:nth-child(odd){background:#1a8f3e}.ml-band div:nth-child(even){background:#126e2f}.zn-band{grid-template-columns:repeat(2,minmax(0,1fr))!important}.zn-band div:nth-child(odd){background:#0b3f86}.zn-band div:nth-child(even){background:#072d63}.tag-ml,.tag-zn{display:inline-block;color:#fff;font:700 14px var(--hd);letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;margin-bottom:12px}.tag-ml{background:#1a8f3e}.tag-zn{background:#0b3f86}@media(max-width:760px){.region-band{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <section data-view="mainland" hidden>
-<div class="phero"><img src="img/u-mangrove-edge.jpg" alt="Mangrove forest meeting the shore from the air"><div><h1>Mainland Tanzania</h1><p>Mangrove estuaries, fishing communities and fast-growing coastal towns</p></div></div>
+<div class="phero"><img loading="lazy" src="img/u-mangrove-edge.jpg" alt="Mangrove forest meeting the shore from the air"><div><h1>Mainland Tanzania</h1><p>Mangrove estuaries, fishing communities and fast-growing coastal towns</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / <a href="#where">Where We Work</a> / Mainland Tanzania</div>
   <div class="grid2">
@@ -401,7 +404,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </section>
 
 <section data-view="zanzibar" hidden>
-<div class="phero"><img src="img/planning-stone-town.jpg" alt="Stone Town on the Zanzibar coast"><div><h1>Zanzibar</h1><p>Unguja and Pemba: reefs, seaweed farms and island communities</p></div></div>
+<div class="phero"><img loading="lazy" src="img/planning-stone-town.jpg" alt="Stone Town on the Zanzibar coast"><div><h1>Zanzibar</h1><p>Unguja and Pemba: reefs, seaweed farms and island communities</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / <a href="#where">Where We Work</a> / Zanzibar</div>
   <div class="grid2">
@@ -421,7 +424,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 <section data-view="people" hidden>
 <style>.org{display:grid;gap:14px;margin-top:20px}.org .lvl{display:grid;gap:14px}.org .box{background:var(--soft);border-top:5px solid var(--blue);padding:20px 22px}.org .box h3{margin-bottom:.2em;font-size:25px}.org .box p{margin:0;font-size:15.5px}.org .l2{grid-template-columns:repeat(2,minmax(0,1fr))}.org .l5{grid-template-columns:repeat(5,minmax(0,1fr))}.org .l5 .box{border-top-color:var(--green);padding:16px}.org .l5 h3{font-size:20px}.org .box.n{border-top-color:var(--navy)}.org .box.o{border-top-color:var(--orange)}@media(max-width:860px){.org .l2,.org .l5{grid-template-columns:1fr}}
 .ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px;margin-top:20px;text-align:center}.ppl .av{width:150px;height:150px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font:800 46px var(--hd);color:#fff;background:linear-gradient(135deg,var(--blue),var(--navy))}.ppl .av.e{background:#e7edf2;color:#9aa8b5;font-size:20px}.ppl b{display:block;font:700 22px/1.1 var(--hd);color:#222}.ppl span{font-size:14px;color:#666}</style>
-<div class="phero"><img src="img/livelihood-women-5.jpg" alt="Woman holding a sea cucumber beside aquaculture pens"><div><h1>People &amp; Governance</h1><p>Member-led, transparent and accountable by design</p></div></div>
+<div class="phero"><img loading="lazy" src="img/livelihood-women-5.jpg" alt="Woman holding a sea cucumber beside aquaculture pens"><div><h1>People &amp; Governance</h1><p>Member-led, transparent and accountable by design</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / <a href="#about">About</a> / People &amp; Governance</div>
   <h2>How SEACARE Is Governed</h2>
@@ -463,7 +466,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 
 <!-- ================= OUR WORK ================= -->
 <section data-view="work" hidden>
-<div class="phero"><img src="img/work-turquoise-bay-aerial.jpg" alt="Aerial view of a turquoise bay with reefs and a forested coastline"><div><h1>Our Work</h1><p>Six programmes working together for healthy seas and thriving coastal communities</p></div></div>
+<div class="phero"><img loading="lazy" src="img/work-turquoise-bay-aerial.jpg" alt="Aerial view of a turquoise bay with reefs and a forested coastline"><div><h1>Our Work</h1><p>Six programmes working together for healthy seas and thriving coastal communities</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Our Work</div>
   <p class="lead">Each SEACARE programme is led by one of our departments, with a clear plan and regular reporting. Research and planning sit at the centre, informing how we restore ecosystems, support livelihoods, educate and build partnerships.</p>
@@ -485,7 +488,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 <!-- ================= ACCOUNTABILITY ================= -->
 <section data-view="accountability" hidden>
 <style>.acc{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;margin-top:20px}.acc div{border:1px solid #e3e3e3;padding:22px 24px}.acc h3{font-size:24px;color:var(--navy)}.acc ul{margin:0;padding-left:18px}.acc li{font-size:15.5px;margin:4px 0}</style>
-<div class="phero"><img src="img/u-trout-net.jpg" alt="Fish resting in a landing net beside a fishing rod and reel"><div><h1>Ethics &amp; Accountability</h1><p>Integrity, safety and honesty in everything we do</p></div></div>
+<div class="phero"><img loading="lazy" src="img/u-trout-net.jpg" alt="Fish resting in a landing net beside a fishing rod and reel"><div><h1>Ethics &amp; Accountability</h1><p>Integrity, safety and honesty in everything we do</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / <a href="#about">About</a> / Ethics &amp; Accountability</div>
   <p class="lead">We hold ourselves to high standards of integrity, safety and scientific honesty in everything we do, and we expect the same from our members, volunteers and partners.</p>
@@ -500,7 +503,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 
 <!-- ================= NEWSROOM ================= -->
 <section data-view="newsroom" hidden>
-<div class="phero"><img src="img/dolphins.jpg" alt="Pod of dolphins swimming just below the ocean surface"><div><h1>Newsroom</h1><p>Field notes on the ecosystems and people at the heart of our work</p></div></div>
+<div class="phero"><img loading="lazy" src="img/dolphins.jpg" alt="Pod of dolphins swimming just below the ocean surface"><div><h1>Newsroom</h1><p>Field notes on the ecosystems and people at the heart of our work</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Newsroom</div>
   <div class="cards" id="noteCards"></div>
@@ -510,7 +513,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 
 <!-- ================= COASTAL LIFE ================= -->
 <section data-view="coastal-life" hidden>
-<div class="phero"><img src="img/u-turtle-swim.jpg" alt="Sea turtle swimming over a reef"><div><h1>Coastal Life Guide</h1><p>Get to know the species and habitats of Tanzania's coast</p></div></div>
+<div class="phero"><img loading="lazy" src="img/u-turtle-swim.jpg" alt="Sea turtle swimming over a reef"><div><h1>Coastal Life Guide</h1><p>Get to know the species and habitats of Tanzania's coast</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Resources / Coastal Life Guide</div>
   <p class="lead">A short field guide for students, teachers, visitors and community members. Use it in classrooms, on beach walks, or before a snorkel.</p>
@@ -521,7 +524,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 
 <!-- ================= ACT ================= -->
 <section data-view="act" hidden>
-<div class="phero"><img src="img/conservation-turtle-monitoring.jpg" alt="Volunteer in gloves tagging a sea turtle on the sand"><div><h1>Take Action</h1><p>Everyone can do something for the coast</p></div></div>
+<div class="phero"><img loading="lazy" src="img/conservation-turtle-monitoring.jpg" alt="Volunteer in gloves tagging a sea turtle on the sand"><div><h1>Take Action</h1><p>Everyone can do something for the coast</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Act</div>
   <div class="cards">
@@ -539,7 +542,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 <section data-view="join" hidden>
 <style>.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px;margin-top:20px}.tier{border:1px solid #e3e3e3;border-top:6px solid var(--green);padding:20px}.tier h3{font-size:24px;margin-bottom:.3em}.tier p{font-size:15px;margin:0}
 .jform{background:var(--soft);padding:30px;margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.jform label{font-weight:700;font-size:14px;color:#333;display:flex;flex-direction:column;gap:6px}.jform input,.jform select,.jform textarea{font:16px Lato;padding:12px;border:1px solid #bbb;background:#fff;min-height:44px}.jform .full{grid-column:1/-1}.jform .msg{grid-column:1/-1;color:var(--green-d);font-weight:700}@media(max-width:640px){.jform{grid-template-columns:1fr;padding:20px}}</style>
-<div class="phero"><img src="img/livelihood-women-4.jpg" alt="Woman carrying woven baskets along a beach"><div><h1>Become a Member</h1><p>Add your voice to a member-led organisation for Tanzania's coasts</p></div></div>
+<div class="phero"><img loading="lazy" src="img/livelihood-women-4.jpg" alt="Woman carrying woven baskets along a beach"><div><h1>Become a Member</h1><p>Add your voice to a member-led organisation for Tanzania's coasts</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Join</div>
   <p class="lead">Membership is open to everyone who supports SEACARE's objectives and agrees to follow its constitution. The Executive Committee considers each application fairly, and any declined applicant may ask the next General Meeting for a review.</p>
@@ -573,7 +576,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 <!-- ================= GIVE ================= -->
 <section data-view="give" hidden>
 <style>.amts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.amts button{min-width:120px;min-height:50px;border:2px solid var(--blue);background:#fff;color:var(--blue);font:700 20px var(--hd);cursor:pointer}.amts button.on{background:var(--blue);color:#fff}.freq{display:flex;margin-bottom:6px}.freq button{flex:1;min-height:48px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 18px var(--hd);text-transform:uppercase;cursor:pointer}.freq button.on{background:var(--navy);color:#fff}.givebox{border:1px solid #e3e3e3;padding:28px;box-shadow:0 6px 20px rgba(0,0,0,.06)}.note{background:#fff6ee;border-left:5px solid var(--orange);padding:14px 18px;font-size:15px;margin-top:16px}.impact{font-size:15px;color:#333;min-height:3em}</style>
-<div class="phero"><img src="img/sustain-mangrove-restoration.jpg" alt="Person planting mangrove seedlings at low tide"><div><h1>Ways to Give</h1><p>Your gift protects coastal ecosystems and the communities that depend on them</p></div></div>
+<div class="phero"><img loading="lazy" src="img/sustain-mangrove-restoration.jpg" alt="Person planting mangrove seedlings at low tide"><div><h1>Ways to Give</h1><p>Your gift protects coastal ecosystems and the communities that depend on them</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Ways to Give</div>
   <div class="grid2">
@@ -600,7 +603,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 
 <!-- ================= CONTACT ================= -->
 <section data-view="contact" hidden>
-<div class="phero"><img src="img/u-boat-dark-sea.jpg" alt="Aerial view of a single white boat crossing dark blue open sea"><div><h1>Contact Us</h1><p>Questions, partnerships, media or volunteering: we would like to hear from you</p></div></div>
+<div class="phero"><img loading="lazy" src="img/u-boat-dark-sea.jpg" alt="Aerial view of a single white boat crossing dark blue open sea"><div><h1>Contact Us</h1><p>Questions, partnerships, media or volunteering: we would like to hear from you</p></div></div>
 <div class="wrap body">
   <div class="crumb"><a href="#home">Home</a> / Contact</div>
   <div class="grid2">
@@ -769,6 +772,10 @@ a{color:#0672b8}
 @media(hover:none){.where:not(.open):hover .sub,.where:not(.open):focus-within .sub{display:none}}
 @media(max-width:900px){.where{padding-left:14px}.where>a{font-size:13px;padding-right:12px}.ctry>a{padding:0 14px;font-size:12px}.util{height:40px}.where>a{line-height:40px}.where .sub a{padding:14px 18px;font-size:14px}}
 @media(max-width:360px){.where{padding-left:10px}.where>a{font-size:12px;padding-right:8px}.where>a::after{margin-left:6px}.ctry>a{padding:0 10px;font-size:11px}}
+/* no photo flash before the video background */
+.vid-on .phero>img,.vid-on .phero>video{display:none}
+.hero .slide{background:transparent}
+html.vid-on body{background:#3a3027 url("img/hero-reel-poster-s.jpg?v=7") center/cover fixed no-repeat}
 </style>
 <script>
 {
@@ -845,7 +852,7 @@ let pendingNote=null;
 
 /* ---------- programme page ---------- */
 function progHTML(p){const others=P.filter(o=>o.id!==p.id);return `
-<div class="phero"><img src="img/${p.hero}.jpg" alt="" style="object-position:center ${p.heroPos||'50%'}"><div><h1>${esc(p.short)}</h1><p>${esc(p.tag)}</p></div></div>
+<div class="phero"><img loading="lazy" src="img/${p.hero}.jpg" alt="" style="object-position:center ${p.heroPos||'50%'}"><div><h1>${esc(p.short)}</h1><p>${esc(p.tag)}</p></div></div>
 <div class="wrap body"><div class="crumb"><a href="#home">Home</a> / <a href="#work">Our Work</a> / ${esc(p.short)}</div>
 <div class="grid2"><div><h2 style="margin-top:0">${esc(p.name)}</h2><p class="lead">${esc(p.intro)}</p><h3>Why It Matters</h3><p>${esc(p.why)}</p></div><img src="img/${p.img}.jpg" alt=""></div>
 <h2>What We Do</h2><ul class="ticks">${p.do.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
