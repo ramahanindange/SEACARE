@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261213181749">
+<meta name="seacare-build" content="20261213183000">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -741,7 +741,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
   <div class="cky-card">
     <button type="button" class="cky-x" data-consent="accept" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <p>This website stores cookies on your computer. Read our <a href="#privacy">Privacy</a> and <a href="#cookies">Cookies Policy</a> or opt-out by clicking on the link.</p>
-    <a href="#cookies" class="cky-opt" data-consent="optout">Opt-out</a>
+    <div class="cky-act"><button type="button" class="cky-ok" data-consent="accept">Accept</button><a href="#cookies" class="cky-opt" data-consent="optout">Opt-out</a></div>
   </div>
 </div>
 <!-- appeal modal + search -->
@@ -843,7 +843,8 @@ html.vid-on body{background:#06122b url("img/bg/home.jpg?v=13") center/cover fix
 @keyframes ckyIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .cky-card p{margin:0;padding-right:14px;font-size:14px;line-height:24px;color:#212121;font-weight:400}
 .cky-card p a{color:#1e73be;text-decoration:none}.cky-card p a:hover{text-decoration:underline}
-.cky-opt{display:inline-block;margin-top:12px;padding:6px 0;font-size:14px;font-weight:500;color:#1863dc;text-decoration:underline}
+.cky-act{display:flex;align-items:center;gap:18px;margin-top:14px}.cky-ok{padding:8px 22px;border:1px solid #1863dc;border-radius:4px;background:#1863dc;color:#fff;font:600 14px/1 Lato,system-ui,sans-serif;cursor:pointer}.cky-ok:hover{background:#0b2545;border-color:#0b2545}.cky.out{opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s}
+.cky-opt{display:inline-block;padding:6px 0;font-size:14px;font-weight:500;color:#1863dc;text-decoration:underline}
 .cky-opt:hover{color:#0b2545}
 .cky-x{position:absolute;top:5px;right:9px;width:24px;height:24px;padding:0;border:0;background:transparent;color:#5c5c5c;cursor:pointer;display:grid;place-items:center}
 .cky-x svg{width:18px;height:18px}.cky-x:hover{color:#000}
@@ -1066,10 +1067,12 @@ addEventListener('hashchange',()=>w.classList.remove('open'));})();
 <script>
 /* cookie notice: Accept / opt-out (opt-out stops the saved region preference) */
 (function(){const K='seacareConsent',bar=document.getElementById('cookieBar');
-const get=()=>{try{return localStorage.getItem(K)}catch(e){return null}};
+const ck=()=>{const m=document.cookie.match(/(?:^|; )seacareConsent=(\w+)/);return m?m[1]:null};
+const get=()=>{let v=null;try{v=localStorage.getItem(K)}catch(e){}return v||ck()};
 window.seacareCanStore=()=>get()!=='optout';
 function msg(){const el=document.getElementById('consentState');if(!el)return;const v=get();el.textContent=v==='optout'?'You have opted out of preference cookies.':v==='accept'?'You have accepted cookies.':'You have not made a choice yet.'}
-function set(v){try{localStorage.setItem(K,v);if(v==='optout')localStorage.removeItem('seacareRegion')}catch(e){}if(bar)bar.hidden=true;msg()}
+function set(v){try{localStorage.setItem(K,v);if(v==='optout')localStorage.removeItem('seacareRegion')}catch(e){}try{document.cookie=K+'='+v+';max-age=31536000;path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}
+if(bar&&!bar.hidden){bar.classList.add('out');setTimeout(()=>{bar.hidden=true;bar.classList.remove('out')},300)}msg()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-consent]');if(b){set(b.dataset.consent);}});
 if(bar&&!get())bar.hidden=false;msg();addEventListener('hashchange',msg);})();
 </script>
