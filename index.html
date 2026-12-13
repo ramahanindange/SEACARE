@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261213181214">
+<meta name="seacare-build" content="20261213181749">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -737,9 +737,12 @@ a{color:var(--blue)}img{display:block;max-width:100%}
   <div class="wrap legal" style="display:flex"><span>&copy; 2026 SEACARE · Sustainable Ecosystems and Coastal Action, Research, Empowerment. Non-profit, non-partisan, non-sectarian.</span><span class="plinks"><a href="#privacy">Privacy Policy</a> · <a href="#cookies">Cookies Policy</a></span><span>Marine Conservation · Sustainability · Coastal Livelihoods · Research &amp; Planning</span></div>
 </footer>
 
-<div class="cbar" id="cookieBar" role="region" aria-label="Cookie notice" hidden>
-  <p>This website stores cookies on your computer. Read our <a href="#privacy">Privacy</a> and <a href="#cookies">Cookies Policy</a> or opt-out by clicking on the <a href="#cookies" data-consent="optout">link</a>.</p>
-  <button type="button" class="cbtn" data-consent="accept">Accept</button>
+<div class="cky" id="cookieBar" role="region" aria-label="Cookie notice" hidden>
+  <div class="cky-card">
+    <button type="button" class="cky-x" data-consent="accept" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <p>This website stores cookies on your computer. Read our <a href="#privacy">Privacy</a> and <a href="#cookies">Cookies Policy</a> or opt-out by clicking on the link.</p>
+    <a href="#cookies" class="cky-opt" data-consent="optout">Opt-out</a>
+  </div>
 </div>
 <!-- appeal modal + search -->
 <style>
@@ -834,11 +837,17 @@ html.vid-on body{background:#06122b url("img/bg/home.jpg?v=13") center/cover fix
 .ctab th,.ctab td{border:1px solid #d5dde5;padding:10px 12px;text-align:left;vertical-align:top;font-size:15px}.ctab th{background:#0b2545;color:#fff}
 .note-s{color:#0672b8;font-weight:700;min-height:1.5em}
 .plinks a{color:#cfd8e0}.plinks a:hover{color:#fff}
-.cbar{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;background:#0b2545;color:#fff;padding:16px 24px;box-shadow:0 -4px 18px rgba(0,0,0,.25);font:400 16px/1.5 Lato,Helvetica,Arial,sans-serif}
-.cbar[hidden]{display:none}
-.cbar p{margin:0;max-width:820px}.cbar a{color:#7cc4f5;text-decoration:underline}.cbar a:hover{color:#fff}
-.cbtn{background:#0672b8;color:#fff;border:0;border-radius:999px;padding:11px 28px;font:700 15px/1 Lato,Helvetica,Arial,sans-serif;cursor:pointer}.cbtn:hover{background:#055a92}
-@media(max-width:600px){.cbar{font-size:14px;padding:14px 16px;gap:12px}.cbar p{text-align:center}}
+.cky{position:fixed;right:40px;bottom:40px;z-index:300;width:440px;max-width:calc(100vw - 32px)}
+.cky[hidden]{display:none}
+.cky-card{position:relative;background:#fff;border:1px solid #f4f4f4;border-radius:6px;box-shadow:0 -1px 10px rgba(172,171,171,.3);padding:20px 26px;font-family:Lato,Helvetica,Arial,sans-serif;animation:ckyIn .35s ease-out}
+@keyframes ckyIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cky-card p{margin:0;padding-right:14px;font-size:14px;line-height:24px;color:#212121;font-weight:400}
+.cky-card p a{color:#1e73be;text-decoration:none}.cky-card p a:hover{text-decoration:underline}
+.cky-opt{display:inline-block;margin-top:12px;padding:6px 0;font-size:14px;font-weight:500;color:#1863dc;text-decoration:underline}
+.cky-opt:hover{color:#0b2545}
+.cky-x{position:absolute;top:5px;right:9px;width:24px;height:24px;padding:0;border:0;background:transparent;color:#5c5c5c;cursor:pointer;display:grid;place-items:center}
+.cky-x svg{width:18px;height:18px}.cky-x:hover{color:#000}
+@media(max-width:600px){.cky{right:16px;left:16px;bottom:16px;width:auto;max-width:none}.cky-card{padding:18px 20px}}
 </style>
 <script>
 {
