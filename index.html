@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261213184800">
+<meta name="seacare-build" content="20261214151500">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -961,14 +961,15 @@ const reset=()=>{clearInterval(timer);if(!matchMedia('(prefers-reduced-motion:re
 addEventListener('keydown',e=>{if($('[data-view=home]').hidden||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'){go(cur+1);reset()}if(e.key==='ArrowLeft'){go(cur-1);reset()}if(e.key==='Escape')$$('.modal').forEach(m=>m.classList.remove('open'))});
 
 /* ---------- forms (no server yet: honest messages) ---------- */
-const FORM_URL='https://formsubmit.co/ajax/9d409196230e1c53f92016cc91e71306';
+const FORM_URL='https://api.web3forms.com/submit';
+const FORM_KEY='0d580460-56ed-42bf-b161-f19efd7e0270';
 async function sendForm(form,subject,fields,msgEl,okText){
  const btn=form.querySelector('button[type=submit],button:not([type])');const label=btn?btn.textContent:'';
  if(btn){btn.disabled=true;btn.textContent='Sending...'}
  msgEl.style.color='';msgEl.textContent='';
  try{
   const ctl=new AbortController();const tmo=setTimeout(()=>ctl.abort(),15000);
-  const r=await fetch(FORM_URL,{signal:ctl.signal,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({...fields,_subject:subject,_template:'table',_captcha:'false',_honey:(form.querySelector('[name=_honey]')||{}).value||''})});
+  const r=await fetch(FORM_URL,{signal:ctl.signal,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:subject,from_name:'SEACARE website',...fields,botcheck:!!((form.querySelector('[name=_honey]')||{}).value)})});
   clearTimeout(tmo);const j=await r.json().catch(()=>({}));
   if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');
   form.reset();msgEl.textContent=okText;
