@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261216123000">
+<meta name="seacare-build" content="20261216123500">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -1043,7 +1043,7 @@ function go(){const k=key();if(k===curKey)return;curKey=k;const t=++token;
  if(isBlue){v.loop=false;const bs=P+'home-blue-'+(tier<=1?'360':tier<=3?'720':'1080')+'.mp4?v=1';
   if(v.getAttribute('src')!==bs){v.src=bs;v.load()}
   /* the blue coral opens the site once, then the usual home video takes over */
-  const n=spare();n.loop=true;n.poster=poster(k);n.src=tier===0?starter(k):hd(k);n.preload='auto';n.load();
+  const n=v===A?B:A;n.loop=true;n.poster=poster(k);n.src=tier===0?starter(k):hd(k);n.preload='auto';n.load();
   let ended=false,canGo=false;const swap=()=>{if(t!==token||!ended||!canGo)return;play(n);show(n);setTimeout(()=>{A.loop=true},1500)};
   ready(v,'canplay',()=>{if(t!==token)return;play(v);show(v)});
   v.addEventListener('ended',()=>{ended=true;document.body.style.backgroundImage='url("'+poster(k)+'")';swap()},{once:true});
