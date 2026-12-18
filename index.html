@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261218152200">
+<meta name="seacare-build" content="20261218153000">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -1209,6 +1209,28 @@ for(const [el,o] of all){set(el,o,0);io.observe(el)}})();
 (function(){const g=document.querySelector('.fglance');if(!g)return;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches){g.classList.add('on');return}
 new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)g.classList.add('on');else if(e.boundingClientRect.height)g.classList.remove('on')}},{threshold:.35}).observe(g)})();
 </script>
+
+<style>
+/* dark glass over the background video (instead of whitish blur) */
+.vid-on section[data-view]>.wrap,.vid-on #progView>.wrap{background:rgba(16,18,22,.68);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 0 0 100vmax rgba(16,18,22,.68)}
+.vid-on main{--ink:#e4e7eb;--ink-d:#fff;--navy:#fff;--soft:rgba(255,255,255,.06);--line:rgba(255,255,255,.22)}
+html.vid-on .glass{background:rgba(16,18,22,.68);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html.vid-on main :is(h1,h2,h3,h4,h5,b,strong,th,dt,label,legend):not(.btn *){color:#fff!important}
+html.vid-on main :is(p,li,td,dd,span,small,figcaption,blockquote):not(.btn *):not(.btn){color:#e4e7eb!important}
+html.vid-on main .note,html.vid-on main .note *{color:#f3e9df!important}
+.vid-on main [style*="color:#555"],.vid-on main [style*="color:#333"]{color:#c9ccd2!important}
+html.vid-on main a:not(.btn):not(.card){color:#5fbdf7}
+html.vid-on main .circles b{color:#fff!important}html.vid-on main .circles span{color:#5fbdf7!important}
+.vid-on .strip .b{background:rgba(16,18,22,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.vid-on .card{background:rgba(255,255,255,.07)}
+.vid-on .help,.vid-on .quote,.vid-on .org .box,.vid-on .fnd,.vid-on .jform,.vid-on .note,.vid-on .tier,.vid-on .ctab,.vid-on table{background:rgba(255,255,255,.07)}
+.vid-on .pillars{background:rgba(16,18,22,.6);border-top-color:rgba(255,255,255,.12)}
+.vid-on .pillars div{border-right-color:rgba(255,255,255,.12)}html.vid-on .pillars b{color:#3fa9f5!important}
+.vid-on main hr,.vid-on main .rule{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.35)}
+.vid-on main :is(input,select,textarea){background:#fff;color:#222}
+.vid-on main .btn.out{color:#fff;border-color:#fff}
+.vid-on main .btn.out:hover{background:#fff;color:#0b2545}
+</style>
 
 </body>
 </html>
