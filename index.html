@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261218093500">
+<meta name="seacare-build" content="20261218094500">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -1154,5 +1154,30 @@ if(bar&&!bar.hidden){bar.classList.add('out');setTimeout(()=>{bar.hidden=true;ba
 document.addEventListener('click',e=>{const b=e.target.closest('[data-consent]');if(b){set(b.dataset.consent);}});
 if(bar&&!get())bar.hidden=false;msg();addEventListener('hashchange',msg);})();
 </script>
+<style>
+/* content appears on scroll (Geo-Green style) */
+.rv{opacity:0;translate:0 34px}
+.rv.rvup{translate:0 -34px}
+.rv.in{opacity:1;translate:0 0;transition:opacity .8s ease-out,translate .8s cubic-bezier(.2,.7,.2,1)}
+@media print{.rv{opacity:1;translate:0 0}}
+</style>
+<script>
+/* content appears on scroll (Geo-Green style) */
+(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const scope='main section[data-view]:not([data-view="home"]) .wrap, main section[data-view="home"] > :not(.hero), #progView, footer.foot';
+const sel='.card,.grid2>*,.three>*,.circles>*,.region-band>div,.tier,.ppl>*,.quote,.cta,.strip>*,.help,.fnd,.box,.jform,.shield,.feat .wrap>*,figure,table,h2,h3,p,ul,ol,.btn,.more,.wrap>img,.foot .wrap>div,.base,.legal';
+const skip='.hero,.phero,.crumb,.modal,.cky,.sbox,.slides,.slide';
+const timer=new WeakMap(),hide=(t,up)=>{clearTimeout(timer.get(t));t.classList.remove('in');t.classList.add('rv');t.classList.toggle('rvup',up);t.style.transitionDelay=''};
+const enter=new IntersectionObserver(es=>{let i=0;for(const e of es){const t=e.target;if(!e.isIntersecting||!t.classList.contains('rv')||t.classList.contains('in'))continue;
+ t.style.transitionDelay=Math.min(i++,5)*80+'ms';t.classList.add('in');timer.set(t,setTimeout(()=>{t.classList.remove('rv','in','rvup');t.style.transitionDelay=''},1400))}},{rootMargin:'0px 0px -40px 0px'});
+const leave=new IntersectionObserver(es=>{for(const e of es){const r=e.boundingClientRect;if(!e.isIntersecting&&r.height>0&&!e.target.contains(document.activeElement))hide(e.target,r.bottom<=0)}});
+function arm(){for(const root of document.querySelectorAll(scope))for(const t of root.querySelectorAll(sel)){
+ if(t.dataset.rvOn||t.closest(skip)||(t.parentElement&&t.parentElement.closest(sel)&&root.contains(t.parentElement.closest(sel))))continue;
+ t.dataset.rvOn='1';const r=t.getBoundingClientRect();if(!(r.height>0&&r.top<innerHeight&&r.bottom>0))hide(t,false);leave.observe(t);enter.observe(t)}}
+arm();addEventListener('hashchange',()=>setTimeout(arm,60));addEventListener('load',arm);
+new MutationObserver(()=>{clearTimeout(arm.t);arm.t=setTimeout(arm,80)}).observe(document.getElementById('progView')||document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
