@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261218094500">
+<meta name="seacare-build" content="20261218095000">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -1177,6 +1177,25 @@ function arm(){for(const root of document.querySelectorAll(scope))for(const t of
 arm();addEventListener('hashchange',()=>setTimeout(arm,60));addEventListener('load',arm);
 new MutationObserver(()=>{clearTimeout(arm.t);arm.t=setTimeout(arm,80)}).observe(document.getElementById('progView')||document.body,{childList:true,subtree:true});
 })();
+</script>
+
+<script>
+/* numbers count up when they scroll into view (Geo-Green style) */
+(function(){const els=[...document.querySelectorAll('.pillars b, [data-count]')];if(!els.length)return;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const all=new Map();
+for(const el of els){const full=el.textContent.trim(),m=full.match(/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/);if(!m)continue;
+ const n=+m[2].replace(/,/g,''),d=(m[2].split('.')[1]||'').length;
+ el.setAttribute('aria-label',full);el.style.fontVariantNumeric='tabular-nums';
+ all.set(el,{pre:m[1],post:m[3],n,d,full,r:0,t:0})}
+const fmt=(o,v)=>o.pre+v.toLocaleString('en-US',{minimumFractionDigits:o.d,maximumFractionDigits:o.d})+o.post;
+const set=(el,o,x)=>{el.textContent=x>=1?o.full:fmt(o,o.d?o.n*x:Math.round(o.n*x))};
+if(calm||!('IntersectionObserver' in window))return;
+const io=new IntersectionObserver(es=>{for(const e of es){const el=e.target,o=all.get(el);cancelAnimationFrame(o.r);clearTimeout(o.t);
+ if(!e.isIntersecting){if(e.boundingClientRect.height>0)set(el,o,0);continue}
+ const t0=performance.now(),dur=o.n<=3?1100:2000,step=t=>{const x=Math.min(1,Math.max(0,(t-t0)/dur));set(el,o,1-Math.pow(1-x,3));if(x<1)o.r=requestAnimationFrame(step)};
+ o.r=requestAnimationFrame(step);o.t=setTimeout(()=>{cancelAnimationFrame(o.r);set(el,o,1)},dur+300)}},{threshold:.6});
+for(const [el,o] of all){set(el,o,0);io.observe(el)}})();
 </script>
 
 </body>
