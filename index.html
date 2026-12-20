@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261220170000">
+<meta name="seacare-build" content="20261220165500">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -794,7 +794,17 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .sbox ul{list-style:none;padding:0;margin:14px 0 0;max-height:50vh;overflow:auto}.sbox li a{display:block;padding:10px 4px;border-bottom:1px solid #eee;text-decoration:none;font-size:17px}
 .sbox .x{border-color:#999;color:#333;background:#fff}
 </style>
-<div class="modal" id="appeal" role="dialog" aria-modal="true" aria-labelledby="apT"><div class="mbox"><div class="t"><h2 id="apT">Help Us Start 2027 Strong</h2><p>Tanzania's mangroves, reefs and seagrass face pollution, habitat loss and climate change. SEACARE is getting ready to restore these ecosystems with the communities who depend on them. Pledge your support and be part of our founding year.</p><a class="btn" style="background:var(--navy)" href="#give" data-close>Make Your Pledge</a></div><img class="apimg" src="img/appeal-forest.jpg" width="1600" height="1198" alt="Aerial view of a forested peninsula reaching into deep blue water"><button class="x" data-close aria-label="Close">&times;</button></div></div>
+<div class="modal" id="appeal" role="dialog" aria-modal="true" aria-labelledby="apT"><div class="mbox ap2">
+  <img class="apbg" src="img/appeal-seedling.jpg" width="2400" height="1374" alt="Two cupped hands holding dark soil and a young green seedling">
+  <div class="apshade" aria-hidden="true"></div>
+  <div class="t">
+    <span class="apeye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zm0 0c3-4 6-6.5 9.5-8"/></svg>Founding Year &middot; 2027</span>
+    <h2 id="apT">Help Us Start <em>2027</em> Strong</h2>
+    <p>Tanzania's mangroves, reefs and seagrass face pollution, habitat loss and climate change. SEACARE is getting ready to restore these ecosystems with the communities who depend on them. Pledge your support and be part of our founding year.</p>
+    <div class="apact"><a class="apgo" href="#give" data-close>Make Your Pledge <span aria-hidden="true">&rarr;</span></a><button type="button" class="aplater" data-close>Maybe later</button></div>
+  </div>
+  <button class="x apx" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div></div>
 <div class="modal" id="search" role="dialog" aria-modal="true" aria-label="Search"><div class="sbox"><input id="q" placeholder="Search SEACARE..." aria-label="Search the site"><ul id="qres"></ul><button class="x" data-close aria-label="Close" style="top:-56px;right:0">&times;</button></div></div>
 
 <!-- readability & device fixes -->
@@ -1288,16 +1298,53 @@ html.vid-on main .circles b{color:#fff!important}html.vid-on main .circles span{
 @media(max-width:860px){.grid2>img{height:auto;min-height:0;aspect-ratio:4/3}}
 </style>
 
+
 <style>
-/* appeal pop-up: whale photo always shown in full (no cropping) */
-#appeal .mbox{grid-template-columns:1fr auto;width:min(1240px,96vw);max-width:none;align-items:stretch;overflow:hidden;background:#0b1e3a}
-#appeal .mbox .t{background:#bfe1f8;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(26px,2.6vw,40px) clamp(24px,2.4vw,36px)}
-#appeal .mbox h2{font-size:clamp(30px,2.9vw,44px)}
-#appeal .mbox p{font-size:clamp(15px,1.15vw,18px)}
-#appeal .mbox .apimg{display:block;width:min(760px,56vw);max-height:84vh;height:auto;aspect-ratio:1600/1198;object-fit:contain;min-height:0;max-height:none;align-self:center}
-@media(max-width:860px){#appeal .mbox{grid-template-columns:1fr;width:auto;max-width:560px;max-height:92vh;overflow:auto}
-#appeal .mbox .apimg{order:-1;width:100%;max-width:none}}
+/* ===== appeal pop-up: seedling ===== */
+#appeal{background:rgba(4,14,9,.62);-webkit-backdrop-filter:blur(7px) saturate(120%);backdrop-filter:blur(7px) saturate(120%);padding:clamp(12px,3vw,40px)}
+#appeal.open{animation:apFade .45s ease both}
+#appeal .ap2{position:relative;display:block;width:min(1120px,94vw);max-width:none;aspect-ratio:2400/1374;max-height:none;overflow:hidden;background:#0a1f14;border-radius:4px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);padding:0;grid-template-columns:none}
+#appeal.open .ap2{animation:apRise .7s cubic-bezier(.2,.8,.2,1) both}
+#appeal .apbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;min-height:0;max-height:none;display:block}
+#appeal .apshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,20,12,.94) 0%,rgba(5,20,12,.82) 30%,rgba(5,20,12,.35) 46%,rgba(5,20,12,0) 58%),linear-gradient(0deg,rgba(5,20,12,.35),rgba(5,20,12,0) 40%)}
+#appeal .t{position:absolute;left:0;top:0;bottom:0;width:min(41%,470px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(26px,4vw,56px);background:none;color:#fff}
+#appeal .t>*{opacity:0;transform:translateY(18px)}
+#appeal.open .t>*{animation:apUp .7s cubic-bezier(.2,.8,.2,1) forwards}
+#appeal.open .t>*:nth-child(1){animation-delay:.35s}#appeal.open .t>*:nth-child(2){animation-delay:.48s}#appeal.open .t>*:nth-child(3){animation-delay:.6s}#appeal.open .t>*:nth-child(4){animation-delay:.72s}
+.apeye{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border:1px solid rgba(159,227,110,.5);border-radius:999px;background:rgba(159,227,110,.12);color:#c9f2a8;font:700 12px/1 Lato,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+.apeye svg{width:16px;height:16px;fill:none;stroke:#9fe36e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#appeal .t h2{font:800 clamp(34px,4.3vw,62px)/.95 "Barlow Condensed",Oswald,"Arial Narrow",sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.005em;margin:0 0 18px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+#appeal .t h2 em{font-style:normal;background:linear-gradient(90deg,#9fe36e,#3fd0c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#appeal .t p{font-size:clamp(15px,1.25vw,17.5px);line-height:1.6;color:rgba(255,255,255,.88);margin:0 0 26px;max-width:38ch}
+.apact{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.apgo{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:16px 28px;background:#f26a1b;color:#fff!important;text-decoration:none!important;font:700 18px/1 "Barlow Condensed",Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 10px 26px rgba(242,106,27,.4);transition:transform .2s,box-shadow .2s,background .2s}
+.apgo span{transition:transform .25s;pointer-events:none}
+.apgo:hover{background:#ff7a2a;transform:translateY(-2px);box-shadow:0 14px 32px rgba(242,106,27,.5)}.apgo:hover span{transform:translateX(4px)}
+.apgo::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:apShine 3.2s ease-in-out 1.6s infinite;pointer-events:none}
+.aplater{background:none;border:0;padding:6px 0;color:rgba(255,255,255,.75);font:600 15px/1 Lato,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.aplater:hover{color:#fff}
+#appeal .apx{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(10,25,18,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;transition:transform .3s,background .2s;padding:0}
+#appeal .apx svg{width:18px;height:18px;stroke:#fff;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+#appeal .apx:hover{transform:rotate(90deg);background:rgba(255,255,255,.2)}
+@keyframes apFade{from{opacity:0}to{opacity:1}}
+@keyframes apRise{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes apUp{to{opacity:1;transform:none}}
+@keyframes apShine{0%{left:-60%}55%,100%{left:130%}}
+@media(max-width:820px){
+ #appeal{place-items:center;padding:12px}
+ #appeal .ap2{aspect-ratio:auto;width:min(560px,100%);max-height:94vh;overflow:auto;background:#0b2416}
+ #appeal .apbg{position:relative;inset:auto;height:auto;aspect-ratio:2400/1374}
+ #appeal .apshade{inset:0 0 auto 0;height:auto;aspect-ratio:2400/1374;background:linear-gradient(0deg,#0b2416 0%,rgba(11,36,22,0) 35%)}
+ #appeal .t{position:relative;width:auto;padding:6px 24px 28px}
+ #appeal .t h2{font-size:clamp(32px,9vw,42px)}
+ .apeye{margin-top:-4px}
+}
+@media(prefers-reduced-motion:reduce){#appeal.open,#appeal.open .ap2,#appeal.open .t>*{animation:none!important;opacity:1;transform:none}.apgo::after{display:none}}
 </style>
+<script>
+/* close the appeal with Escape */
+addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.modal.open');if(m)m.classList.remove('open')}});
+</script>
 
 </body>
 </html>
