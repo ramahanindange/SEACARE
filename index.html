@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261220180300">
+<meta name="seacare-build" content="20261220181400">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -1373,6 +1373,19 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelect
 /* keep --hdrH equal to the header's real height */
 (function(){const h=document.querySelector('.hdr');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',Math.round(h.getBoundingClientRect().height)+'px');set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));if('ResizeObserver' in window)new ResizeObserver(set).observe(h);addEventListener('load',set)})();
 </script>
+
+<style>
+/* footer in the Geo-Green colour: blue tint over a soft coastal photo, yellow headings */
+.foot,.vid-on .foot{background:linear-gradient(rgba(5,96,176,.79),rgba(5,96,176,.88)),url("img/footer-bg.jpg") center/cover no-repeat!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.foot h4{color:#ffe09a!important}
+.foot p,.foot li,.foot a,.foot .ql a,.foot .plinks a,.foot .legal{color:#fff!important}
+.foot .ql a:hover,.foot .plinks a:hover{color:#ffe09a!important}
+.foot .sform,.vid-on .foot .sform{background:rgba(255,255,255,.12)!important}
+.foot .sform input::placeholder{color:rgba(255,255,255,.85)!important}
+.foot .sform button{background:#fff!important;color:#0560b0!important;margin:6px!important;padding:0 20px!important}
+.foot .sform button:hover{background:#ffe09a!important;color:#0b2545!important}
+.foot .base{border-top-color:rgba(255,255,255,.35)!important}
+</style>
 
 </body>
 </html>
