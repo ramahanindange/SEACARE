@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261219220600">
+<meta name="seacare-build" content="20261220103800">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -794,7 +794,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .sbox ul{list-style:none;padding:0;margin:14px 0 0;max-height:50vh;overflow:auto}.sbox li a{display:block;padding:10px 4px;border-bottom:1px solid #eee;text-decoration:none;font-size:17px}
 .sbox .x{border-color:#999;color:#333;background:#fff}
 </style>
-<div class="modal" id="appeal" role="dialog" aria-modal="true" aria-labelledby="apT"><div class="mbox"><div class="t"><h2 id="apT">Help Us Start 2027 Strong</h2><p>Tanzania's mangroves, reefs and seagrass face pollution, habitat loss and climate change. SEACARE is getting ready to restore these ecosystems with the communities who depend on them. Pledge your support and be part of our founding year.</p><a class="btn" style="background:var(--navy)" href="#give" data-close>Make Your Pledge</a></div><img src="img/u-turtle-swim.jpg" alt="Sea turtle swimming over a reef"><button class="x" data-close aria-label="Close">&times;</button></div></div>
+<div class="modal" id="appeal" role="dialog" aria-modal="true" aria-labelledby="apT"><div class="mbox"><div class="t"><h2 id="apT">Help Us Start 2027 Strong</h2><p>Tanzania's mangroves, reefs and seagrass face pollution, habitat loss and climate change. SEACARE is getting ready to restore these ecosystems with the communities who depend on them. Pledge your support and be part of our founding year.</p><a class="btn" style="background:var(--navy)" href="#give" data-close>Make Your Pledge</a></div><img class="apimg" src="img/appeal-whale.jpg" width="1600" height="1066" alt="Close-up of a humpback whale's eye and pectoral fin"><button class="x" data-close aria-label="Close">&times;</button></div></div>
 <div class="modal" id="search" role="dialog" aria-modal="true" aria-label="Search"><div class="sbox"><input id="q" placeholder="Search SEACARE..." aria-label="Search the site"><ul id="qres"></ul><button class="x" data-close aria-label="Close" style="top:-56px;right:0">&times;</button></div></div>
 
 <!-- readability & device fixes -->
@@ -1286,6 +1286,17 @@ html.vid-on main .circles b{color:#fff!important}html.vid-on main .circles span{
 .grid2:has(>img)>div>:last-child{margin-bottom:0}
 .grid2>img{width:100%;height:0;min-height:100%;object-fit:cover;align-self:stretch;margin:0}
 @media(max-width:860px){.grid2>img{height:auto;min-height:0;aspect-ratio:4/3}}
+</style>
+
+<style>
+/* appeal pop-up: whale photo always shown in full (no cropping) */
+#appeal .mbox{grid-template-columns:1fr auto;width:min(1240px,96vw);max-width:none;align-items:stretch;overflow:hidden;background:#0b1e3a}
+#appeal .mbox .t{background:#bfe1f8;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(26px,2.6vw,40px) clamp(24px,2.4vw,36px)}
+#appeal .mbox h2{font-size:clamp(30px,2.9vw,44px)}
+#appeal .mbox p{font-size:clamp(15px,1.15vw,18px)}
+#appeal .mbox .apimg{display:block;width:min(820px,60vw);height:auto;aspect-ratio:1600/1066;object-fit:contain;min-height:0;max-height:none;align-self:center}
+@media(max-width:860px){#appeal .mbox{grid-template-columns:1fr;width:auto;max-width:560px;max-height:92vh;overflow:auto}
+#appeal .mbox .apimg{order:-1;width:100%;max-width:none}}
 </style>
 
 </body>
