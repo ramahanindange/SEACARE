@@ -45,7 +45,7 @@
     .hero .inner{max-width:620px}
   }
   @media (max-width:900px){.hero{background-image:url('img/membership-diver-1100.jpg')}}
-  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#063a63 0%,rgba(6,58,99,.92) 34%,rgba(6,58,99,.55) 50%,rgba(6,58,99,0) 66%)}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(6,58,99,.88) 0%,rgba(6,58,99,.72) 34%,rgba(6,58,99,.35) 52%,rgba(6,58,99,0) 68%)}
   .hero .inner{position:relative;z-index:2;max-width:500px}
   .hero h1{color:#fff;font-size:clamp(44px,6.2vw,84px);text-shadow:0 2px 24px rgba(0,0,0,.35);margin-bottom:18px}
   .hero p{font-size:clamp(17px,1.6vw,20px);margin:0 0 28px;max-width:52ch;color:#e6eef6}
@@ -197,7 +197,7 @@
   /* ===== Website theme: ocean photo behind, see-through dark panels ===== */
   body{background:#06122b url('img/bg/home.jpg') center/cover fixed no-repeat;color:#e4e7eb}
   @media (max-width:900px){body{background-attachment:scroll;background-size:auto 100vh;background-repeat:repeat-y}}
-  .zone{background:rgba(14,17,22,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .zone{background:rgba(14,17,22,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
   h2,h3,legend h2{color:#fff}
   a{color:#5fbdf7}
 
@@ -218,9 +218,11 @@
   .line small{color:#aebccb}
   .rail .help{color:#c9d3dd;border-top-color:rgba(255,255,255,.18)}
 
-  fieldset{background:rgba(10,16,26,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;border:1px solid rgba(255,255,255,.14);border-top:5px solid var(--reef)}
+  fieldset{background:rgba(10,16,26,.34);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;border:1px solid rgba(255,255,255,.14);border-top:5px solid var(--reef)}
   fieldset.active{border-top-color:var(--coral)}
-  .intro{color:#c9d3dd}
+  .intro{color:#d9e1e8}
+  .zone h2,.zone h3,.zone b,.zone label,.zone p,.zone small,.zone span,.zone li{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .zone input,.zone select,.zone textarea,.zone .btn,.zone .btn *{text-shadow:none}
   label{color:#fff}
   .opt{color:#aebccb}
   input,select,textarea{background:rgba(255,255,255,.96);border-color:rgba(255,255,255,.3);color:#1d2b38}
@@ -251,7 +253,7 @@
   .ptext{color:#c9d3dd}
   .msg{background:rgba(192,57,43,.22);color:#ffc2b8}
 
-  .success{background:rgba(10,16,26,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-top:5px solid var(--reef)}
+  .success{background:rgba(10,16,26,.36);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-top:5px solid var(--reef)}
   .success h2{color:#fff}
   .success p,.success ol{color:#d5dde5}
   .success .status{background:rgba(242,106,27,.18);color:#fff}
@@ -264,6 +266,16 @@
   @media (max-width:980px){.rail{background:rgba(10,16,26,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom-color:rgba(255,255,255,.15)}
     .line::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 10px)}
     .line li{background:transparent}}
+
+  /* content appears on scroll, same as the website */
+  .rv{opacity:0;translate:0 34px}
+  .rv.rvup{translate:0 -34px}
+  .rv.in{opacity:1;translate:0 0;transition:opacity .8s ease-out,translate .8s cubic-bezier(.2,.7,.2,1)}
+  @keyframes apUp{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+  .hero .inner>*{animation:apUp .7s cubic-bezier(.2,.8,.2,1) both}
+  .hero .inner>*:nth-child(2){animation-delay:.08s}.hero .inner>*:nth-child(3){animation-delay:.16s}
+  .hero .inner>*:nth-child(5){animation-delay:.24s}
+  @media print{.rv{opacity:1;translate:0 0}}
 </style>
 </head>
 <body>
@@ -655,6 +667,20 @@
       ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove("over")));
     });
   })();
+</script>
+<script>
+/* content appears on scroll (same behaviour as seacare.or.tz) */
+(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const sel='.how h2,.steps>div,.rail,fieldset,.success>*,footer>span';
+const timer=new WeakMap(),hide=(t,up)=>{clearTimeout(timer.get(t));t.classList.remove('in');t.classList.add('rv');t.classList.toggle('rvup',up);t.style.transitionDelay=''};
+const enter=new IntersectionObserver(es=>{let i=0;for(const e of es){const t=e.target;if(!e.isIntersecting||!t.classList.contains('rv')||t.classList.contains('in'))continue;
+ t.style.transitionDelay=Math.min(i++,5)*80+'ms';t.classList.add('in');timer.set(t,setTimeout(()=>{t.classList.remove('rv','in','rvup');t.style.transitionDelay=''},1400))}},{rootMargin:'0px 0px -40px 0px'});
+const leave=new IntersectionObserver(es=>{for(const e of es){const r=e.boundingClientRect;if(!e.isIntersecting&&r.height>0&&!e.target.contains(document.activeElement))hide(e.target,r.bottom<=0)}});
+function arm(){for(const t of document.querySelectorAll(sel)){if(t.dataset.rvOn||getComputedStyle(t).position==='sticky')continue;t.dataset.rvOn='1';
+ const r=t.getBoundingClientRect();if(!(r.height>0&&r.top<innerHeight&&r.bottom>0))hide(t,false);leave.observe(t);enter.observe(t)}}
+arm();addEventListener('load',arm);
+new MutationObserver(()=>{clearTimeout(arm.t);arm.t=setTimeout(arm,80)}).observe(document.getElementById('success'),{attributes:true});
+})();
 </script>
 </body>
 </html>
