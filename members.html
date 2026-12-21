@@ -195,8 +195,10 @@
   }
 
   /* ===== Website theme: ocean photo behind, see-through dark panels ===== */
-  body{background:#06122b url('img/bg/home.jpg') center/cover fixed no-repeat;color:#e4e7eb}
-  @media (max-width:900px){body{background-attachment:scroll;background-size:auto 100vh;background-repeat:repeat-y}}
+  body{background:#06122b url('img/bg/give.jpg?v=12') center/cover fixed no-repeat;color:#e4e7eb}
+  .bgv{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-2;opacity:0;transition:opacity 1s ease;pointer-events:none}
+  .bgv.show{opacity:1}
+  @media (max-width:900px){body{background-attachment:scroll;background-size:cover}}
   .zone{background:rgba(14,17,22,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
   h2,h3,legend h2{color:#fff}
   a{color:#5fbdf7}
@@ -263,7 +265,7 @@
   .follow span{color:#c9d3dd}
 
   footer{background:rgba(24,27,31,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  @media (max-width:980px){.rail{background:rgba(10,16,26,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom-color:rgba(255,255,255,.15)}
+  @media (max-width:980px){.rail{background:rgba(10,16,26,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom-color:rgba(255,255,255,.15)}
     .line::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 10px)}
     .line li{background:transparent}}
 
@@ -280,6 +282,7 @@
 </head>
 <body>
 
+<video class="bgv" id="bgv" muted loop playsinline preload="none" aria-hidden="true" poster="img/bg/give.jpg?v=12"></video>
 <header class="bar">
   <a class="brand" href="index.html"><img src="img/seacare-logo.png" alt=""><span>SEACARE</span></a>
   <a class="back" href="index.html#join">Back to the website</a>
@@ -680,6 +683,17 @@ function arm(){for(const t of document.querySelectorAll(sel)){if(t.dataset.rvOn|
  const r=t.getBoundingClientRect();if(!(r.height>0&&r.top<innerHeight&&r.bottom>0))hide(t,false);leave.observe(t);enter.observe(t)}}
 arm();addEventListener('load',arm);
 new MutationObserver(()=>{clearTimeout(arm.t);arm.t=setTimeout(arm,80)}).observe(document.getElementById('success'),{attributes:true});
+})();
+</script>
+<script>
+/* moving coral background, same video as the website's Join page */
+(function(){const v=document.getElementById('bgv');if(!v)return;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+ if(still)return;
+ v.src='img/bg/'+(innerWidth>900?'give-1080.mp4':'give-720.mp4')+'?v=12';
+ v.addEventListener('playing',()=>v.classList.add('show'),{once:true});
+ v.play().catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{document.hidden?v.pause():v.play().catch(()=>{})});
 })();
 </script>
 </body>
