@@ -489,9 +489,9 @@
   <span><a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a> &nbsp;|&nbsp; +255 765 183 217</span>
 </footer>
 
-<script type="module" src="member-counter.js"></script>
+<script type="module" src="member-counter.js?v=3"></script>
 <script type="module">
-  import { SDK, getSeacareApp } from "./firebase-config.js";
+  import { SDK, getSeacareApp } from "./firebase-config.js?v=3";
   const { getFirestore, doc, collection, writeBatch, setDoc, updateDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
 
   const app = await getSeacareApp();

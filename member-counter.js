@@ -10,7 +10,7 @@
 // (types: Ordinary Member, Student & Youth Member, Institutional Member, Volunteer)
 // Numbers update by themselves when an admin approves or removes a member.
 
-import { SDK, getSeacareApp } from "./firebase-config.js";
+import { SDK, getSeacareApp } from "./firebase-config.js?v=3";
 const { getFirestore, doc, onSnapshot } = await import(`${SDK}/firebase-firestore.js`);
 
 const app = await getSeacareApp();

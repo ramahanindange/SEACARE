@@ -90,7 +90,7 @@
 </div>
 
 <script type="module">
-  import { SDK, getSeacareApp } from "./firebase-config.js";
+  import { SDK, getSeacareApp } from "./firebase-config.js?v=3";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
   const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
 
