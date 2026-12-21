@@ -265,7 +265,7 @@
   .follow span{color:#c9d3dd}
 
   footer{background:rgba(24,27,31,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  @media (max-width:980px){.rail{background:rgba(10,16,26,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom-color:rgba(255,255,255,.15)}
+  @media (max-width:980px){.rail{background:rgba(10,16,26,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom-color:rgba(255,255,255,.15)}
     .line::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 10px)}
     .line li{background:transparent}}
 
@@ -278,6 +278,16 @@
   .hero .inner>*:nth-child(2){animation-delay:.08s}.hero .inner>*:nth-child(3){animation-delay:.16s}
   .hero .inner>*:nth-child(5){animation-delay:.24s}
   @media print{.rv{opacity:1;translate:0 0}}
+
+  /* step tracker: names only, no dots or line */
+  .line{padding-left:0}
+  .line::before,.line li::before,.line .fill{display:none!important;content:none}
+  .line li{padding-bottom:22px}
+  .line a{color:#aebccb;transition:color .3s}
+  .line li.done a{color:#fff}
+  .line li.now a{color:var(--coral)}
+  .line li.now small{color:#ffd3b8}
+  @media (max-width:980px){.line{gap:6px}.line li{padding:0}.line a{font-size:13px}}
 </style>
 </head>
 <body>
