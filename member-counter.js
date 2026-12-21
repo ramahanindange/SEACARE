@@ -5,8 +5,10 @@
 //   <span class="seacare-member-count">0</span> members
 //   <script type="module" src="member-counter.js"></script>
 //
-// Every element with class "seacare-member-count" shows the live total
-// and updates by itself when someone registers (no page refresh).
+// Every element with class "seacare-member-count" shows the live total of approved members.
+// Per category:  <span class="seacare-type-count" data-type="Ordinary Member">0</span>
+// (types: Ordinary Member, Student & Youth Member, Institutional Member, Volunteer)
+// Numbers update by themselves when an admin approves or removes a member.
 
 import { firebaseConfig, SDK } from "./firebase-config.js";
 const { initializeApp, getApps } = await import(`${SDK}/firebase-app.js`);
@@ -32,7 +34,9 @@ onSnapshot(
   doc(db, "stats", "members"),
   (snap) => {
     const count = snap.exists() ? (snap.data().count || 0) : 0;
+    const byType = snap.exists() ? (snap.data().byType || {}) : {};
     document.querySelectorAll(".seacare-member-count").forEach((el) => animateTo(el, count));
+    document.querySelectorAll(".seacare-type-count").forEach((el) => animateTo(el, byType[el.dataset.type] || 0));
   },
   (err) => console.warn("SEACARE counter unavailable:", err.message)
 );

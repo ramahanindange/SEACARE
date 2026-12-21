@@ -90,7 +90,7 @@
   import { firebaseConfig, SDK } from "./firebase-config.js";
   const { initializeApp } = await import(`${SDK}/firebase-app.js`);
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
-  const { getFirestore, collection, getDocs, query, orderBy, doc, runTransaction, updateDoc, deleteDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+  const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
@@ -122,6 +122,7 @@
       const snap = await getDocs(query(collection(db, "applications"), orderBy("createdAt", "desc")));
       apps = snap.docs.map(d => ({ id: d.id, ...d.data(), date: d.data().createdAt?.toDate?.() || null }));
       render();
+      syncStats().catch(() => {});
     } catch (e) {
       $("appErr").textContent = e.code === "permission-denied"
         ? "This account is not on the admin list in the security rules." : "Could not load applications: " + e.message;
@@ -140,7 +141,8 @@
       ["p", count("pending"), "Waiting for approval"],
       ["a", count("approved"), "Approved members"],
       ["r", count("rejected"), "Rejected"],
-      ["", apps.length, "Total applications"]
+      ["", apps.length, "Total applications"],
+      ...TYPES.map(t => ["a", apps.filter(x => x.status === "approved" && x.membershipType === t).length, "Approved: " + t.replace(" Member", "")])
     ].map(([c, n, l]) => `<div class="stat ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 
     $("tabs").innerHTML = TABS.map(([k, l]) =>
@@ -244,10 +246,20 @@
       if (cur.data().status === "approved") return;
       const last = s.exists() ? (s.data().lastNo || s.data().count || 0) : 0;
       const next = last + 1;
-      tx.set(statsRef, { count: (s.exists() ? s.data().count || 0 : 0) + 1, lastNo: next, updatedAt: serverTimestamp() });
+      tx.set(statsRef, { lastNo: next, updatedAt: serverTimestamp() }, { merge: true });
       tx.update(appRef, { status: "approved", memberNo: "SC-" + String(next).padStart(4, "0"),
                           decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
     });
+    await syncStats();
+  }
+
+  // Recount approved members (total and per category) straight from the approved list
+  const TYPES = ["Ordinary Member", "Student & Youth Member", "Institutional Member", "Volunteer"];
+  async function syncStats() {
+    const snap = await getDocs(query(collection(db, "applications"), where("status", "==", "approved")));
+    const byType = Object.fromEntries(TYPES.map(t => [t, 0]));
+    snap.forEach(d => { const t = d.data().membershipType; if (t in byType) byType[t]++; });
+    await setDoc(doc(db, "stats", "members"), { count: snap.size, byType, updatedAt: serverTimestamp() }, { merge: true });
   }
 
   const setStatus = (a, status) => updateDoc(doc(db, "applications", a.id),
@@ -260,13 +272,8 @@
       await Promise.all(chunks.docs.map(c => deleteDoc(c.ref)));
       await deleteDoc(f.ref);
     }
-    if (a.status === "approved") {
-      await runTransaction(db, async (tx) => {
-        const statsRef = doc(db, "stats", "members"); const s = await tx.get(statsRef);
-        tx.delete(doc(db, "applications", a.id));
-        if (s.exists()) tx.update(statsRef, { count: Math.max(0, (s.data().count || 1) - 1) });
-      });
-    } else await deleteDoc(doc(db, "applications", a.id));
+    await deleteDoc(doc(db, "applications", a.id));
+    if (a.status === "approved") await syncStats();
     await deleteDoc(doc(db, "emailIndex", a.email)).catch(() => {});
   }
 
