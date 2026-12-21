@@ -69,6 +69,12 @@
     border-radius:50%;background:var(--reef);color:#fff;font-size:19px;vertical-align:2px}
   .steps p{margin:0;color:var(--muted);font-size:15.5px;max-width:36ch}
 
+  /* photo band */
+  .band{position:relative;margin:36px 0 0;height:clamp(280px,38vw,480px);background:#0f2d33 url('img/membership-boats.jpg') center 45%/cover no-repeat;display:flex;align-items:flex-end;padding:0 var(--pad) 34px}
+  .band::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,36,89,.78) 0%,rgba(6,36,89,.2) 45%,rgba(6,36,89,0) 70%)}
+  .band p{position:relative;margin:0;max-width:30ch;color:#fff;font:700 clamp(26px,3vw,38px)/1.1 var(--hd);text-transform:uppercase}
+  @media (max-width:900px){.band{background-image:url('img/membership-boats-1000.jpg')}}
+
   /* application layout with dive line */
   .apply>*{min-width:0}
   .apply{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:40px var(--pad) 80px;align-items:start}
@@ -210,6 +216,10 @@
     <div><b>Get your number</b><p>Once approved, you receive your SEACARE member number and join our projects and General Meetings.</p></div>
   </div>
 </section>
+
+<div class="band" role="img" aria-label="Small fishing boats gathered together on calm water, seen from above">
+  <p>Healthy seas, strong coastal communities</p>
+</div>
 
 <main class="apply" id="apply">
   <aside class="rail" aria-label="Application progress">
