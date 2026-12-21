@@ -77,9 +77,12 @@
       <div class="tools">
         <input id="search" placeholder="Search name, email, phone, institution...">
         <select id="fType"><option value="">All membership types</option><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select>
+        <button class="ok" id="mailAllBtn">Email members</button>
+        <button class="light" id="copyAllBtn">Copy member emails</button>
         <button class="light" id="csvBtn">Download Excel (CSV)</button>
         <button class="ghost" id="reloadBtn">Refresh</button>
       </div>
+      <p class="sub" id="mailNote" style="margin:-4px 0 12px">"Email members" writes to all <b>approved</b> members (or only one category if you pick it in the filter). Their addresses go in BCC, so members cannot see each other's emails.</p>
       <div id="list"></div>
       <p class="err" id="appErr"></p>
     </div>
@@ -276,6 +279,30 @@
     if (a.status === "approved") await syncStats();
     await deleteDoc(doc(db, "emailIndex", a.email)).catch(() => {});
   }
+
+  // Email every approved member at once (BCC keeps addresses private)
+  function memberEmails() {
+    const t = $("fType").value;
+    return [...new Set(apps.filter(a => a.status === "approved" && (!t || a.membershipType === t)).map(a => a.email))];
+  }
+  $("mailAllBtn").onclick = async () => {
+    const list = memberEmails(), t = $("fType").value;
+    if (!list.length) return alert(t ? `There are no approved ${t}s yet.` : "There are no approved members yet.");
+    const url = `mailto:info@seacare.or.tz?bcc=${list.map(encodeURIComponent).join(",")}&subject=${encodeURIComponent("Message to SEACARE members")}&body=${encodeURIComponent("Dear SEACARE member,\n\n\n\nKind regards,\nSEACARE")}`;
+    if (url.length > 1900) {
+      await navigator.clipboard.writeText(list.join(", ")).catch(() => {});
+      alert(`${list.length} member emails have been copied.\n\nThe list is too long to open in one email link, so open your SEACARE mailbox, start a new message, and paste them into the BCC field.`);
+      return;
+    }
+    location.href = url;
+  };
+  $("copyAllBtn").onclick = async () => {
+    const list = memberEmails();
+    if (!list.length) return alert("There are no approved members to copy yet.");
+    try { await navigator.clipboard.writeText(list.join(", ")); $("copyAllBtn").textContent = `Copied ${list.length} emails`; }
+    catch { prompt("Copy these emails:", list.join(", ")); }
+    setTimeout(() => $("copyAllBtn").textContent = "Copy member emails", 2500);
+  };
 
   $("csvBtn").onclick = () => {
     const cols = ["Status", "Member No", "Applied", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Student", "Area of interest", "Why join", "Attachments"];
