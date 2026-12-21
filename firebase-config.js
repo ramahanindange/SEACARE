@@ -17,3 +17,23 @@ export const firebaseConfig = {
 
 // Firebase SDK version used by all pages
 export const SDK = "https://www.gstatic.com/firebasejs/10.12.2";
+
+// Bot protection (Firebase App Check with Google reCAPTCHA / Fraud Defense).
+// The site key is public by design. Every page gets its Firebase app from here,
+// so all database requests carry a "real visitor" token.
+export const RECAPTCHA_SITE_KEY = "6LemsU0uAAAAAKi2gWZvtCJeLQ2SnHkYwXgLRE2R";
+
+export function getSeacareApp() {
+  if (!window.__seacareApp) {
+    window.__seacareApp = (async () => {
+      const { initializeApp, getApps } = await import(`${SDK}/firebase-app.js`);
+      const app = getApps()[0] || initializeApp(firebaseConfig);
+      try {
+        const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import(`${SDK}/firebase-app-check.js`);
+        initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+      } catch (e) { console.warn("App Check could not start:", e.message); }
+      return app;
+    })();
+  }
+  return window.__seacareApp;
+}

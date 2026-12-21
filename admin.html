@@ -90,12 +90,11 @@
 </div>
 
 <script type="module">
-  import { firebaseConfig, SDK } from "./firebase-config.js";
-  const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+  import { SDK, getSeacareApp } from "./firebase-config.js";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
   const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
 
-  const app = initializeApp(firebaseConfig);
+  const app = await getSeacareApp();
   const auth = getAuth(app);
   const db = getFirestore(app);
   const $ = (id) => document.getElementById(id);
