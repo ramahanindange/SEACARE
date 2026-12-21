@@ -4,207 +4,355 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Membership Application | SEACARE</title>
-<meta name="description" content="Join SEACARE and be part of a growing community protecting Tanzania's ocean and coasts.">
+<meta name="description" content="Apply to become a member of SEACARE and help protect Tanzania's mangroves, reefs, seagrass and coastal communities.">
+<meta property="og:title" content="Become a SEACARE member">
+<meta property="og:description" content="Apply online to join SEACARE, a Tanzanian organisation for healthy seas and thriving coastal communities.">
+<meta property="og:image" content="https://seacare.or.tz/img/share-seacare-2026.jpg">
+<link rel="icon" href="img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --deep:#062a66; --ocean:#006fe0; --teal:#0096ff; --foam:#e8f3ff; --orange:#ff6200; --orange-d:#e65300;
-    --sand:#f3f7fa; --ink:#414141; --muted:#6b7280; --line:#d6dee8;
-    --ok:#1b8a5a; --err:#c0392b; --radius:14px;
+    --deep:#0b2545; --reef:#0a8fdc; --reef-d:#0565a8; --lagoon:#e3f2fb;
+    --paper:#f3f7fa; --coral:#f26a1b; --coral-d:#d8560c; --sun:#ffc24a;
+    --ink:#2f3a45; --muted:#66727e; --line:#d6e1ea; --err:#c0392b; --ok:#1b8a5a;
+    --hd:'Barlow Condensed','Arial Narrow',sans-serif;
+    --pad:max(5vw,18px,calc((100vw - 1180px)/2));
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:Lato,system-ui,sans-serif;color:var(--ink);background:var(--sand);line-height:1.55}
-  .hero{background:linear-gradient(135deg,rgba(6,42,102,.92) 0%,rgba(0,111,224,.82) 100%),url('img/dolphins.jpg') center/cover;color:#fff;padding:64px 20px 110px;text-align:center;position:relative;overflow:hidden}
-  .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:70px;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f7fa' d='M0,64 C240,120 480,0 720,48 C960,96 1200,32 1440,72 L1440,120 L0,120 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-  .hero h1{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px;font-size:clamp(1.8rem,4vw,2.7rem);font-weight:700}
-  .hero p{margin:0 auto;max-width:620px;opacity:.92}
-  .counter{display:inline-flex;align-items:baseline;gap:10px;margin-top:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:14px 26px;border-radius:999px;backdrop-filter:blur(4px)}
-  .counter .num{font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;font-weight:700;letter-spacing:.5px}
-  .counter .lbl{font-size:1rem;opacity:.9}
-  .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5ef2b0;box-shadow:0 0 0 0 rgba(94,242,176,.7);animation:pulse 2s infinite;align-self:center}
-  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(94,242,176,0)}100%{box-shadow:0 0 0 0 rgba(94,242,176,0)}}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+  body{margin:0;overflow-x:hidden;font:17px/1.6 Lato,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+  h1,h2,h3{font-family:var(--hd);text-transform:uppercase;letter-spacing:.01em;line-height:1.02;color:var(--deep);margin:0}
+  a{color:var(--reef-d)}
+  :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
-  main{max-width:760px;margin:-70px auto 60px;padding:0 16px;position:relative;z-index:2}
-  .card{background:#fff;border-radius:var(--radius);box-shadow:0 10px 30px rgba(4,54,74,.12);padding:32px}
-  .card h2{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem!important;margin:0 0 4px;color:var(--deep);font-size:1.35rem}
-  .card .sub{margin:0 0 24px;color:var(--muted);font-size:.95rem}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+  /* top bar */
+  .bar{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad)}
+  .bar .brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font:800 26px/1 var(--hd);letter-spacing:.04em}
+  .bar .brand img{width:52px;height:52px;border-radius:50%;background:#fff;padding:3px}
+  .bar .back{color:#fff;font-size:15px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px}
+
+  /* hero */
+  .hero{position:relative;min-height:min(86vh,720px);display:flex;align-items:flex-end;color:#fff;
+    padding:140px var(--pad) 90px;justify-content:flex-end;background:#04224a url('img/membership-diver.jpg') 30% 40%/cover no-repeat;overflow:hidden}
+  @media (max-width:900px){.hero{background-image:url('img/membership-diver-1100.jpg')}}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(4,26,58,.9) 0%,rgba(4,26,58,.7) 38%,rgba(4,26,58,0) 68%)}
+  .hero .inner{position:relative;z-index:2;max-width:500px}
+  .hero h1{color:#fff;font-size:clamp(44px,6.2vw,84px);text-shadow:0 2px 24px rgba(0,0,0,.35);margin-bottom:18px}
+  .hero p{font-size:clamp(17px,1.6vw,20px);margin:0 0 28px;max-width:52ch;color:#e6eef6}
+  .live{display:inline-flex;align-items:center;gap:12px;margin-bottom:30px;font-size:17px;color:#fff}
+  .live b{font:800 40px/1 var(--hd);color:var(--sun)}
+  .dot{width:10px;height:10px;border-radius:50%;background:#4be08f;box-shadow:0 0 0 0 rgba(75,224,143,.7);animation:pulse 2.2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 11px rgba(75,224,143,0)}100%{box-shadow:0 0 0 0 rgba(75,224,143,0)}}
+  .btn{display:inline-block;background:var(--coral);color:#fff;border:0;border-radius:4px;padding:16px 30px;
+    font:700 21px/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:background .2s}
+  .btn:hover{background:var(--coral-d)}
+  .btn:disabled{opacity:.6;cursor:wait}
+
+  /* how it works */
+  .how{padding:56px var(--pad) 20px}
+  .how h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:22px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;counter-reset:s;border-top:3px solid var(--deep)}
+  .steps div{padding:20px 26px 6px 0;position:relative}
+  .steps div+div{padding-left:26px;border-left:1px solid var(--line)}
+  .steps b{display:block;font:700 26px/1.1 var(--hd);text-transform:uppercase;color:var(--deep);margin-bottom:6px}
+  .steps b::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;
+    border-radius:50%;background:var(--reef);color:#fff;font-size:19px;vertical-align:2px}
+  .steps p{margin:0;color:var(--muted);font-size:15.5px;max-width:36ch}
+
+  /* application layout with dive line */
+  .apply>*{min-width:0}
+  .apply{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:40px var(--pad) 80px;align-items:start}
+  .rail{position:sticky;top:28px;padding:8px 0 8px 4px}
+  .rail h3{font-size:22px;margin:0 0 18px}
+  .line{position:relative;list-style:none;margin:0;padding:0 0 0 34px}
+  .line::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:3px;
+    background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 10px)}
+  .line .fill{position:absolute;left:11px;top:6px;width:3px;height:0;background:var(--reef);transition:height .45s ease}
+  .line li{position:relative;padding:0 0 34px}
+  .line li:last-child{padding-bottom:0}
+  .line li::before{content:"";position:absolute;left:-29px;top:4px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--line);transition:.3s}
+  .line li.done::before{background:var(--reef);border-color:var(--reef)}
+  .line li.now::before{background:var(--sun);border-color:var(--deep);transform:scale(1.25)}
+  .line a{text-decoration:none;color:var(--ink);font-weight:700;display:block;line-height:1.2}
+  .line small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .line li.now a{color:var(--deep)}
+  .rail .help{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+
+  form{display:grid;gap:26px}
+  fieldset{min-width:0;border:0;margin:0;padding:30px 32px;background:#fff;border-radius:6px;border-top:5px solid var(--reef);box-shadow:0 1px 0 var(--line)}
+  fieldset.active{border-top-color:var(--sun)}
+  legend{float:left;width:100%;padding:0;margin-bottom:6px}
+  legend h2{font-size:32px}
+  .intro{clear:both;margin:0 0 22px;color:var(--muted);font-size:15.5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
   .full{grid-column:1/-1}
-  label{display:block;font-weight:500;font-size:.9rem;margin-bottom:6px}
-  label .req{color:var(--err)}
-  input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fbfdfe;transition:border-color .2s,box-shadow .2s}
-  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,163,163,.15)}
-  .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-  .types input{position:absolute;opacity:0;pointer-events:none}
-  .types label{margin:0;border:1.5px solid var(--line);border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-size:.88rem;transition:.2s;background:#fbfdfe}
-  .types label small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}
-  .types input:checked + label{border-color:var(--teal);background:var(--foam);color:var(--deep);box-shadow:0 0 0 3px rgba(20,163,163,.15)}
-  .types input:focus-visible + label{outline:2px solid var(--teal)}
-  .consent{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--muted)}
-  .consent input{width:18px;height:18px;margin-top:3px;flex:none}
+  label{display:block;font-weight:700;font-size:15px;margin-bottom:7px;color:var(--deep)}
+  .req{color:var(--coral)}
+  .opt{font-weight:400;color:var(--muted);font-size:13px}
+  input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:4px;font:inherit;font-size:16px;background:#fbfdfe;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--reef);box-shadow:0 0 0 3px rgba(10,143,220,.18)}
+  textarea{resize:vertical}
+
+  /* membership tiles */
+  .types{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .types input{position:absolute;opacity:0;width:1px;height:1px}
+  .types label{margin:0;height:100%;border:1.5px solid var(--line);border-radius:6px;padding:18px 14px;cursor:pointer;background:#fbfdfe;font-weight:400;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:8px}
+  .types label svg{width:34px;height:34px;color:var(--reef)}
+  .types label b{font:700 21px/1 var(--hd);text-transform:uppercase;color:var(--deep)}
+  .types label small{font-size:13.5px;color:var(--muted);line-height:1.4}
+  .types label:hover{border-color:var(--reef)}
+  .types input:checked+label{border-color:var(--deep);background:var(--lagoon);box-shadow:inset 0 -4px 0 var(--reef)}
+  .types input:focus-visible+label{outline:3px solid var(--sun);outline-offset:2px}
+  .studentq{display:none;margin-top:14px;padding:14px 16px;background:#fff8e6;border-left:4px solid var(--sun);font-weight:400;align-items:center;gap:12px}
+  .studentq input{width:20px;height:20px;flex:none}
+
+  /* documents */
+  #filesNote{margin-top:-8px}
+  .drops{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .drop{position:relative;border:2px dashed #b9cfdf;border-radius:6px;padding:26px 18px;text-align:center;background:var(--lagoon);transition:.2s;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .drop:hover,.drop.over{border-color:var(--reef);background:#d3eafa}
+  .drop.has{border-style:solid;border-color:var(--ok);background:#ecf8f1}
+  .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .drop svg{width:38px;height:38px;color:var(--reef)}
+  .drop b{font:700 22px/1 var(--hd);text-transform:uppercase;color:var(--deep)}
+  .drop span{font-size:14px;color:var(--muted)}
+  .drop .picked{font-size:14px;color:var(--ok);font-weight:700;word-break:break-word}
+  .fileList{display:none}
+
+  .consent{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--muted)}
+  .consent input{width:20px;height:20px;margin-top:3px;flex:none}
+  .consent label{font-weight:400;color:var(--muted);margin:0}
   .hp{position:absolute;left:-9999px}
-  .studentq{display:none;margin-top:12px;padding:12px 14px;background:var(--foam);border-radius:10px;font-size:.9rem;align-items:center;gap:10px}
-  .studentq input{width:18px;height:18px;flex:none}
-  .files{border:1.5px dashed var(--line);border-radius:12px;padding:18px;background:#fbfdfe}
-  .files h3{margin:0 0 4px;font-size:1rem;color:var(--deep)}
-  .files .note{margin:0 0 14px;font-size:.85rem;color:var(--muted)}
-  .fileRow{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;margin-bottom:12px}
-  .fileRow label{margin:0}
-  .fileRow input[type=file]{padding:9px;background:#fff}
-  .fileList{list-style:none;margin:6px 0 0;padding:0;font-size:.82rem;color:var(--muted)}
-  .progress{display:none;margin-top:14px;height:8px;background:var(--line);border-radius:999px;overflow:hidden}
-  .progress div{height:100%;width:0;background:var(--teal);transition:width .2s}
-  .ptext{display:none;margin-top:6px;font-size:.85rem;color:var(--muted);text-align:center}
-  @media (max-width:600px){.fileRow{grid-template-columns:1fr}}
-  button{width:100%;padding:14px;border:0;border-radius:10px;font:inherit;font-weight:600;font-size:1rem;color:#fff;background:var(--orange);cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:transform .15s,opacity .2s}
-  button:hover{transform:translateY(-1px);background:var(--orange-d)}
-  button:disabled{opacity:.6;cursor:wait;transform:none}
-  .msg{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;font-size:.92rem}
-  .msg.err{display:block;background:#fdecea;color:var(--err)}
-  .success{display:none;text-align:center;padding:20px 4px}
-  .success .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--foam);display:grid;place-items:center}
-  .success h2{color:var(--deep)}
-  .success .memno{display:inline-block;margin:10px 0 18px;padding:8px 16px;border-radius:999px;background:var(--foam);color:var(--deep);font-weight:600}
-  .success a{color:var(--ocean);font-weight:500}
-  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 40px}
-  footer a{color:var(--ocean)}
-  @media (max-width:600px){.grid{grid-template-columns:1fr}.card{padding:22px}}
+  .submitRow{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .submitRow p{margin:0;color:var(--muted);font-size:14px;max-width:46ch}
+  .progress{display:none;margin-top:18px;height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+  .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--reef),#35c3e6);transition:width .25s}
+  .ptext{display:none;margin-top:8px;font-size:14px;color:var(--muted)}
+  .msg{display:none;padding:14px 16px;border-left:4px solid var(--err);background:#fdecea;color:var(--err);font-weight:700}
+  .msg.err{display:block}
+
+  /* success */
+  .success{display:none;background:#fff;border-radius:6px;border-top:5px solid var(--ok);padding:44px 36px;text-align:left}
+  .success h2{font-size:clamp(40px,5vw,60px);margin:14px 0 10px}
+  .success .status{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;background:#fff8e6;border-left:4px solid var(--sun);font-weight:700;color:var(--deep);margin:8px 0 18px}
+  .success p{max-width:60ch}
+  .success ol{padding-left:20px;color:var(--ink)}
+  .success li{margin-bottom:6px}
+
+  footer{background:var(--deep);color:#c9d6e3;padding:34px var(--pad);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:15px}
+  footer a{color:#fff}
+
+  @media (max-width:980px){
+    .apply{grid-template-columns:1fr;gap:20px}
+    .rail{position:sticky;top:0;z-index:4;background:var(--paper);padding:12px 0;border-bottom:1px solid var(--line)}
+    .rail h3,.rail .help,.line small{display:none}
+    .line{display:flex;justify-content:space-between;padding:0}
+    .line::before{left:8px;right:8px;top:9px;bottom:auto;width:auto;height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+    .line .fill{display:none}
+    .line li{padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;background:var(--paper);padding:0 4px}
+    .line li::before{position:static}
+    .types{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    body{font-size:16px}
+    .hero{min-height:780px;padding-top:300px;padding-bottom:60px;background-position:28% top;background-size:auto 62%;background-color:#04224a}
+    .hero::before{background:linear-gradient(0deg,rgba(4,26,58,.95) 0%,rgba(4,26,58,.75) 45%,rgba(4,26,58,.1) 80%)}
+    .bar .brand span{display:none}
+    .steps{grid-template-columns:1fr}
+    .steps div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+    fieldset{padding:24px 18px}
+    .grid,.drops{grid-template-columns:1fr}
+    .line a{font-size:12px}
+    .types label{padding:14px 12px}
+    .types label b{font-size:18px;overflow-wrap:anywhere}
+  }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <a href="index.html"><img src="img/seacare-logo.png" alt="SEACARE" style="height:72px;margin-bottom:14px;background:#fff;border-radius:50%;padding:6px"></a>
-  <h1>Become a SEACARE Member</h1>
-  <p>Join a growing community working for healthy seas, thriving coasts and the people who depend on them.</p>
-  <div class="counter" aria-live="polite">
-    <span class="live" aria-hidden="true"></span>
-    <span class="num seacare-member-count">0</span>
-    <span class="lbl">members and counting</span>
-  </div>
+<header class="bar">
+  <a class="brand" href="index.html"><img src="img/seacare-logo.png" alt=""><span>SEACARE</span></a>
+  <a class="back" href="index.html#join">Back to the website</a>
 </header>
 
-<main>
-  <div class="card">
+<section class="hero">
+  <div class="inner">
+    <h1>Dive in with SEACARE</h1>
+    <p>SEACARE members restore mangroves, monitor reefs and turtles, and work alongside fishing and seaweed-farming communities from Tanga to Mtwara, Unguja and Pemba.</p>
+    <div class="live" aria-live="polite"><span class="dot" aria-hidden="true"></span><b class="seacare-member-count">0</b><span>approved members so far</span></div><br>
+    <a class="btn" href="#apply">Start your application</a>
+  </div>
+</section>
+
+<section class="how" aria-labelledby="howT">
+  <h2 id="howT">How membership works</h2>
+  <div class="steps">
+    <div><b>Apply online</b><p>Tell us about yourself and attach your CV and a supporting document. Students can skip the documents.</p></div>
+    <div><b>We review</b><p>The SEACARE team reads every application and may contact you by phone or email.</p></div>
+    <div><b>Get your number</b><p>Once approved, you receive your SEACARE member number and join our projects and General Meetings.</p></div>
+  </div>
+</section>
+
+<main class="apply" id="apply">
+  <aside class="rail" aria-label="Application progress">
+    <h3>Your dive line</h3>
+    <ol class="line" id="line">
+      <span class="fill" id="fill"></span>
+      <li data-step="s1"><a href="#s1">About you<small>Surface</small></a></li>
+      <li data-step="s2"><a href="#s2">Membership<small>5 m</small></a></li>
+      <li data-step="s3"><a href="#s3">Documents<small>10 m</small></a></li>
+      <li data-step="s4"><a href="#s4">Confirm<small>15 m</small></a></li>
+    </ol>
+    <p class="help">Questions? Write to <a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a> or WhatsApp +255 765 183 217.</p>
+  </aside>
+
+  <div>
     <form id="regForm" novalidate>
-      <h2>Membership application</h2>
-      <p class="sub">Every application is reviewed by the SEACARE team. Fields marked <span style="color:var(--err)">*</span> are required.</p>
-
-      <div class="grid">
-        <div class="full">
-          <label for="fullName">Full name <span class="req">*</span></label>
-          <input id="fullName" name="fullName" autocomplete="name" maxlength="120" required>
-        </div>
-        <div>
-          <label for="email">Email address <span class="req">*</span></label>
-          <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required>
-        </div>
-        <div>
-          <label for="phone">Phone number <span class="req">*</span></label>
-          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX" maxlength="30" required>
-        </div>
-        <div>
-          <label for="region">Region <span class="req">*</span></label>
-          <select id="region" name="region" required>
-            <option value="">Select your region</option>
-            <optgroup label="Zanzibar">
-              <option>Mjini Magharibi</option><option>Kaskazini Unguja</option><option>Kusini Unguja</option>
-              <option>Kaskazini Pemba</option><option>Kusini Pemba</option>
-            </optgroup>
-            <optgroup label="Tanzania Mainland">
-              <option>Arusha</option><option>Dar es Salaam</option><option>Dodoma</option><option>Geita</option>
-              <option>Iringa</option><option>Kagera</option><option>Katavi</option><option>Kigoma</option>
-              <option>Kilimanjaro</option><option>Lindi</option><option>Manyara</option><option>Mara</option>
-              <option>Mbeya</option><option>Morogoro</option><option>Mtwara</option><option>Mwanza</option>
-              <option>Njombe</option><option>Pwani</option><option>Rukwa</option><option>Ruvuma</option>
-              <option>Shinyanga</option><option>Simiyu</option><option>Singida</option><option>Songwe</option>
-              <option>Tabora</option><option>Tanga</option>
-            </optgroup>
-            <option>Outside Tanzania</option>
-          </select>
-        </div>
-        <div>
-          <label for="profession">Profession / occupation <span class="req">*</span></label>
-          <input id="profession" name="profession" list="profList" maxlength="120" placeholder="e.g. Marine scientist" required>
-          <datalist id="profList">
-            <option>Student</option><option>Marine scientist</option><option>Fisher</option>
-            <option>Seaweed farmer</option><option>Researcher</option><option>Teacher</option>
-            <option>Environmental officer</option><option>Diver</option><option>Entrepreneur</option>
-          </datalist>
-        </div>
-        <div class="full">
-          <label for="institution">Institution / organization</label>
-          <input id="institution" name="institution" maxlength="160" placeholder="e.g. University of Dar es Salaam (optional)">
-        </div>
-
-        <div class="full">
-          <label for="interest">Area of interest</label>
-          <select id="interest" name="interest">
-            <option value="">Choose one (optional)</option>
-            <option>Research &amp; Planning</option><option>Conservation &amp; Restoration</option>
-            <option>Coastal Livelihoods</option><option>Education &amp; Outreach</option>
-            <option>Blue Economy &amp; Partnerships</option>
-          </select>
-        </div>
-
-        <div class="full">
-          <label>Membership type <span class="req">*</span></label>
-          <div class="types" role="radiogroup">
-            <input type="radio" name="membershipType" id="t1" value="Ordinary Member"><label for="t1">Ordinary Member<small>Supports our objectives</small></label>
-            <input type="radio" name="membershipType" id="t2" value="Student &amp; Youth Member"><label for="t2">Student &amp; Youth<small>Students and young people</small></label>
-            <input type="radio" name="membershipType" id="t3" value="Institutional Member"><label for="t3">Institutional<small>One nominated person per organisation</small></label>
-            <input type="radio" name="membershipType" id="t4" value="Volunteer"><label for="t4">Volunteer only<small>Give time and skills</small></label>
+      <fieldset id="s1">
+        <legend><h2>About you</h2></legend>
+        <p class="intro">We use these details to contact you about your application.</p>
+        <div class="grid">
+          <div class="full">
+            <label for="fullName">Full name <span class="req">*</span></label>
+            <input id="fullName" name="fullName" autocomplete="name" maxlength="120" required>
           </div>
-          <label class="studentq" id="studentQ"><input type="checkbox" id="isStudent"> I am currently a student (school, college or university)</label>
-        </div>
-
-        <div class="full">
-          <label for="reason">Why do you want to join?</label>
-          <textarea id="reason" name="reason" rows="3" maxlength="1000" placeholder="Optional" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fbfdfe;resize:vertical"></textarea>
-        </div>
-
-        <div class="full files" id="filesBox">
-          <h3>Attachments <span class="req" id="filesReq">*</span></h3>
-          <p class="note" id="filesNote">Please attach your CV and at least one supporting document (for example a certificate, ID copy or recommendation letter). PDF, Word or photo, up to 3 MB each.</p>
-          <div class="fileRow">
-            <label for="cvFile">CV / Résumé <span class="req cvReq">*</span></label>
-            <input type="file" id="cvFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+          <div>
+            <label for="email">Email address <span class="req">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required>
           </div>
-          <div class="fileRow">
-            <label for="otherFiles">Supporting documents <span class="req cvReq">*</span><br><small style="font-weight:400;color:var(--muted)">Up to 3 files</small></label>
-            <input type="file" id="otherFiles" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>
+          <div>
+            <label for="phone">Phone or WhatsApp <span class="req">*</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX" maxlength="30" required>
           </div>
-          <ul class="fileList" id="fileList"></ul>
+          <div>
+            <label for="region">Region <span class="req">*</span></label>
+            <select id="region" name="region" required>
+              <option value="">Select your region</option>
+              <optgroup label="Zanzibar">
+                <option>Mjini Magharibi</option><option>Kaskazini Unguja</option><option>Kusini Unguja</option>
+                <option>Kaskazini Pemba</option><option>Kusini Pemba</option>
+              </optgroup>
+              <optgroup label="Tanzania Mainland">
+                <option>Arusha</option><option>Dar es Salaam</option><option>Dodoma</option><option>Geita</option>
+                <option>Iringa</option><option>Kagera</option><option>Katavi</option><option>Kigoma</option>
+                <option>Kilimanjaro</option><option>Lindi</option><option>Manyara</option><option>Mara</option>
+                <option>Mbeya</option><option>Morogoro</option><option>Mtwara</option><option>Mwanza</option>
+                <option>Njombe</option><option>Pwani</option><option>Rukwa</option><option>Ruvuma</option>
+                <option>Shinyanga</option><option>Simiyu</option><option>Singida</option><option>Songwe</option>
+                <option>Tabora</option><option>Tanga</option>
+              </optgroup>
+              <option>Outside Tanzania</option>
+            </select>
+          </div>
+          <div>
+            <label for="profession">Profession or occupation <span class="req">*</span></label>
+            <input id="profession" name="profession" list="profList" maxlength="120" placeholder="e.g. Marine scientist" required>
+            <datalist id="profList">
+              <option>Student</option><option>Marine scientist</option><option>Fisher</option>
+              <option>Seaweed farmer</option><option>Researcher</option><option>Teacher</option>
+              <option>Environmental officer</option><option>Diver</option><option>Entrepreneur</option>
+            </datalist>
+          </div>
+          <div class="full">
+            <label for="institution">Institution or organisation <span class="opt">(optional)</span></label>
+            <input id="institution" name="institution" maxlength="160" placeholder="e.g. University of Dar es Salaam">
+          </div>
         </div>
+      </fieldset>
 
-        <div class="full consent">
+      <fieldset id="s2">
+        <legend><h2>Membership</h2></legend>
+        <p class="intro">Choose the category that fits you, as set out in the SEACARE constitution.</p>
+        <div class="types" role="radiogroup" aria-label="Membership type">
+          <input type="radio" name="membershipType" id="t1" value="Ordinary Member">
+          <label for="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><b>Ordinary</b><small>You support our objectives and want a voice at the General Meeting.</small></label>
+          <input type="radio" name="membershipType" id="t2" value="Student &amp; Youth Member">
+          <label for="t2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg><b>Student &amp; Youth</b><small>Students and young people starting out in marine work.</small></label>
+          <input type="radio" name="membershipType" id="t3" value="Institutional Member">
+          <label for="t3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg><b>Institutional</b><small>An organisation, represented by one nominated person.</small></label>
+          <input type="radio" name="membershipType" id="t4" value="Volunteer">
+          <label for="t4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.6 7.6 4.5 4 8 4c1.8 0 3.2 1 4 2.2C12.8 5 14.2 4 16 4c3.5 0 6.4 3.6 5 7.5-2 5-9 9.5-9 9.5z"/></svg><b>Volunteer</b><small>You give time and skills to clean-ups, planting and monitoring.</small></label>
+        </div>
+        <label class="studentq" id="studentQ"><input type="checkbox" id="isStudent"> I am currently a student at a school, college or university</label>
+
+        <div class="grid" style="margin-top:22px">
+          <div class="full">
+            <label for="interest">Area of interest <span class="opt">(optional)</span></label>
+            <select id="interest" name="interest">
+              <option value="">Choose one</option>
+              <option>Research &amp; Planning</option><option>Conservation &amp; Restoration</option>
+              <option>Coastal Livelihoods</option><option>Education &amp; Outreach</option>
+              <option>Blue Economy &amp; Partnerships</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="reason">Why do you want to join? <span class="opt">(optional)</span></label>
+            <textarea id="reason" name="reason" rows="4" maxlength="1000" placeholder="A few sentences is enough."></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset id="s3">
+        <legend><h2>Documents <span class="req" id="filesReq">*</span></h2></legend>
+        <p class="intro" id="filesNote">Please attach your CV and at least one supporting document (for example a certificate, ID copy or recommendation letter). PDF, Word or photo, up to 3 MB each.</p>
+        <div class="drops" id="filesBox">
+          <div class="drop" id="cvDrop">
+            <input type="file" id="cvFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-label="Upload your CV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+            <b>CV <span class="req cvReq">*</span></b>
+            <span>Drop your CV here or click to choose</span>
+            <div class="picked" id="cvPicked"></div>
+          </div>
+          <div class="drop" id="otherDrop">
+            <input type="file" id="otherFiles" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple aria-label="Upload supporting documents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="M7 11h6M7 15h6"/></svg>
+            <b>Supporting documents <span class="req cvReq">*</span></b>
+            <span>Certificate, ID copy or letter. Up to 3 files.</span>
+            <div class="picked" id="otherPicked"></div>
+          </div>
+        </div>
+        <ul class="fileList" id="fileList"></ul>
+      </fieldset>
+
+      <fieldset id="s4">
+        <legend><h2>Confirm</h2></legend>
+        <p class="intro">Check your details, then send your application to the SEACARE team.</p>
+        <div class="consent">
           <input type="checkbox" id="consent" name="consent">
-          <label for="consent" style="font-weight:400;margin:0">I agree that SEACARE may store my details to manage my membership and contact me about its activities. My details will not be shared publicly. <span class="req">*</span></label>
+          <label for="consent">I agree that SEACARE may store my details and documents to review my application, manage my membership and contact me about its activities. My details will not be shared publicly. <span class="req">*</span></label>
         </div>
-
-        <!-- spam trap: real people never see or fill this -->
         <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-
-        <div class="full"><button type="submit" id="submitBtn">Submit application</button></div>
-      </div>
-      <div class="progress" id="progress"><div id="bar"></div></div>
-      <div class="ptext" id="ptext"></div>
-      <div class="msg" id="msg" role="alert"></div>
+        <div class="msg" id="msg" role="alert" style="margin-top:18px"></div>
+        <div class="submitRow" style="margin-top:22px">
+          <button type="submit" class="btn" id="submitBtn">Submit application</button>
+          <p>You will see a confirmation here. Approved members are contacted by the SEACARE team.</p>
+        </div>
+        <div class="progress" id="progress"><div id="bar"></div></div>
+        <div class="ptext" id="ptext"></div>
+      </fieldset>
     </form>
 
     <div class="success" id="success" aria-live="polite">
-      <div class="tick"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1b8a5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <h2>Asante, <span id="welcomeName"></span>!</h2>
-      <p>Your membership application has been received.</p>
-      <div class="memno">Status: Pending approval</div>
-      <p>The SEACARE team will review your application and contact you by email or phone. Once approved, you will receive your SEACARE member number.<br><a href="index.html">Back to the SEACARE homepage</a></p>
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#1b8a5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="7.5 12.5 10.5 15.5 16.5 9"/></svg>
+      <h2>Asante, <span id="welcomeName"></span></h2>
+      <div class="status">Status: waiting for approval</div>
+      <p>Your application and documents have reached the SEACARE team. Here is what happens next:</p>
+      <ol>
+        <li>The team reviews your application.</li>
+        <li>We may call or email you with questions.</li>
+        <li>Once approved, you receive your SEACARE member number by email.</li>
+      </ol>
+      <p><a class="btn" href="index.html" style="margin-top:10px">Back to the SEACARE website</a></p>
     </div>
   </div>
 </main>
 
-<footer>SEACARE &middot; <a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a></footer>
+<footer>
+  <span>SEACARE, Tanzania. Healthy seas, thriving coasts.</span>
+  <span><a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a></span>
+</footer>
 
 <script type="module" src="member-counter.js"></script>
 <script type="module">
@@ -356,6 +504,41 @@
       btn.disabled = false; btn.textContent = "Submit application";
     }
   });
+</script>
+<script>
+  // Dive line: shows which part of the form the applicant is working on
+  (() => {
+    const steps = ["s1", "s2", "s3", "s4"].map(id => document.getElementById(id));
+    const items = [...document.querySelectorAll("#line li")];
+    const fill = document.getElementById("fill");
+    function mark(i) {
+      items.forEach((li, k) => { li.classList.toggle("done", k < i); li.classList.toggle("now", k === i); });
+      steps.forEach((s, k) => s.classList.toggle("active", k === i));
+      if (fill && items[i]) fill.style.height = items[i].offsetTop + "px";
+    }
+    const io = new IntersectionObserver(es => {
+      const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (vis) mark(steps.indexOf(vis.target));
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    steps.forEach(s => io.observe(s));
+    document.getElementById("regForm").addEventListener("focusin", e => {
+      const f = e.target.closest("fieldset"); if (f) mark(steps.indexOf(f));
+    });
+    mark(0);
+
+    // Drop zones: show chosen file names and highlight while dragging
+    const show = (input, out, zone) => {
+      const names = [...input.files].map(f => `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`);
+      out.textContent = names.join(", ");
+      zone.classList.toggle("has", names.length > 0);
+    };
+    [["cvFile", "cvPicked", "cvDrop"], ["otherFiles", "otherPicked", "otherDrop"]].forEach(([i, o, z]) => {
+      const input = document.getElementById(i), out = document.getElementById(o), zone = document.getElementById(z);
+      input.addEventListener("change", () => show(input, out, zone));
+      ["dragenter", "dragover"].forEach(ev => zone.addEventListener(ev, () => zone.classList.add("over")));
+      ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove("over")));
+    });
+  })();
 </script>
 </body>
 </html>
