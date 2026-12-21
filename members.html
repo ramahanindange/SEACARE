@@ -13,9 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --deep:#0b2545; --reef:#0a8fdc; --reef-d:#0565a8; --lagoon:#e3f2fb;
-    --paper:#f3f7fa; --coral:#f26a1b; --coral-d:#d8560c; --sun:#ffc24a;
-    --ink:#2f3a45; --muted:#66727e; --line:#d6e1ea; --err:#c0392b; --ok:#1b8a5a;
+    --deep:#063a63; --reef:#0a8fdc; --reef-d:#0569ad; --lagoon:#e4f3fc;
+    --paper:#f2f8fc; --coral:#f26a1b; --coral-d:#d8560c; --coral-l:#fff1e7;
+    --ink:#24384a; --muted:#5f7183; --line:#d3e3ee; --err:#c0392b; --ok:#0a8fdc;
     --hd:'Barlow Condensed','Arial Narrow',sans-serif;
     --pad:max(5vw,18px,calc((100vw - 1180px)/2));
   }
@@ -27,7 +27,7 @@
   a{color:var(--reef-d)}
   p,small,label,li{text-wrap:pretty}
   h1,h2{text-wrap:balance}
-  :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 
   /* top bar */
   .bar{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad)}
@@ -37,22 +37,22 @@
 
   /* hero */
   .hero{position:relative;min-height:min(86vh,720px);display:flex;align-items:flex-end;color:#fff;
-    padding:140px var(--pad) 90px;justify-content:flex-end;background:#062459 url('img/membership-diver.jpg') 30% 40%/cover no-repeat;overflow:hidden}
+    padding:140px var(--pad) 90px;justify-content:flex-end;background:#063a63 url('img/membership-diver.jpg') 30% 40%/cover no-repeat;overflow:hidden}
   @media (min-width:1100px){.hero{background-size:auto 100%;background-position:left center}}
   @media (min-width:641px) and (max-width:1099px){
     .hero{min-height:auto;justify-content:flex-start;background-size:100% auto;background-position:center top;padding-top:calc(100vw*.58 - 40px);padding-bottom:64px}
-    .hero.hero::before{background:linear-gradient(180deg,rgba(6,36,89,0) 45%,#062459 99%) center top/100% calc(100vw*.58 + 2px) no-repeat}
+    .hero.hero::before{background:linear-gradient(180deg,rgba(6,58,99,0) 45%,#063a63 99%) center top/100% calc(100vw*.58 + 2px) no-repeat}
     .hero .inner{max-width:620px}
   }
   @media (max-width:900px){.hero{background-image:url('img/membership-diver-1100.jpg')}}
-  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#062459 0%,rgba(6,36,89,.92) 34%,rgba(6,36,89,.55) 50%,rgba(6,36,89,0) 66%)}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#063a63 0%,rgba(6,58,99,.92) 34%,rgba(6,58,99,.55) 50%,rgba(6,58,99,0) 66%)}
   .hero .inner{position:relative;z-index:2;max-width:500px}
   .hero h1{color:#fff;font-size:clamp(44px,6.2vw,84px);text-shadow:0 2px 24px rgba(0,0,0,.35);margin-bottom:18px}
   .hero p{font-size:clamp(17px,1.6vw,20px);margin:0 0 28px;max-width:52ch;color:#e6eef6}
   .live{display:inline-flex;align-items:center;gap:12px;margin-bottom:30px;font-size:17px;color:#fff}
-  .live b{font:800 40px/1 var(--hd);color:var(--sun)}
-  .dot{width:10px;height:10px;border-radius:50%;background:#4be08f;box-shadow:0 0 0 0 rgba(75,224,143,.7);animation:pulse 2.2s infinite}
-  @keyframes pulse{70%{box-shadow:0 0 0 11px rgba(75,224,143,0)}100%{box-shadow:0 0 0 0 rgba(75,224,143,0)}}
+  .live b{font:800 40px/1 var(--hd);color:var(--coral)}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 0 rgba(242,106,27,.7);animation:pulse 2.2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 11px rgba(242,106,27,0)}100%{box-shadow:0 0 0 0 rgba(242,106,27,0)}}
   .btn{display:inline-block;background:var(--coral);color:#fff;border:0;border-radius:4px;padding:16px 30px;
     font:700 21px/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:background .2s}
   .btn:hover{background:var(--coral-d)}
@@ -71,7 +71,7 @@
 
   /* photo band */
   .band{position:relative;margin:36px 0 0;height:clamp(280px,38vw,480px);background:#0f2d33 url('img/membership-boats.jpg') center 45%/cover no-repeat;display:flex;align-items:flex-end;padding:0 var(--pad) 34px}
-  .band::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,36,89,.78) 0%,rgba(6,36,89,.2) 45%,rgba(6,36,89,0) 70%)}
+  .band::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,58,99,.78) 0%,rgba(6,58,99,.2) 45%,rgba(6,58,99,0) 70%)}
   .band p{position:relative;margin:0;max-width:30ch;color:#fff;font:700 clamp(26px,3vw,38px)/1.1 var(--hd);text-transform:uppercase}
   @media (max-width:900px){.band{background-image:url('img/membership-boats-1000.jpg')}}
 
@@ -88,7 +88,7 @@
   .line li:last-child{padding-bottom:0}
   .line li::before{content:"";position:absolute;box-sizing:border-box;left:-32px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;border:3px solid var(--line);transition:.3s}
   .line li.done::before{background:var(--reef);border-color:var(--reef)}
-  .line li.now::before{background:var(--sun);border-color:var(--deep);transform:scale(1.25)}
+  .line li.now::before{background:var(--coral);border-color:var(--deep);transform:scale(1.25)}
   .line a{text-decoration:none;color:var(--ink);font-weight:700;display:block;line-height:1.2}
   .line small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .line li.now a{color:var(--deep)}
@@ -96,7 +96,7 @@
 
   form{display:grid;gap:26px}
   fieldset{min-width:0;border:0;margin:0;padding:30px 32px;background:#fff;border-radius:6px;border-top:5px solid var(--reef);box-shadow:0 1px 0 var(--line)}
-  fieldset.active{border-top-color:var(--sun)}
+  fieldset.active{border-top-color:var(--coral)}
   legend{float:left;width:100%;padding:0;margin-bottom:6px}
   legend h2{font-size:32px}
   .intro{clear:both;margin:0 0 22px;color:var(--muted);font-size:15.5px}
@@ -119,8 +119,8 @@
   .types label small{font-size:13.5px;color:var(--muted);line-height:1.4}
   .types label:hover{border-color:var(--reef)}
   .types input:checked+label{border-color:var(--deep);background:var(--lagoon);box-shadow:inset 0 -4px 0 var(--reef)}
-  .types input:focus-visible+label{outline:3px solid var(--sun);outline-offset:2px}
-  .studentq{display:none;margin-top:14px;padding:14px 16px;background:#fff8e6;border-left:4px solid var(--sun);font-weight:400;align-items:center;gap:12px}
+  .types input:focus-visible+label{outline:3px solid var(--coral);outline-offset:2px}
+  .studentq{display:none;margin-top:14px;padding:14px 16px;background:var(--coral-l);border-left:4px solid var(--coral);font-weight:400;align-items:center;gap:12px}
   .studentq input{width:20px;height:20px;flex:none}
 
   /* documents */
@@ -129,7 +129,7 @@
   .drops{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .drop{position:relative;border:2px dashed #b9cfdf;border-radius:6px;padding:26px 18px;text-align:center;background:var(--lagoon);transition:.2s;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
   .drop:hover,.drop.over{border-color:var(--reef);background:#d3eafa}
-  .drop.has{border-style:solid;border-color:var(--ok);background:#ecf8f1}
+  .drop.has{border-style:solid;border-color:var(--reef);background:#d7edfb}
   .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
   .drop svg{width:38px;height:38px;color:var(--reef)}
   .drop b{font:700 22px/1 var(--hd);text-transform:uppercase;color:var(--deep)}
@@ -145,7 +145,7 @@
   .submitRow{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
   .submitRow p{margin:0;color:var(--muted);font-size:14px;max-width:46ch}
   .progress{display:none;margin-top:18px;height:10px;background:var(--line);border-radius:999px;overflow:hidden}
-  .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--reef),#35c3e6);transition:width .25s}
+  .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--reef-d),var(--reef));transition:width .25s}
   .ptext{display:none;margin-top:8px;font-size:14px;color:var(--muted)}
   .msg{display:none;padding:14px 16px;border-left:4px solid var(--err);background:#fdecea;color:var(--err);font-weight:700}
   .msg.err{display:block}
@@ -153,12 +153,12 @@
   /* success */
   .success{display:none;background:#fff;border-radius:6px;border-top:5px solid var(--ok);padding:44px 36px;text-align:left}
   .success h2{font-size:clamp(40px,5vw,60px);margin:14px 0 10px}
-  .success .status{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;background:#fff8e6;border-left:4px solid var(--sun);font-weight:700;color:var(--deep);margin:8px 0 18px}
+  .success .status{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;background:var(--coral-l);border-left:4px solid var(--coral);font-weight:700;color:var(--deep);margin:8px 0 18px}
   .success p{max-width:60ch}
   .success ol{padding-left:20px;color:var(--ink)}
   .success li{margin-bottom:6px}
 
-  footer{background:var(--deep);color:#c9d6e3;padding:34px var(--pad);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:15px}
+  footer{background:var(--deep);color:#cfe3f1;padding:34px var(--pad);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:15px}
   footer a{color:#fff}
 
   @media (max-width:900px){
@@ -179,7 +179,7 @@
   @media (max-width:640px){
     body{font-size:16px}
     .hero{min-height:780px;padding-top:300px;padding-bottom:60px;background-position:28% top;background-size:auto 62%;background-color:#04224a}
-    .hero.hero::before{background:linear-gradient(0deg,rgba(4,26,58,.95) 0%,rgba(4,26,58,.75) 45%,rgba(4,26,58,.1) 80%)}
+    .hero.hero::before{background:linear-gradient(0deg,rgba(6,58,99,.95) 0%,rgba(6,58,99,.75) 45%,rgba(6,58,99,.1) 80%)}
     .bar .brand span{display:none}
     .steps{grid-template-columns:1fr}
     .steps div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
@@ -361,7 +361,7 @@
     </form>
 
     <div class="success" id="success" aria-live="polite">
-      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#1b8a5a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="7.5 12.5 10.5 15.5 16.5 9"/></svg>
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#0a8fdc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="7.5 12.5 10.5 15.5 16.5 9"/></svg>
       <h2>Asante, <span id="welcomeName"></span></h2>
       <div class="status">Status: waiting for approval</div>
       <p>Your application and documents have reached the SEACARE team. Here is what happens next:</p>
