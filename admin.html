@@ -116,7 +116,7 @@
   onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.toggle("hidden", !!user);
     $("appView").classList.toggle("hidden", !user);
-    if (user) { $("who").textContent = user.email; await load(); }
+    if (user) { $("who").textContent = user.email; await load(); openFromLink(); }
   });
 
   async function load() {
@@ -137,6 +137,19 @@
     const q = $("search").value.toLowerCase(), t = $("fType").value;
     return apps.filter(a => (tab === "all" || a.status === tab) && (!t || a.membershipType === t) &&
       (!q || [a.fullName, a.email, a.phone, a.institution, a.profession, a.memberNo].join(" ").toLowerCase().includes(q)));
+  }
+
+  // Link from the notification email: admin.html#app=<id> opens that application ready to approve
+  function openFromLink() {
+    const m = location.hash.match(/app=([A-Za-z0-9]+)/); if (!m) return;
+    const a = apps.find(x => x.id === m[1]);
+    if (!a) { $("appErr").textContent = "That application was not found. It may have been deleted."; return; }
+    tab = a.status === "uploading" ? "uploading" : a.status; $("search").value = ""; $("fType").value = ""; render();
+    const card = document.querySelector(`.app[data-id="${a.id}"]`); if (!card) return;
+    card.classList.add("open"); card.style.outline = "3px solid #f26a1b";
+    loadFiles(a, card.querySelector("[data-files]"));
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", location.pathname);
   }
 
   function render() {

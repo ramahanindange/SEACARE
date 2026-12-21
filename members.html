@@ -541,7 +541,7 @@
     $("ptext").textContent = text;
   }
 
-  function notifyByEmail(d, labels) {
+  function notifyByEmail(d, labels, appId) {
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -553,7 +553,7 @@
         "Profession": d.profession, "Institution": d.institution || "", "Membership type": d.membershipType,
         "Student": d.isStudent ? "Yes" : "No", "Area of interest": d.interest || "", "Why join": d.reason || "",
         "Attachments": labels.join(", ") || "None",
-        "Next step": "Review and approve at https://seacare.or.tz/admin.html", email: d.email
+        "Review and approve (one tap)": "https://seacare.or.tz/admin.html#app=" + appId, email: d.email
       })
     }).catch(() => {});
   }
@@ -627,7 +627,7 @@
       const labels = [...new Set(pieces.map(p => p.label))];
       await updateDoc(appRef, { status: "pending", labels });
 
-      notifyByEmail(data, pieces.map(p => p.label));
+      notifyByEmail(data, pieces.map(p => p.label), appRef.id);
       $("welcomeName").textContent = data.fullName.split(" ")[0];
       form.style.display = "none";
       $("success").style.display = "block";
