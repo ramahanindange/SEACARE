@@ -4,42 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Members Admin | SEACARE</title>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<title>Membership Admin | SEACARE</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{--deep:#062a66;--ocean:#006fe0;--teal:#0096ff;--foam:#e8f3ff;--ink:#12313d;--muted:#5b7480;--line:#d5e5ea;--err:#c0392b}
+  :root{--navy:#062a66;--blue:#006fe0;--sky:#0096ff;--foam:#e8f3ff;--orange:#ff6200;--green:#139a10;--red:#c0392b;--amber:#b7791f;--ink:#2b2b2b;--muted:#6b7280;--line:#dde4ec}
   *{box-sizing:border-box}
-  body{margin:0;font-family:Lato,system-ui,sans-serif;color:var(--ink);background:#f3f7f9}
-  header{background:var(--deep);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
-  header h1{margin:0;font-size:1.15rem}
-  header button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}
-  .wrap{max-width:1200px;margin:24px auto;padding:0 16px}
-  .card{background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(4,54,74,.08);padding:24px}
+  body{margin:0;font-family:Lato,system-ui,sans-serif;color:var(--ink);background:#f3f7fa}
+  h1,h2,h3{font-family:'Barlow Condensed',sans-serif}
+  header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;font-size:1.5rem;text-transform:uppercase;letter-spacing:.5px}
+  header .who{font-size:.85rem;opacity:.85;margin-right:10px}
+  .wrap{max-width:1200px;margin:22px auto;padding:0 16px}
+  .card{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(6,42,102,.07);padding:22px}
   .login{max-width:380px;margin:80px auto}
-  .login h2{margin-top:0;color:var(--deep)}
+  .login h2{margin:0 0 14px;color:var(--navy);font-size:1.7rem}
   input,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font:inherit;margin-bottom:12px}
-  button{padding:10px 16px;border:0;border-radius:9px;font:inherit;font-weight:500;cursor:pointer;background:var(--ocean);color:#fff}
-  button.ghost{background:var(--foam);color:var(--deep)}
-  button.danger{background:transparent;color:var(--err);padding:4px 8px}
-  .err{color:var(--err);font-size:.9rem;min-height:1.2em}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
-  .stat{background:#fff;border-radius:12px;padding:16px;box-shadow:0 4px 14px rgba(4,54,74,.06)}
-  .stat .n{font-size:1.7rem;font-weight:700;color:var(--deep)}
-  .stat .l{font-size:.82rem;color:var(--muted)}
+  button{padding:9px 15px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+  button.light{background:var(--foam);color:var(--navy)}
+  button.ok{background:var(--green)}
+  button.no{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  button:disabled{opacity:.5;cursor:wait}
+  header button{background:transparent;border:1px solid rgba(255,255,255,.45)}
+  .err{color:var(--red);font-size:.9rem;min-height:1.2em}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(6,42,102,.06);border-left:5px solid var(--sky)}
+  .stat .n{font-size:1.9rem;font-weight:700;color:var(--navy);font-family:'Barlow Condensed',sans-serif}
+  .stat .l{font-size:.8rem;color:var(--muted)}
+  .stat.p{border-color:var(--amber)}.stat.a{border-color:var(--green)}.stat.r{border-color:var(--red)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   .tools input,.tools select{margin:0;flex:1;min-width:180px}
-  .tablewrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.86rem}
-  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-  th{color:var(--muted);font-weight:500;background:#f8fbfc;position:sticky;top:0}
-  .tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--foam);color:var(--deep);font-size:.78rem}
+  .app{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:#fff}
+  .app .top{display:grid;grid-template-columns:1.6fr 1.3fr 1fr 1fr auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+  .app .top:hover{background:#f8fbfd}
+  .app .name{font-weight:700;color:var(--navy)}
+  .app .sub{font-size:.8rem;color:var(--muted)}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
+  .pill.pending{background:#fdf3e1;color:var(--amber)}.pill.approved{background:#e5f6e4;color:var(--green)}
+  .pill.rejected{background:#fbe9e7;color:var(--red)}.pill.uploading{background:#eee;color:#666}
+  .detail{display:none;border-top:1px solid var(--line);padding:16px;background:#fbfdfe}
+  .app.open .detail{display:block}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 20px;font-size:.9rem}
+  .dgrid b{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .files{margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+  .files button{background:#fff;color:var(--blue);border:1.5px solid var(--blue);font-weight:400}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .actions a{font-size:.88rem;color:var(--blue)}
   .hidden{display:none}
+  .empty{color:var(--muted);padding:20px;text-align:center}
+  @media(max-width:760px){.app .top{grid-template-columns:1fr auto}.app .top .hm{display:none}}
 </style>
 </head>
 <body>
 
 <div id="loginView" class="login card hidden">
-  <h2>SEACARE admin sign-in</h2>
+  <h2>SEACARE Admin</h2>
   <input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username">
   <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password">
   <button id="loginBtn" style="width:100%">Sign in</button>
@@ -47,22 +69,18 @@
 </div>
 
 <div id="appView" class="hidden">
-  <header><h1>SEACARE Members</h1><div><span id="who" style="margin-right:12px;font-size:.85rem;opacity:.85"></span><button id="logoutBtn">Sign out</button></div></header>
+  <header><h1>SEACARE Membership</h1><div><span class="who" id="who"></span><button id="logoutBtn">Sign out</button></div></header>
   <div class="wrap">
     <div class="stats" id="stats"></div>
     <div class="card">
+      <div class="tabs" id="tabs"></div>
       <div class="tools">
         <input id="search" placeholder="Search name, email, phone, institution...">
-        <select id="fType"><option value="">All membership types</option></select>
-        <select id="fRegion"><option value="">All regions</option></select>
-        <button class="ghost" id="csvBtn">Download Excel (CSV)</button>
+        <select id="fType"><option value="">All membership types</option><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select>
+        <button class="light" id="csvBtn">Download Excel (CSV)</button>
+        <button class="ghost" id="reloadBtn">Refresh</button>
       </div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>#</th><th>Registered</th><th>Full name</th><th>Email</th><th>Phone</th><th>Region</th><th>Profession</th><th>Institution</th><th>Type</th><th>Interest</th><th></th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
+      <div id="list"></div>
       <p class="err" id="appErr"></p>
     </div>
   </div>
@@ -72,109 +90,197 @@
   import { firebaseConfig, SDK } from "./firebase-config.js";
   const { initializeApp } = await import(`${SDK}/firebase-app.js`);
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
-  const { getFirestore, collection, getDocs, query, orderBy, doc, runTransaction } = await import(`${SDK}/firebase-firestore.js`);
+  const { getFirestore, collection, getDocs, query, orderBy, doc, runTransaction, updateDoc, deleteDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
   const $ = (id) => document.getElementById(id);
-  let members = [];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let apps = [], tab = "pending";
+
+  const TABS = [["pending", "Pending"], ["approved", "Approved members"], ["rejected", "Rejected"], ["uploading", "Incomplete"], ["all", "All"]];
 
   $("loginBtn").onclick = async () => {
     $("loginErr").textContent = "";
     try { await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPass").value); }
     catch { $("loginErr").textContent = "Wrong email or password."; }
   };
-  $("adminPass").addEventListener("keydown", (e) => e.key === "Enter" && $("loginBtn").click());
+  $("adminPass").addEventListener("keydown", e => e.key === "Enter" && $("loginBtn").click());
   $("logoutBtn").onclick = () => signOut(auth);
+  $("reloadBtn").onclick = () => load();
 
   onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.toggle("hidden", !!user);
     $("appView").classList.toggle("hidden", !user);
-    if (!user) return;
-    $("who").textContent = user.email;
-    await load();
+    if (user) { $("who").textContent = user.email; await load(); }
   });
 
   async function load() {
     $("appErr").textContent = "";
     try {
-      const snap = await getDocs(query(collection(db, "members"), orderBy("createdAt", "asc")));
-      members = snap.docs.map((d, i) => ({ id: d.id, no: i + 1, ...d.data(),
-        date: d.data().createdAt ? d.data().createdAt.toDate() : null }));
-      fillFilters(); render();
+      const snap = await getDocs(query(collection(db, "applications"), orderBy("createdAt", "desc")));
+      apps = snap.docs.map(d => ({ id: d.id, ...d.data(), date: d.data().createdAt?.toDate?.() || null }));
+      render();
     } catch (e) {
       $("appErr").textContent = e.code === "permission-denied"
-        ? "This account is not on the admin list in firestore.rules."
-        : "Could not load members: " + e.message;
+        ? "This account is not on the admin list in the security rules." : "Could not load applications: " + e.message;
     }
   }
 
-  const count = (key) => members.reduce((m, r) => (m[r[key]] = (m[r[key]] || 0) + 1, m), {});
-  function fillFilters() {
-    for (const [sel, key] of [["fType", "membershipType"], ["fRegion", "region"]]) {
-      const keep = $(sel).value, first = $(sel).options[0].outerHTML;
-      $(sel).innerHTML = first + Object.keys(count(key)).sort().map(v => `<option>${esc(v)}</option>`).join("");
-      $(sel).value = keep;
-    }
-  }
-
+  const count = (st) => apps.filter(a => a.status === st).length;
   function filtered() {
-    const q = $("search").value.toLowerCase(), t = $("fType").value, r = $("fRegion").value;
-    return members.filter(m =>
-      (!t || m.membershipType === t) && (!r || m.region === r) &&
-      (!q || [m.fullName, m.email, m.phone, m.institution, m.profession, m.interest].join(" ").toLowerCase().includes(q)));
+    const q = $("search").value.toLowerCase(), t = $("fType").value;
+    return apps.filter(a => (tab === "all" || a.status === tab) && (!t || a.membershipType === t) &&
+      (!q || [a.fullName, a.email, a.phone, a.institution, a.profession, a.memberNo].join(" ").toLowerCase().includes(q)));
   }
 
   function render() {
-    const week = Date.now() - 7 * 864e5;
-    const types = count("membershipType");
-    const topRegion = Object.entries(count("region")).sort((a, b) => b[1] - a[1])[0];
     $("stats").innerHTML = [
-      [members.length, "Total members"],
-      [members.filter(m => m.date && m.date > week).length, "Joined in last 7 days"],
-      [topRegion ? topRegion[0] : "-", "Top region"],
-      ...Object.entries(types).map(([k, v]) => [v, k])
-    ].map(([n, l]) => `<div class="stat"><div class="n">${esc(String(n))}</div><div class="l">${esc(l)}</div></div>`).join("");
+      ["p", count("pending"), "Waiting for approval"],
+      ["a", count("approved"), "Approved members"],
+      ["r", count("rejected"), "Rejected"],
+      ["", apps.length, "Total applications"]
+    ].map(([c, n, l]) => `<div class="stat ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 
-    $("rows").innerHTML = filtered().map(m => `<tr>
-      <td>SC-${String(m.no).padStart(4, "0")}</td>
-      <td>${m.date ? m.date.toLocaleDateString("en-GB") : ""}</td>
-      <td>${esc(m.fullName)}</td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td>
-      <td>${esc(m.region)}</td><td>${esc(m.profession)}</td><td>${esc(m.institution || "")}</td>
-      <td><span class="tag">${esc(m.membershipType)}</span></td><td>${esc(m.interest || "")}</td>
-      <td><button class="danger" data-id="${esc(m.id)}">Remove</button></td></tr>`).join("")
-      || `<tr><td colspan="11" style="color:var(--muted)">No members found.</td></tr>`;
+    $("tabs").innerHTML = TABS.map(([k, l]) =>
+      `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${l} (${k === "all" ? apps.length : count(k)})</button>`).join("");
+
+    const rows = filtered();
+    $("list").innerHTML = rows.length ? rows.map(a => `
+      <div class="app" data-id="${esc(a.id)}">
+        <div class="top">
+          <div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email)}</div></div>
+          <div class="hm">${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc(a.region)}</div></div>
+          <div class="hm sub">${a.date ? a.date.toLocaleDateString("en-GB") : ""}</div>
+          <div class="hm">${a.memberNo ? `<b>${esc(a.memberNo)}</b>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
+          <div><span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span></div>
+        </div>
+        <div class="detail">
+          <div class="dgrid">
+            <div><b>Phone</b>${esc(a.phone)}</div>
+            <div><b>Profession</b>${esc(a.profession)}</div>
+            <div><b>Institution</b>${esc(a.institution || "-")}</div>
+            <div><b>Area of interest</b>${esc(a.interest || "-")}</div>
+            <div><b>Student</b>${a.isStudent ? "Yes" : "No"}</div>
+            <div><b>Applied</b>${a.date ? a.date.toLocaleString("en-GB") : "-"}</div>
+            ${a.memberNo ? `<div><b>Member No.</b>${esc(a.memberNo)}</div>` : ""}
+            ${a.decidedAt ? `<div><b>Decided</b>${a.decidedAt.toDate().toLocaleString("en-GB")} by ${esc(a.decidedBy || "")}</div>` : ""}
+            <div style="grid-column:1/-1"><b>Why do you want to join?</b>${esc(a.reason || "-")}</div>
+          </div>
+          <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
+          <div class="actions">
+            ${a.status !== "approved" ? `<button class="ok" data-act="approve">Approve</button>` : ""}
+            ${a.status === "pending" ? `<button class="no" data-act="reject">Reject</button>` : ""}
+            <button class="ghost" data-act="delete">Delete application</button>
+            <a href="${mailto(a)}">Email applicant</a>
+          </div>
+        </div>
+      </div>`).join("") : `<div class="empty">Nothing here yet.</div>`;
   }
 
-  $("rows").addEventListener("click", async (e) => {
-    const id = e.target.dataset.id;
-    if (!id || !confirm(`Remove ${id} permanently? The public counter will go down by 1.`)) return;
+  function mailto(a) {
+    const first = (a.fullName || "").split(" ")[0];
+    let subject = "Your SEACARE membership application", body = `Dear ${first},\n\nThank you for applying to join SEACARE.\n\n`;
+    if (a.status === "approved") { subject = "Welcome to SEACARE"; body += `We are pleased to confirm that your membership has been approved. Your member number is ${a.memberNo}.\n\n`; }
+    else if (a.status === "rejected") body += "After careful review, we are unable to approve your application at this time.\n\n";
+    body += "Kind regards,\nSEACARE";
+    return `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  $("tabs").addEventListener("click", e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); } });
+  ["search", "fType"].forEach(id => $(id).addEventListener("input", render));
+
+  $("list").addEventListener("click", async (e) => {
+    const card = e.target.closest(".app"); if (!card) return;
+    const a = apps.find(x => x.id === card.dataset.id);
+    if (e.target.closest(".top")) {
+      card.classList.toggle("open");
+      if (card.classList.contains("open")) loadFiles(a, card.querySelector("[data-files]"));
+      return;
+    }
+    const act = e.target.dataset.act, fileId = e.target.dataset.file;
+    if (fileId) return download(a, fileId, e.target);
+    if (!act) return;
+    e.target.disabled = true;
     try {
-      await runTransaction(db, async (tx) => {
-        const statsRef = doc(db, "stats", "members");
-        const s = await tx.get(statsRef);
-        tx.delete(doc(db, "members", id));
-        tx.update(statsRef, { count: Math.max(0, (s.data()?.count || 1) - 1) });
-      });
+      if (act === "approve") await approve(a);
+      if (act === "reject" && confirm(`Reject the application from ${a.fullName}?`)) await setStatus(a, "rejected");
+      if (act === "delete" && confirm(`Delete ${a.fullName}'s application and attachments permanently?${a.status === "approved" ? " The public member count will go down by 1." : ""}\n\nThis also lets this email address apply again.`)) await remove(a);
       await load();
-    } catch (err) { $("appErr").textContent = "Could not remove: " + err.message; }
+    } catch (err) { $("appErr").textContent = "Action failed: " + err.message; e.target.disabled = false; }
   });
 
-  ["search", "fType", "fRegion"].forEach(id => $(id).addEventListener("input", render));
+  async function loadFiles(a, box) {
+    try {
+      const snap = await getDocs(collection(db, "applications", a.id, "files"));
+      a._files = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      box.innerHTML = a._files.length
+        ? a._files.map(f => `<button data-file="${esc(f.id)}">&#128206; ${esc(f.label)}: ${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB)</button>`).join("")
+        : `<span class="sub">No attachments.</span>`;
+    } catch (err) { box.innerHTML = `<span class="err">Could not load attachments: ${esc(err.message)}</span>`; }
+  }
+
+  async function download(a, fileId, btn) {
+    const f = a._files.find(x => x.id === fileId); const label = btn.innerHTML;
+    btn.disabled = true; btn.textContent = "Downloading...";
+    try {
+      const snap = await getDocs(collection(db, "applications", a.id, "files", fileId, "chunks"));
+      const parts = snap.docs.sort((x, y) => Number(x.id) - Number(y.id)).map(d => d.data().data).join("");
+      const bin = atob(parts), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: f.type }));
+      const link = document.createElement("a");
+      link.href = url; link.download = `${a.fullName} - ${f.label} - ${f.name}`.replace(/[\\/:*?"<>|]/g, "_");
+      link.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (err) { alert("Download failed: " + err.message); }
+    btn.disabled = false; btn.innerHTML = label;
+  }
+
+  async function approve(a) {
+    await runTransaction(db, async (tx) => {
+      const statsRef = doc(db, "stats", "members"), appRef = doc(db, "applications", a.id);
+      const [s, cur] = [await tx.get(statsRef), await tx.get(appRef)];
+      if (cur.data().status === "approved") return;
+      const last = s.exists() ? (s.data().lastNo || s.data().count || 0) : 0;
+      const next = last + 1;
+      tx.set(statsRef, { count: (s.exists() ? s.data().count || 0 : 0) + 1, lastNo: next, updatedAt: serverTimestamp() });
+      tx.update(appRef, { status: "approved", memberNo: "SC-" + String(next).padStart(4, "0"),
+                          decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
+    });
+  }
+
+  const setStatus = (a, status) => updateDoc(doc(db, "applications", a.id),
+    { status, decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
+
+  async function remove(a) {
+    const files = await getDocs(collection(db, "applications", a.id, "files"));
+    for (const f of files.docs) {
+      const chunks = await getDocs(collection(f.ref, "chunks"));
+      await Promise.all(chunks.docs.map(c => deleteDoc(c.ref)));
+      await deleteDoc(f.ref);
+    }
+    if (a.status === "approved") {
+      await runTransaction(db, async (tx) => {
+        const statsRef = doc(db, "stats", "members"); const s = await tx.get(statsRef);
+        tx.delete(doc(db, "applications", a.id));
+        if (s.exists()) tx.update(statsRef, { count: Math.max(0, (s.data().count || 1) - 1) });
+      });
+    } else await deleteDoc(doc(db, "applications", a.id));
+    await deleteDoc(doc(db, "emailIndex", a.email)).catch(() => {});
+  }
 
   $("csvBtn").onclick = () => {
-    const cols = ["Member No", "Registered", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Area of interest", "Why join"];
-    const lines = filtered().map(m => [`SC-${String(m.no).padStart(4, "0")}`, m.date ? m.date.toISOString().slice(0, 10) : "",
-      m.fullName, m.email, m.phone, m.region, m.profession, m.institution || "", m.membershipType, m.interest || "", m.reason || ""]);
-    const csv = "\uFEFF" + [cols, ...lines].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `SEACARE-members-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
+    const cols = ["Status", "Member No", "Applied", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Student", "Area of interest", "Why join", "Attachments"];
+    const lines = filtered().map(a => [a.status === "uploading" ? "incomplete" : a.status, a.memberNo || "", a.date ? a.date.toISOString().slice(0, 10) : "",
+      a.fullName, a.email, a.phone, a.region, a.profession, a.institution || "", a.membershipType, a.isStudent ? "Yes" : "No",
+      a.interest || "", a.reason || "", (a.labels || []).join("; ")]);
+    const csv = "\uFEFF" + [cols, ...lines].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    link.download = `SEACARE-${tab}-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
   };
-
-  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 </script>
 </body>
 </html>

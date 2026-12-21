@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Become a Member | SEACARE</title>
+<title>Membership Application | SEACARE</title>
 <meta name="description" content="Join SEACARE and be part of a growing community protecting Tanzania's ocean and coasts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -45,6 +45,19 @@
   .consent{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--muted)}
   .consent input{width:18px;height:18px;margin-top:3px;flex:none}
   .hp{position:absolute;left:-9999px}
+  .studentq{display:none;margin-top:12px;padding:12px 14px;background:var(--foam);border-radius:10px;font-size:.9rem;align-items:center;gap:10px}
+  .studentq input{width:18px;height:18px;flex:none}
+  .files{border:1.5px dashed var(--line);border-radius:12px;padding:18px;background:#fbfdfe}
+  .files h3{margin:0 0 4px;font-size:1rem;color:var(--deep)}
+  .files .note{margin:0 0 14px;font-size:.85rem;color:var(--muted)}
+  .fileRow{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;margin-bottom:12px}
+  .fileRow label{margin:0}
+  .fileRow input[type=file]{padding:9px;background:#fff}
+  .fileList{list-style:none;margin:6px 0 0;padding:0;font-size:.82rem;color:var(--muted)}
+  .progress{display:none;margin-top:14px;height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+  .progress div{height:100%;width:0;background:var(--teal);transition:width .2s}
+  .ptext{display:none;margin-top:6px;font-size:.85rem;color:var(--muted);text-align:center}
+  @media (max-width:600px){.fileRow{grid-template-columns:1fr}}
   button{width:100%;padding:14px;border:0;border-radius:10px;font:inherit;font-weight:600;font-size:1rem;color:#fff;background:var(--orange);cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:transform .15s,opacity .2s}
   button:hover{transform:translateY(-1px);background:var(--orange-d)}
   button:disabled{opacity:.6;cursor:wait;transform:none}
@@ -76,8 +89,8 @@
 <main>
   <div class="card">
     <form id="regForm" novalidate>
-      <h2>Membership registration</h2>
-      <p class="sub">It takes less than two minutes. Fields marked <span style="color:var(--err)">*</span> are required.</p>
+      <h2>Membership application</h2>
+      <p class="sub">Every application is reviewed by the SEACARE team. Fields marked <span style="color:var(--err)">*</span> are required.</p>
 
       <div class="grid">
         <div class="full">
@@ -144,11 +157,26 @@
             <input type="radio" name="membershipType" id="t3" value="Institutional Member"><label for="t3">Institutional<small>One nominated person per organisation</small></label>
             <input type="radio" name="membershipType" id="t4" value="Volunteer"><label for="t4">Volunteer only<small>Give time and skills</small></label>
           </div>
+          <label class="studentq" id="studentQ"><input type="checkbox" id="isStudent"> I am currently a student (school, college or university)</label>
         </div>
 
         <div class="full">
           <label for="reason">Why do you want to join?</label>
           <textarea id="reason" name="reason" rows="3" maxlength="1000" placeholder="Optional" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fbfdfe;resize:vertical"></textarea>
+        </div>
+
+        <div class="full files" id="filesBox">
+          <h3>Attachments <span class="req" id="filesReq">*</span></h3>
+          <p class="note" id="filesNote">Please attach your CV and at least one supporting document (for example a certificate, ID copy or recommendation letter). PDF, Word or photo, up to 3 MB each.</p>
+          <div class="fileRow">
+            <label for="cvFile">CV / Résumé <span class="req cvReq">*</span></label>
+            <input type="file" id="cvFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+          </div>
+          <div class="fileRow">
+            <label for="otherFiles">Supporting documents <span class="req cvReq">*</span><br><small style="font-weight:400;color:var(--muted)">Up to 3 files</small></label>
+            <input type="file" id="otherFiles" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>
+          </div>
+          <ul class="fileList" id="fileList"></ul>
         </div>
 
         <div class="full consent">
@@ -159,17 +187,19 @@
         <!-- spam trap: real people never see or fill this -->
         <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
-        <div class="full"><button type="submit" id="submitBtn">Register as a member</button></div>
+        <div class="full"><button type="submit" id="submitBtn">Submit application</button></div>
       </div>
+      <div class="progress" id="progress"><div id="bar"></div></div>
+      <div class="ptext" id="ptext"></div>
       <div class="msg" id="msg" role="alert"></div>
     </form>
 
     <div class="success" id="success" aria-live="polite">
       <div class="tick"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1b8a5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <h2>Karibu SEACARE, <span id="welcomeName"></span>!</h2>
-      <p>Your registration is complete.</p>
-      <div class="memno">Member No. <span id="memberNo"></span></div>
-      <p>We will contact you by email or phone about upcoming activities.<br><a href="index.html">Back to the SEACARE homepage</a></p>
+      <h2>Asante, <span id="welcomeName"></span>!</h2>
+      <p>Your membership application has been received.</p>
+      <div class="memno">Status: Pending approval</div>
+      <p>The SEACARE team will review your application and contact you by email or phone. Once approved, you will receive your SEACARE member number.<br><a href="index.html">Back to the SEACARE homepage</a></p>
     </div>
   </div>
 </main>
@@ -180,41 +210,75 @@
 <script type="module">
   import { firebaseConfig, SDK } from "./firebase-config.js";
   const { initializeApp, getApps } = await import(`${SDK}/firebase-app.js`);
-  const { getFirestore, doc, runTransaction, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+  const { getFirestore, doc, collection, writeBatch, setDoc, updateDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
 
   const app = getApps()[0] || initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  const form = document.getElementById("regForm");
-  const msg = document.getElementById("msg");
-  const btn = document.getElementById("submitBtn");
+  const $ = (id) => document.getElementById(id);
+  const form = $("regForm"), msg = $("msg"), btn = $("submitBtn");
+  const MAX_MB = 3, MAX_OTHER = 3, CHUNK = 700000;
+  const OK_EXT = /\.(pdf|docx?|jpe?g|png)$/i;
 
-  const showError = (text) => { msg.className = "msg err"; msg.textContent = text; };
-  const val = (id) => document.getElementById(id).value.trim();
+  const showError = (t) => { msg.className = "msg err"; msg.textContent = t; };
+  const val = (id) => $(id).value.trim();
+  const typeVal = () => (form.querySelector('input[name="membershipType"]:checked') || {}).value || "";
+  const studentExempt = () => typeVal() === "Student & Youth Member" && $("isStudent").checked;
 
-  // Sends a copy of each new registration to SEACARE's inbox (same Web3Forms key as the homepage forms).
-  function notifyByEmail(d, no) {
-    const id = "SC-" + String(no).padStart(4, "0");
+  // Show the "student" question only for Student & Youth, and make files optional for students
+  function refreshRules() {
+    $("studentQ").style.display = typeVal() === "Student & Youth Member" ? "flex" : "none";
+    const optional = studentExempt();
+    document.querySelectorAll(".cvReq, #filesReq").forEach(e => e.style.display = optional ? "none" : "");
+    $("filesNote").textContent = optional
+      ? "As a student, attachments are optional. You may add your CV or a student ID if you wish. PDF, Word or photo, up to 3 MB each."
+      : "Please attach your CV and at least one supporting document (for example a certificate, ID copy or recommendation letter). PDF, Word or photo, up to 3 MB each.";
+  }
+  form.querySelectorAll('input[name="membershipType"]').forEach(r => r.addEventListener("change", refreshRules));
+  $("isStudent").addEventListener("change", refreshRules);
+
+  function listFiles() {
+    const all = [...$("cvFile").files.length ? [["CV", $("cvFile").files[0]]] : [], ...[...$("otherFiles").files].map(f => ["Supporting document", f])];
+    $("fileList").innerHTML = all.map(([l, f]) => `<li>&#128206; ${l}: ${f.name.replace(/[<>&]/g, "")} (${(f.size / 1048576).toFixed(1)} MB)</li>`).join("");
+    return all;
+  }
+  $("cvFile").addEventListener("change", listFiles);
+  $("otherFiles").addEventListener("change", listFiles);
+
+  const toBase64 = (file) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1] || "");
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(file);
+  });
+
+  function progress(done, total, text) {
+    $("progress").style.display = "block"; $("ptext").style.display = "block";
+    $("bar").style.width = Math.round(done / Math.max(total, 1) * 100) + "%";
+    $("ptext").textContent = text;
+  }
+
+  function notifyByEmail(d, labels) {
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
         access_key: "0189cdd7-3348-4838-bc03-927c0145bf0f",
-        subject: "New SEACARE member " + id + ": " + d.fullName,
+        subject: "New SEACARE membership application (pending approval): " + d.fullName,
         from_name: "SEACARE website",
-        "Member No": id, "Full name": d.fullName, "Email": d.email, "Phone": d.phone,
-        "Region": d.region, "Profession": d.profession, "Institution": d.institution || "",
-        "Membership type": d.membershipType, "Area of interest": d.interest || "",
-        "Why join": d.reason || "", email: d.email
+        "Full name": d.fullName, "Email": d.email, "Phone": d.phone, "Region": d.region,
+        "Profession": d.profession, "Institution": d.institution || "", "Membership type": d.membershipType,
+        "Student": d.isStudent ? "Yes" : "No", "Area of interest": d.interest || "", "Why join": d.reason || "",
+        "Attachments": labels.join(", ") || "None",
+        "Next step": "Review and approve at https://seacare.or.tz/admin.html", email: d.email
       })
-    }).catch(() => {}); // registration is already saved; email is a bonus
+    }).catch(() => {});
   }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     msg.className = "msg";
-
-    if (val("website")) return; // bot filled the hidden field
+    if (val("website")) return;
 
     const data = {
       fullName: val("fullName").replace(/\s+/g, " "),
@@ -222,45 +286,74 @@
       phone: val("phone"),
       region: val("region"),
       profession: val("profession"),
-      membershipType: (form.querySelector('input[name="membershipType"]:checked') || {}).value || "",
-      consent: document.getElementById("consent").checked
+      membershipType: typeVal(),
+      isStudent: studentExempt(),
+      consent: $("consent").checked
     };
     for (const k of ["institution", "interest", "reason"]) { const v = val(k); if (v) data[k] = v; }
 
-    if (!data.fullName || !data.phone || !data.region || !data.profession)
-      return showError("Please fill in all the required fields.");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email))
-      return showError("Please enter a valid email address.");
-    if (!/^[+\d][\d\s-]{6,}$/.test(data.phone))
-      return showError("Please enter a valid phone number.");
+    if (!data.fullName || !data.phone || !data.region || !data.profession) return showError("Please fill in all the required fields.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return showError("Please enter a valid email address.");
+    if (!/^[+\d][\d\s-]{6,}$/.test(data.phone)) return showError("Please enter a valid phone number.");
     if (!data.membershipType) return showError("Please choose a membership type.");
+
+    const files = listFiles();
+    const others = $("otherFiles").files.length;
+    if (others > MAX_OTHER) return showError(`Please attach at most ${MAX_OTHER} supporting documents.`);
+    for (const [, f] of files) {
+      if (!OK_EXT.test(f.name)) return showError(`"${f.name}" is not allowed. Please use PDF, Word, JPG or PNG.`);
+      if (f.size > MAX_MB * 1048576) return showError(`"${f.name}" is larger than ${MAX_MB} MB. Please upload a smaller file.`);
+    }
+    if (!data.isStudent) {
+      if (!$("cvFile").files.length) return showError("Please attach your CV.");
+      if (!others) return showError("Please attach at least one supporting document (certificate, ID copy or letter).");
+    }
     if (!data.consent) return showError("Please tick the consent box to continue.");
 
-    btn.disabled = true; btn.textContent = "Registering...";
+    btn.disabled = true; btn.textContent = "Submitting...";
     try {
-      const memberRef = doc(db, "members", data.email);
-      const statsRef = doc(db, "stats", "members");
-      const memberNo = await runTransaction(db, async (tx) => {
-        const stats = await tx.get(statsRef);
-        const next = (stats.exists() ? stats.data().count || 0 : 0) + 1;
-        tx.set(memberRef, { ...data, createdAt: serverTimestamp() });
-        tx.set(statsRef, { count: next, lastId: data.email, updatedAt: serverTimestamp() });
-        return next;
-      });
-      notifyByEmail(data, memberNo);
-      document.getElementById("welcomeName").textContent = data.fullName.split(" ")[0];
-      document.getElementById("memberNo").textContent = "SC-" + String(memberNo).padStart(4, "0");
+      // 1. Create the application (status "uploading") and reserve the email address
+      const appRef = doc(collection(db, "applications"));
+      const batch = writeBatch(db);
+      batch.set(appRef, { ...data, status: "uploading", labels: [], createdAt: serverTimestamp() });
+      batch.set(doc(db, "emailIndex", data.email), { appId: appRef.id });
+      try { await batch.commit(); }
+      catch (err) {
+        if (err.code === "permission-denied") return showError("An application with this email address already exists. If you think this is a mistake, write to info@seacare.or.tz.");
+        throw err;
+      }
+
+      // 2. Upload attachments in small pieces
+      const pieces = [];
+      for (const [label, f] of files) pieces.push({ label, f, b64: await toBase64(f) });
+      const total = pieces.reduce((n, p) => n + Math.ceil(p.b64.length / CHUNK), 0);
+      let done = 0;
+      for (const p of pieces) {
+        const fileRef = doc(collection(appRef, "files"));
+        const n = Math.ceil(p.b64.length / CHUNK);
+        await setDoc(fileRef, { name: p.f.name.slice(0, 150), type: (p.f.type || "application/octet-stream").slice(0, 100), size: p.f.size, label: p.label, chunks: n });
+        for (let i = 0; i < n; i++) {
+          progress(done, total, `Uploading ${p.label}: ${p.f.name}`);
+          await setDoc(doc(fileRef, "chunks", String(i)), { data: p.b64.slice(i * CHUNK, (i + 1) * CHUNK) });
+          done++;
+        }
+      }
+      progress(total, total, "Finishing...");
+
+      // 3. Mark the application as ready for review
+      const labels = [...new Set(pieces.map(p => p.label))];
+      await updateDoc(appRef, { status: "pending", labels });
+
+      notifyByEmail(data, pieces.map(p => p.label));
+      $("welcomeName").textContent = data.fullName.split(" ")[0];
       form.style.display = "none";
-      document.getElementById("success").style.display = "block";
+      $("success").style.display = "block";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       console.error(err);
-      if (err.code === "permission-denied")
-        showError("This email address is already registered. If you think this is a mistake, write to info@seacare.or.tz.");
-      else
-        showError("Registration could not be completed. Please check your internet connection and try again.");
+      showError("Your application could not be completed. Please check your internet connection and try again, or write to info@seacare.or.tz.");
     } finally {
-      btn.disabled = false; btn.textContent = "Register as a member";
+      btn.disabled = false; btn.textContent = "Submit application";
     }
   });
 </script>
