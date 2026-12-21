@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Become a Member | SEACARE</title>
+<meta name="description" content="Join SEACARE and be part of a growing community protecting Tanzania's ocean and coasts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#062a66; --ocean:#006fe0; --teal:#0096ff; --foam:#e8f3ff; --orange:#ff6200; --orange-d:#e65300;
+    --sand:#f3f7fa; --ink:#414141; --muted:#6b7280; --line:#d6dee8;
+    --ok:#1b8a5a; --err:#c0392b; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Lato,system-ui,sans-serif;color:var(--ink);background:var(--sand);line-height:1.55}
+  .hero{background:linear-gradient(135deg,rgba(6,42,102,.92) 0%,rgba(0,111,224,.82) 100%),url('img/dolphins.jpg') center/cover;color:#fff;padding:64px 20px 110px;text-align:center;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:70px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f7fa' d='M0,64 C240,120 480,0 720,48 C960,96 1200,32 1440,72 L1440,120 L0,120 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  .hero h1{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px;font-size:clamp(1.8rem,4vw,2.7rem);font-weight:700}
+  .hero p{margin:0 auto;max-width:620px;opacity:.92}
+  .counter{display:inline-flex;align-items:baseline;gap:10px;margin-top:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:14px 26px;border-radius:999px;backdrop-filter:blur(4px)}
+  .counter .num{font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;font-weight:700;letter-spacing:.5px}
+  .counter .lbl{font-size:1rem;opacity:.9}
+  .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5ef2b0;box-shadow:0 0 0 0 rgba(94,242,176,.7);animation:pulse 2s infinite;align-self:center}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(94,242,176,0)}100%{box-shadow:0 0 0 0 rgba(94,242,176,0)}}
+
+  main{max-width:760px;margin:-70px auto 60px;padding:0 16px;position:relative;z-index:2}
+  .card{background:#fff;border-radius:var(--radius);box-shadow:0 10px 30px rgba(4,54,74,.12);padding:32px}
+  .card h2{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem!important;margin:0 0 4px;color:var(--deep);font-size:1.35rem}
+  .card .sub{margin:0 0 24px;color:var(--muted);font-size:.95rem}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+  .full{grid-column:1/-1}
+  label{display:block;font-weight:500;font-size:.9rem;margin-bottom:6px}
+  label .req{color:var(--err)}
+  input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fbfdfe;transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,163,163,.15)}
+  .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .types input{position:absolute;opacity:0;pointer-events:none}
+  .types label{margin:0;border:1.5px solid var(--line);border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-size:.88rem;transition:.2s;background:#fbfdfe}
+  .types label small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}
+  .types input:checked + label{border-color:var(--teal);background:var(--foam);color:var(--deep);box-shadow:0 0 0 3px rgba(20,163,163,.15)}
+  .types input:focus-visible + label{outline:2px solid var(--teal)}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--muted)}
+  .consent input{width:18px;height:18px;margin-top:3px;flex:none}
+  .hp{position:absolute;left:-9999px}
+  button{width:100%;padding:14px;border:0;border-radius:10px;font:inherit;font-weight:600;font-size:1rem;color:#fff;background:var(--orange);cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:transform .15s,opacity .2s}
+  button:hover{transform:translateY(-1px);background:var(--orange-d)}
+  button:disabled{opacity:.6;cursor:wait;transform:none}
+  .msg{display:none;margin-top:16px;padding:12px 14px;border-radius:10px;font-size:.92rem}
+  .msg.err{display:block;background:#fdecea;color:var(--err)}
+  .success{display:none;text-align:center;padding:20px 4px}
+  .success .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--foam);display:grid;place-items:center}
+  .success h2{color:var(--deep)}
+  .success .memno{display:inline-block;margin:10px 0 18px;padding:8px 16px;border-radius:999px;background:var(--foam);color:var(--deep);font-weight:600}
+  .success a{color:var(--ocean);font-weight:500}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 40px}
+  footer a{color:var(--ocean)}
+  @media (max-width:600px){.grid{grid-template-columns:1fr}.card{padding:22px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a href="index.html"><img src="img/seacare-logo.png" alt="SEACARE" style="height:72px;margin-bottom:14px;background:#fff;border-radius:50%;padding:6px"></a>
+  <h1>Become a SEACARE Member</h1>
+  <p>Join a growing community working for healthy seas, thriving coasts and the people who depend on them.</p>
+  <div class="counter" aria-live="polite">
+    <span class="live" aria-hidden="true"></span>
+    <span class="num seacare-member-count">0</span>
+    <span class="lbl">members and counting</span>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <form id="regForm" novalidate>
+      <h2>Membership registration</h2>
+      <p class="sub">It takes less than two minutes. Fields marked <span style="color:var(--err)">*</span> are required.</p>
+
+      <div class="grid">
+        <div class="full">
+          <label for="fullName">Full name <span class="req">*</span></label>
+          <input id="fullName" name="fullName" autocomplete="name" maxlength="120" required>
+        </div>
+        <div>
+          <label for="email">Email address <span class="req">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required>
+        </div>
+        <div>
+          <label for="phone">Phone number <span class="req">*</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX" maxlength="30" required>
+        </div>
+        <div>
+          <label for="region">Region <span class="req">*</span></label>
+          <select id="region" name="region" required>
+            <option value="">Select your region</option>
+            <optgroup label="Zanzibar">
+              <option>Mjini Magharibi</option><option>Kaskazini Unguja</option><option>Kusini Unguja</option>
+              <option>Kaskazini Pemba</option><option>Kusini Pemba</option>
+            </optgroup>
+            <optgroup label="Tanzania Mainland">
+              <option>Arusha</option><option>Dar es Salaam</option><option>Dodoma</option><option>Geita</option>
+              <option>Iringa</option><option>Kagera</option><option>Katavi</option><option>Kigoma</option>
+              <option>Kilimanjaro</option><option>Lindi</option><option>Manyara</option><option>Mara</option>
+              <option>Mbeya</option><option>Morogoro</option><option>Mtwara</option><option>Mwanza</option>
+              <option>Njombe</option><option>Pwani</option><option>Rukwa</option><option>Ruvuma</option>
+              <option>Shinyanga</option><option>Simiyu</option><option>Singida</option><option>Songwe</option>
+              <option>Tabora</option><option>Tanga</option>
+            </optgroup>
+            <option>Outside Tanzania</option>
+          </select>
+        </div>
+        <div>
+          <label for="profession">Profession / occupation <span class="req">*</span></label>
+          <input id="profession" name="profession" list="profList" maxlength="120" placeholder="e.g. Marine scientist" required>
+          <datalist id="profList">
+            <option>Student</option><option>Marine scientist</option><option>Fisher</option>
+            <option>Seaweed farmer</option><option>Researcher</option><option>Teacher</option>
+            <option>Environmental officer</option><option>Diver</option><option>Entrepreneur</option>
+          </datalist>
+        </div>
+        <div class="full">
+          <label for="institution">Institution / organization</label>
+          <input id="institution" name="institution" maxlength="160" placeholder="e.g. University of Dar es Salaam (optional)">
+        </div>
+
+        <div class="full">
+          <label for="interest">Area of interest</label>
+          <select id="interest" name="interest">
+            <option value="">Choose one (optional)</option>
+            <option>Research &amp; Planning</option><option>Conservation &amp; Restoration</option>
+            <option>Coastal Livelihoods</option><option>Education &amp; Outreach</option>
+            <option>Blue Economy &amp; Partnerships</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label>Membership type <span class="req">*</span></label>
+          <div class="types" role="radiogroup">
+            <input type="radio" name="membershipType" id="t1" value="Ordinary Member"><label for="t1">Ordinary Member<small>Supports our objectives</small></label>
+            <input type="radio" name="membershipType" id="t2" value="Student &amp; Youth Member"><label for="t2">Student &amp; Youth<small>Students and young people</small></label>
+            <input type="radio" name="membershipType" id="t3" value="Institutional Member"><label for="t3">Institutional<small>One nominated person per organisation</small></label>
+            <input type="radio" name="membershipType" id="t4" value="Volunteer"><label for="t4">Volunteer only<small>Give time and skills</small></label>
+          </div>
+        </div>
+
+        <div class="full">
+          <label for="reason">Why do you want to join?</label>
+          <textarea id="reason" name="reason" rows="3" maxlength="1000" placeholder="Optional" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fbfdfe;resize:vertical"></textarea>
+        </div>
+
+        <div class="full consent">
+          <input type="checkbox" id="consent" name="consent">
+          <label for="consent" style="font-weight:400;margin:0">I agree that SEACARE may store my details to manage my membership and contact me about its activities. My details will not be shared publicly. <span class="req">*</span></label>
+        </div>
+
+        <!-- spam trap: real people never see or fill this -->
+        <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+        <div class="full"><button type="submit" id="submitBtn">Register as a member</button></div>
+      </div>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+
+    <div class="success" id="success" aria-live="polite">
+      <div class="tick"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1b8a5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h2>Karibu SEACARE, <span id="welcomeName"></span>!</h2>
+      <p>Your registration is complete.</p>
+      <div class="memno">Member No. <span id="memberNo"></span></div>
+      <p>We will contact you by email or phone about upcoming activities.<br><a href="index.html">Back to the SEACARE homepage</a></p>
+    </div>
+  </div>
+</main>
+
+<footer>SEACARE &middot; <a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a></footer>
+
+<script type="module" src="member-counter.js"></script>
+<script type="module">
+  import { firebaseConfig, SDK } from "./firebase-config.js";
+  const { initializeApp, getApps } = await import(`${SDK}/firebase-app.js`);
+  const { getFirestore, doc, runTransaction, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+
+  const app = getApps()[0] || initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const form = document.getElementById("regForm");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("submitBtn");
+
+  const showError = (text) => { msg.className = "msg err"; msg.textContent = text; };
+  const val = (id) => document.getElementById(id).value.trim();
+
+  // Sends a copy of each new registration to SEACARE's inbox (same Web3Forms key as the homepage forms).
+  function notifyByEmail(d, no) {
+    const id = "SC-" + String(no).padStart(4, "0");
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: "0189cdd7-3348-4838-bc03-927c0145bf0f",
+        subject: "New SEACARE member " + id + ": " + d.fullName,
+        from_name: "SEACARE website",
+        "Member No": id, "Full name": d.fullName, "Email": d.email, "Phone": d.phone,
+        "Region": d.region, "Profession": d.profession, "Institution": d.institution || "",
+        "Membership type": d.membershipType, "Area of interest": d.interest || "",
+        "Why join": d.reason || "", email: d.email
+      })
+    }).catch(() => {}); // registration is already saved; email is a bonus
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.className = "msg";
+
+    if (val("website")) return; // bot filled the hidden field
+
+    const data = {
+      fullName: val("fullName").replace(/\s+/g, " "),
+      email: val("email").toLowerCase(),
+      phone: val("phone"),
+      region: val("region"),
+      profession: val("profession"),
+      membershipType: (form.querySelector('input[name="membershipType"]:checked') || {}).value || "",
+      consent: document.getElementById("consent").checked
+    };
+    for (const k of ["institution", "interest", "reason"]) { const v = val(k); if (v) data[k] = v; }
+
+    if (!data.fullName || !data.phone || !data.region || !data.profession)
+      return showError("Please fill in all the required fields.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email))
+      return showError("Please enter a valid email address.");
+    if (!/^[+\d][\d\s-]{6,}$/.test(data.phone))
+      return showError("Please enter a valid phone number.");
+    if (!data.membershipType) return showError("Please choose a membership type.");
+    if (!data.consent) return showError("Please tick the consent box to continue.");
+
+    btn.disabled = true; btn.textContent = "Registering...";
+    try {
+      const memberRef = doc(db, "members", data.email);
+      const statsRef = doc(db, "stats", "members");
+      const memberNo = await runTransaction(db, async (tx) => {
+        const stats = await tx.get(statsRef);
+        const next = (stats.exists() ? stats.data().count || 0 : 0) + 1;
+        tx.set(memberRef, { ...data, createdAt: serverTimestamp() });
+        tx.set(statsRef, { count: next, lastId: data.email, updatedAt: serverTimestamp() });
+        return next;
+      });
+      notifyByEmail(data, memberNo);
+      document.getElementById("welcomeName").textContent = data.fullName.split(" ")[0];
+      document.getElementById("memberNo").textContent = "SC-" + String(memberNo).padStart(4, "0");
+      form.style.display = "none";
+      document.getElementById("success").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      console.error(err);
+      if (err.code === "permission-denied")
+        showError("This email address is already registered. If you think this is a mistake, write to info@seacare.or.tz.");
+      else
+        showError("Registration could not be completed. Please check your internet connection and try again.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Register as a member";
+    }
+  });
+</script>
+</body>
+</html>

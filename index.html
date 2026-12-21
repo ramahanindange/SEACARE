@@ -275,7 +275,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
   <div class="dots" id="dots"><button class="on" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div>
 </div>
 <div class="strip">
-  <div class="a"><h2>Become a SEACARE Member</h2><p>Sign up to get updates and action alerts from SEACARE, working for healthy and resilient marine and coastal ecosystems across Tanzania.</p></div>
+  <div class="a"><h2>Become a SEACARE Member</h2><p class="mcount"><span class="livedot"></span><b class="seacare-member-count">0</b> members have joined so far</p><p>Sign up to get updates and action alerts from SEACARE, working for healthy and resilient marine and coastal ecosystems across Tanzania.</p><a class="btn or" href="members.html" style="margin-top:6px">Register as a Member</a></div>
   <div class="b"><div style="width:100%"><form class="sform" data-signup><input type="email" name="email" required placeholder="email address" aria-label="Email address"><button>Join Us</button></form><div class="smsg" aria-live="polite"></div></div></div>
 </div>
 <div class="glass">
@@ -330,6 +330,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .cta h2{color:#fff;font-size:clamp(30px,4vw,44px);text-transform:uppercase}
 .cta p{max-width:640px;margin:0 auto 24px;font-size:18px;color:#d5e2ee}
 .cta .btn{margin:4px 6px}
+.mcount{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mcount b{font-size:1.4em}.livedot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,181,28,.6);animation:lp 2s infinite;flex:none}@keyframes lp{70%{box-shadow:0 0 0 10px rgba(34,181,28,0)}100%{box-shadow:0 0 0 0 rgba(34,181,28,0)}}
 .gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:30px 0}
 .gal img{width:100%;aspect-ratio:1;object-fit:cover}
 @media(max-width:700px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -624,17 +625,11 @@ a{color:var(--blue)}img{display:block;max-width:100%}
     <div><h2>Members Agree To</h2><ul class="ticks"><li>Respect the constitution and approved policies</li><li>Act honestly and respectfully, without discrimination or harassment</li><li>Disclose any conflict of interest</li><li>Follow fieldwork, safeguarding and safety procedures</li><li>Pay approved membership fees, where applicable</li></ul></div>
   </div>
   <h2>Membership Application</h2>
-  <form class="jform" id="joinForm">
-    <label>Full name<input name="n" required autocomplete="name"></label>
-    <label>Email<input name="e" type="email" required autocomplete="email"></label>
-    <label>Phone / WhatsApp<input name="p" type="tel" autocomplete="tel"></label>
-    <label>Category<select name="c"><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer only</option></select></label>
-    <label>Region / Island<input name="r" placeholder="e.g. Unguja, Tanga, Dar es Salaam"></label>
-    <label>Area of interest<select name="i"><option>Research &amp; Planning</option><option>Conservation &amp; Restoration</option><option>Coastal Livelihoods</option><option>Education &amp; Outreach</option><option>Blue Economy &amp; Partnerships</option></select></label>
-    <label class="full">Why do you want to join?<textarea name="w" rows="4"></textarea></label>
-    <div class="full"><button class="btn or" type="submit">Submit Application</button></div>
-    <div class="msg" id="joinMsg" aria-live="polite"></div>
-  </form>
+  <div class="jform" style="grid-template-columns:1fr;text-align:center;justify-items:center">
+    <p class="mcount" style="font-size:20px;margin:0;justify-content:center"><span class="livedot"></span><b class="seacare-member-count" style="font-size:40px;color:var(--navy);font-family:var(--hd)">0</b> members have joined SEACARE</p>
+    <p style="margin:0;max-width:560px">Register online in less than two minutes. You will receive a SEACARE member number straight away.</p>
+    <a class="btn or" href="members.html">Register Online Now</a>
+  </div>
 </div>
 </section>
 
@@ -1034,7 +1029,6 @@ async function sendForm(form,subject,fields,msgEl,okText){
  }finally{if(btn){btn.disabled=false;btn.textContent=label}}
 }
 $$('[data-signup]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const m=f.parentElement.querySelector('.smsg');sendForm(f,'New SEACARE mailing list sign-up',{email:f.elements['email'].value,form:'Mailing list sign-up',page:location.href},m,'Thank you! You are on the SEACARE mailing list.')}));
-$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);const L={n:'Full name',e:'Email',p:'Phone / WhatsApp',c:'Category',r:'Region / Island',i:'Area of interest',w:'Why join'};const o={form:'Membership application'};for(const[k,v]of d.entries()){if(L[k])o[L[k]]=v}o.email=d.get('e');sendForm(f,'New SEACARE membership application: '+(d.get('n')||''),o,$('#joinMsg'),'Thank you! Your application has been sent. We will contact you soon.')});
 $('#contactForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;sendForm(f,'SEACARE website: '+f.elements['topic'].value,{name:f.elements['name'].value,email:f.elements['email'].value,topic:f.elements['topic'].value,message:f.elements['message'].value,form:'Contact form'},$('#contactMsg'),'Thank you! Your message has been sent. We will reply soon.')});
 
 /* ---------- give widget ---------- */
@@ -1456,5 +1450,6 @@ html body .evsoon p,html.vid-on body main .evsoon p{color:#26272b!important;opac
 html body .evsoon a.tcbtn{color:#fff!important;text-decoration:none!important}
 </style>
 
+<script type="module" src="member-counter.js"></script>
 </body>
 </html>

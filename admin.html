@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Members Admin | SEACARE</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--deep:#062a66;--ocean:#006fe0;--teal:#0096ff;--foam:#e8f3ff;--ink:#12313d;--muted:#5b7480;--line:#d5e5ea;--err:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Lato,system-ui,sans-serif;color:var(--ink);background:#f3f7f9}
+  header{background:var(--deep);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+  header h1{margin:0;font-size:1.15rem}
+  header button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}
+  .wrap{max-width:1200px;margin:24px auto;padding:0 16px}
+  .card{background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(4,54,74,.08);padding:24px}
+  .login{max-width:380px;margin:80px auto}
+  .login h2{margin-top:0;color:var(--deep)}
+  input,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font:inherit;margin-bottom:12px}
+  button{padding:10px 16px;border:0;border-radius:9px;font:inherit;font-weight:500;cursor:pointer;background:var(--ocean);color:#fff}
+  button.ghost{background:var(--foam);color:var(--deep)}
+  button.danger{background:transparent;color:var(--err);padding:4px 8px}
+  .err{color:var(--err);font-size:.9rem;min-height:1.2em}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+  .stat{background:#fff;border-radius:12px;padding:16px;box-shadow:0 4px 14px rgba(4,54,74,.06)}
+  .stat .n{font-size:1.7rem;font-weight:700;color:var(--deep)}
+  .stat .l{font-size:.82rem;color:var(--muted)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .tools input,.tools select{margin:0;flex:1;min-width:180px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.86rem}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--muted);font-weight:500;background:#f8fbfc;position:sticky;top:0}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--foam);color:var(--deep);font-size:.78rem}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login card hidden">
+  <h2>SEACARE admin sign-in</h2>
+  <input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username">
+  <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="loginBtn" style="width:100%">Sign in</button>
+  <p class="err" id="loginErr"></p>
+</div>
+
+<div id="appView" class="hidden">
+  <header><h1>SEACARE Members</h1><div><span id="who" style="margin-right:12px;font-size:.85rem;opacity:.85"></span><button id="logoutBtn">Sign out</button></div></header>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="tools">
+        <input id="search" placeholder="Search name, email, phone, institution...">
+        <select id="fType"><option value="">All membership types</option></select>
+        <select id="fRegion"><option value="">All regions</option></select>
+        <button class="ghost" id="csvBtn">Download Excel (CSV)</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Registered</th><th>Full name</th><th>Email</th><th>Phone</th><th>Region</th><th>Profession</th><th>Institution</th><th>Type</th><th>Interest</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="err" id="appErr"></p>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { firebaseConfig, SDK } from "./firebase-config.js";
+  const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+  const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
+  const { getFirestore, collection, getDocs, query, orderBy, doc, runTransaction } = await import(`${SDK}/firebase-firestore.js`);
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const $ = (id) => document.getElementById(id);
+  let members = [];
+
+  $("loginBtn").onclick = async () => {
+    $("loginErr").textContent = "";
+    try { await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPass").value); }
+    catch { $("loginErr").textContent = "Wrong email or password."; }
+  };
+  $("adminPass").addEventListener("keydown", (e) => e.key === "Enter" && $("loginBtn").click());
+  $("logoutBtn").onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async (user) => {
+    $("loginView").classList.toggle("hidden", !!user);
+    $("appView").classList.toggle("hidden", !user);
+    if (!user) return;
+    $("who").textContent = user.email;
+    await load();
+  });
+
+  async function load() {
+    $("appErr").textContent = "";
+    try {
+      const snap = await getDocs(query(collection(db, "members"), orderBy("createdAt", "asc")));
+      members = snap.docs.map((d, i) => ({ id: d.id, no: i + 1, ...d.data(),
+        date: d.data().createdAt ? d.data().createdAt.toDate() : null }));
+      fillFilters(); render();
+    } catch (e) {
+      $("appErr").textContent = e.code === "permission-denied"
+        ? "This account is not on the admin list in firestore.rules."
+        : "Could not load members: " + e.message;
+    }
+  }
+
+  const count = (key) => members.reduce((m, r) => (m[r[key]] = (m[r[key]] || 0) + 1, m), {});
+  function fillFilters() {
+    for (const [sel, key] of [["fType", "membershipType"], ["fRegion", "region"]]) {
+      const keep = $(sel).value, first = $(sel).options[0].outerHTML;
+      $(sel).innerHTML = first + Object.keys(count(key)).sort().map(v => `<option>${esc(v)}</option>`).join("");
+      $(sel).value = keep;
+    }
+  }
+
+  function filtered() {
+    const q = $("search").value.toLowerCase(), t = $("fType").value, r = $("fRegion").value;
+    return members.filter(m =>
+      (!t || m.membershipType === t) && (!r || m.region === r) &&
+      (!q || [m.fullName, m.email, m.phone, m.institution, m.profession, m.interest].join(" ").toLowerCase().includes(q)));
+  }
+
+  function render() {
+    const week = Date.now() - 7 * 864e5;
+    const types = count("membershipType");
+    const topRegion = Object.entries(count("region")).sort((a, b) => b[1] - a[1])[0];
+    $("stats").innerHTML = [
+      [members.length, "Total members"],
+      [members.filter(m => m.date && m.date > week).length, "Joined in last 7 days"],
+      [topRegion ? topRegion[0] : "-", "Top region"],
+      ...Object.entries(types).map(([k, v]) => [v, k])
+    ].map(([n, l]) => `<div class="stat"><div class="n">${esc(String(n))}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+    $("rows").innerHTML = filtered().map(m => `<tr>
+      <td>SC-${String(m.no).padStart(4, "0")}</td>
+      <td>${m.date ? m.date.toLocaleDateString("en-GB") : ""}</td>
+      <td>${esc(m.fullName)}</td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td>
+      <td>${esc(m.region)}</td><td>${esc(m.profession)}</td><td>${esc(m.institution || "")}</td>
+      <td><span class="tag">${esc(m.membershipType)}</span></td><td>${esc(m.interest || "")}</td>
+      <td><button class="danger" data-id="${esc(m.id)}">Remove</button></td></tr>`).join("")
+      || `<tr><td colspan="11" style="color:var(--muted)">No members found.</td></tr>`;
+  }
+
+  $("rows").addEventListener("click", async (e) => {
+    const id = e.target.dataset.id;
+    if (!id || !confirm(`Remove ${id} permanently? The public counter will go down by 1.`)) return;
+    try {
+      await runTransaction(db, async (tx) => {
+        const statsRef = doc(db, "stats", "members");
+        const s = await tx.get(statsRef);
+        tx.delete(doc(db, "members", id));
+        tx.update(statsRef, { count: Math.max(0, (s.data()?.count || 1) - 1) });
+      });
+      await load();
+    } catch (err) { $("appErr").textContent = "Could not remove: " + err.message; }
+  });
+
+  ["search", "fType", "fRegion"].forEach(id => $(id).addEventListener("input", render));
+
+  $("csvBtn").onclick = () => {
+    const cols = ["Member No", "Registered", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Area of interest", "Why join"];
+    const lines = filtered().map(m => [`SC-${String(m.no).padStart(4, "0")}`, m.date ? m.date.toISOString().slice(0, 10) : "",
+      m.fullName, m.email, m.phone, m.region, m.profession, m.institution || "", m.membershipType, m.interest || "", m.reason || ""]);
+    const csv = "\uFEFF" + [cols, ...lines].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `SEACARE-members-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
+
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+</script>
+</body>
+</html>
