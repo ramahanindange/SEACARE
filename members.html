@@ -80,7 +80,7 @@
   .line .fill{position:absolute;left:11px;top:6px;width:3px;height:0;background:var(--reef);transition:height .45s ease}
   .line li{position:relative;padding:0 0 34px}
   .line li:last-child{padding-bottom:0}
-  .line li::before{content:"";position:absolute;left:-29px;top:4px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--line);transition:.3s}
+  .line li::before{content:"";position:absolute;box-sizing:border-box;left:-32px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;border:3px solid var(--line);transition:.3s}
   .line li.done::before{background:var(--reef);border-color:var(--reef)}
   .line li.now::before{background:var(--sun);border-color:var(--deep);transform:scale(1.25)}
   .line a{text-decoration:none;color:var(--ink);font-weight:700;display:block;line-height:1.2}
@@ -530,7 +530,7 @@
     function mark(i) {
       items.forEach((li, k) => { li.classList.toggle("done", k < i); li.classList.toggle("now", k === i); });
       steps.forEach((s, k) => s.classList.toggle("active", k === i));
-      if (fill && items[i]) fill.style.height = items[i].offsetTop + "px";
+      if (fill && items[i]) fill.style.height = items[i].offsetTop + 7.5 + "px";
     }
     const io = new IntersectionObserver(es => {
       const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
@@ -548,7 +548,7 @@
     new MutationObserver(() => {
       if (document.getElementById("success").style.display === "block") {
         items.forEach(li => { li.classList.add("done"); li.classList.remove("now"); });
-        if (fill) fill.style.height = items[3].offsetTop + "px";
+        if (fill) fill.style.height = items[3].offsetTop + 7.5 + "px";
       }
     }).observe(document.getElementById("success"), { attributes: true, attributeFilter: ["style"] });
 
