@@ -37,7 +37,7 @@
 
   /* hero */
   .hero{position:relative;min-height:min(86vh,720px);display:flex;align-items:flex-end;color:#fff;
-    padding:140px var(--pad) 90px;justify-content:flex-end;background:#063a63 url('img/membership-diver.jpg') 30% 40%/cover no-repeat;overflow:hidden}
+    padding:140px var(--pad) 90px;justify-content:flex-end;background:#06122b url('img/membership-diver.jpg') 30% 40%/cover no-repeat;overflow:hidden}
   @media (min-width:1100px){.hero{background-size:auto 100%;background-position:left center}}
   @media (min-width:641px) and (max-width:1099px){
     .hero{min-height:auto;justify-content:flex-start;background-size:100% auto;background-position:center top;padding-top:calc(100vw*.58 - 40px);padding-bottom:64px}
@@ -193,6 +193,77 @@
     .types label{padding:14px 12px}
     .types label b{font-size:18px;overflow-wrap:anywhere}
   }
+
+  /* ===== Website theme: ocean photo behind, see-through dark panels ===== */
+  body{background:#06122b url('img/bg/home.jpg') center/cover fixed no-repeat;color:#e4e7eb}
+  @media (max-width:900px){body{background-attachment:scroll;background-size:auto 100vh;background-repeat:repeat-y}}
+  .zone{background:rgba(14,17,22,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  h2,h3,legend h2{color:#fff}
+  a{color:#5fbdf7}
+
+  .how{padding-top:56px}
+  .how h2{color:#fff}
+  .steps{border-top-color:rgba(255,255,255,.55)}
+  .steps div+div{border-left-color:rgba(255,255,255,.18)}
+  .steps b{color:#fff}
+  .steps p{color:#c9d3dd}
+
+  .rail h3{color:#fff}
+  .line::before{background:repeating-linear-gradient(rgba(255,255,255,.35) 0 6px,transparent 6px 10px)}
+  .line li::before{background:transparent;border-color:rgba(255,255,255,.55)}
+  .line li.done::before{background:var(--reef);border-color:var(--reef)}
+  .line li.now::before{background:var(--coral);border-color:#fff}
+  .line a{color:#e4e7eb}
+  .line li.now a{color:#fff}
+  .line small{color:#aebccb}
+  .rail .help{color:#c9d3dd;border-top-color:rgba(255,255,255,.18)}
+
+  fieldset{background:rgba(10,16,26,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;border:1px solid rgba(255,255,255,.14);border-top:5px solid var(--reef)}
+  fieldset.active{border-top-color:var(--coral)}
+  .intro{color:#c9d3dd}
+  label{color:#fff}
+  .opt{color:#aebccb}
+  input,select,textarea{background:rgba(255,255,255,.96);border-color:rgba(255,255,255,.3);color:#1d2b38}
+  input::placeholder,textarea::placeholder{color:#7b8a98}
+  input:focus,select:focus,textarea:focus{border-color:#5fbdf7;box-shadow:0 0 0 3px rgba(95,189,247,.35)}
+
+  .types label{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22);color:#e4e7eb}
+  .types label svg{color:#5fbdf7}
+  .types label b{color:#fff}
+  .types label small{color:#c9d3dd}
+  .types label:hover{border-color:#5fbdf7}
+  .types input:checked+label{background:rgba(10,143,220,.28);border-color:#5fbdf7;box-shadow:inset 0 -4px 0 var(--coral)}
+  .types label .tcount{border-top-color:rgba(255,255,255,.18);color:#c9d3dd}
+  .studentq{background:rgba(242,106,27,.16);color:#fff}
+
+  .drop{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.38)}
+  .drop:hover,.drop.over{background:rgba(10,143,220,.2);border-color:#5fbdf7}
+  .drop.has{background:rgba(10,143,220,.28);border-color:#5fbdf7}
+  .drop svg{color:#5fbdf7}
+  .drop b{color:#fff}
+  .drop span{color:#c9d3dd}
+  .drop .picked{color:#9fdcff}
+
+  .consent,.consent label{color:#d5dde5}
+  .consent input{accent-color:var(--coral)}
+  .submitRow p{color:#c9d3dd}
+  .progress{background:rgba(255,255,255,.2)}
+  .ptext{color:#c9d3dd}
+  .msg{background:rgba(192,57,43,.22);color:#ffc2b8}
+
+  .success{background:rgba(10,16,26,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-top:5px solid var(--reef)}
+  .success h2{color:#fff}
+  .success p,.success ol{color:#d5dde5}
+  .success .status{background:rgba(242,106,27,.18);color:#fff}
+  .success svg[stroke]{stroke:#5fbdf7}
+  .follow{background:rgba(10,143,220,.18)}
+  .follow b{color:#fff}
+  .follow span{color:#c9d3dd}
+
+  footer{background:rgba(24,27,31,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  @media (max-width:980px){.rail{background:rgba(10,16,26,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom-color:rgba(255,255,255,.15)}
+    .line::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 10px)}
+    .line li{background:transparent}}
 </style>
 </head>
 <body>
@@ -211,6 +282,7 @@
   </div>
 </section>
 
+<div class="zone">
 <section class="how" aria-labelledby="howT">
   <h2 id="howT">How membership works</h2>
   <div class="steps">
@@ -381,6 +453,7 @@
     </div>
   </div>
 </main>
+</div>
 
 <footer>
   <span>SEACARE, Tanzania. Healthy seas, thriving coasts.</span>
