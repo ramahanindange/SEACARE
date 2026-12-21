@@ -8,7 +8,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="seacare-build" content="20261221131500">
+<meta name="seacare-build" content="20261221141500">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEACARE Tanzania | Marine Conservation &amp; Coastal Livelihoods</title>
 <meta name="claude:search" content="Multi-page website for SEACARE, a Tanzanian marine conservation and coastal livelihoods organisation, styled after a large ocean-advocacy NGO site. Visitors browse programmes, governance, field notes and ways to join or give through a sticky two-level header, photo hero carousel and dark footer. Bold condensed uppercase headlines, ocean blue, leaf green and orange donate accents.">
@@ -136,7 +136,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
     <nav class="menu" aria-label="Main">
       <div class="dd" data-g="about"><a href="#about">About</a><div class="sub"><a href="#about">About Us</a><a href="#people">People &amp; Governance</a><a href="#accountability">Ethics &amp; Accountability</a><a href="#where">Where We Work</a></div></div>
       <div class="dd" data-g="work"><a href="#work">Our Work</a><div class="sub"><a href="#work">All Programmes</a><a href="#research">Research &amp; Planning</a><a href="#conservation">Conservation &amp; Restoration</a><a href="#livelihoods">Coastal Livelihoods</a><a href="#education">Education &amp; Outreach</a><a href="#blue-economy">Blue Economy</a><a href="#fishers-wellbeing">Fishers' Mental Health</a></div></div>
-      <div class="dd" data-g="news"><a href="#newsroom">Newsroom</a><div class="sub"><a href="#newsroom">Field Notes</a><a href="#coastal-life">Coastal Life Guide</a><a href="#contact">Media Contacts</a></div></div>
+      <div class="dd" data-g="news"><a href="#newsroom">Newsroom</a><div class="sub"><a href="#newsroom">Field Notes</a><a href="#events">Events</a><a href="#coastal-life">Coastal Life Guide</a><a href="#contact">Media Contacts</a></div></div>
       <div class="dd" data-g="give"><a href="#give">Ways to Give</a><div class="sub"><a href="#give">Donate</a><a href="#give">Monthly Giving</a><a href="#join">Become a Member</a><a href="#give">Gifts in Kind</a><a href="#give">Partner With Us</a></div></div>
       <div class="dd" data-g="res"><a href="#coastal-life">Resources</a><div class="sub"><a href="#coastal-life">Coastal Life Guide</a><a href="#education">Schools &amp; Teachers</a><a href="#accountability">Policies</a></div></div>
       <a href="#contact" data-g="contact" style="padding:0 25px">Contact</a>
@@ -151,7 +151,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
   <nav class="mnav" id="mnav" aria-label="Mobile">
     <a href="#about">About</a><a class="s" href="#people">People &amp; Governance</a><a class="s" href="#accountability">Ethics &amp; Accountability</a><a class="s" href="#where">Where We Work</a><a class="s" href="#mainland">· Mainland Tanzania</a><a class="s" href="#zanzibar">· Zanzibar</a>
     <a href="#work">Our Work</a><a class="s" href="#research">Research &amp; Planning</a><a class="s" href="#conservation">Conservation &amp; Restoration</a><a class="s" href="#livelihoods">Coastal Livelihoods</a><a class="s" href="#education">Education &amp; Outreach</a><a class="s" href="#blue-economy">Blue Economy</a><a class="s" href="#fishers-wellbeing">Fishers' Wellbeing</a>
-    <a href="#newsroom">Newsroom</a><a href="#coastal-life">Coastal Life Guide</a><a href="#give">Ways to Give</a><a href="#join">Join</a><a href="#contact">Contact</a>
+    <a href="#newsroom">Newsroom</a><a href="#events">Events</a><a href="#coastal-life">Coastal Life Guide</a><a href="#give">Ways to Give</a><a href="#join">Join</a><a href="#contact">Contact</a>
     <a href="#give" class="mdon">Donate</a>
   </nav>
 </header>
@@ -556,6 +556,16 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 </section>
 
 <!-- ================= NEWSROOM ================= -->
+<section data-view="events" hidden>
+<div class="phero"><img loading="lazy" src="img/p-mangrove-planting.jpg" alt="Volunteers planting mangrove seedlings in the shallows"><div><h1>Events</h1><p>Join us on the coast: planting days, clean-ups, workshops and learning sessions</p></div></div>
+<div class="wrap body">
+  <div class="crumb"><a href="#home">Home</a> / Events</div>
+  <p class="lead">SEACARE events bring volunteers, coastal communities, schools and partners together to protect Tanzania's coasts. Dates and venues are announced here and on our social media once each event is confirmed.</p>
+  <h2>Upcoming Events</h2>
+  <div class="cards evcards" id="evCards"></div>
+  <div class="evcta"><div><h3>Host or Suggest an Event</h3><p>Schools, community groups, Beach Management Units, dive centres and companies can partner with us on a planting day, clean-up or learning session.</p></div><div class="evbtns"><a class="tcbtn" href="#contact">Get in Touch</a><a class="tcbtn ghost" href="#join">Get Event Updates</a></div></div>
+</div>
+</section>
 <section data-view="newsroom" hidden>
 <div class="phero"><img loading="lazy" src="img/dolphins.jpg" alt="Pod of dolphins swimming just below the ocean surface"><div><h1>Newsroom</h1><p>Field notes on the ecosystems and people at the heart of our work</p></div></div>
 <div class="wrap body">
@@ -730,7 +740,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
     </div>
     <div class="ql">
       <h4>Links</h4>
-      <ul><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#newsroom">Field Notes</a></li><li><a href="#coastal-life">Coastal Life</a></li><li><a href="#join">Membership</a></li><li><a href="#people">Governance</a></li><li><a href="#accountability">Accountability</a></li><li><a href="#where">Where We Work</a></li><li><a href="#contact">Contact</a></li></ul>
+      <ul><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#newsroom">Field Notes</a></li><li><a href="#events">Events</a></li><li><a href="#coastal-life">Coastal Life</a></li><li><a href="#join">Membership</a></li><li><a href="#people">Governance</a></li><li><a href="#accountability">Accountability</a></li><li><a href="#where">Where We Work</a></li><li><a href="#contact">Contact</a></li></ul>
     </div>
   </div>
   <div class="wrap base"><a class="btile" href="#home" aria-label="SEACARE home"><img src="img/seacare-logo.png" alt="" width="44" height="44"><b>SEACARE</b></a><span class="plinks"><a href="#privacy">Privacy Policy</a><a href="#cookies">Cookies Policy</a><a href="#accountability">Accountability</a></span></div>
@@ -992,7 +1002,7 @@ addEventListener('hashchange',route);route();
 
 function setRegion(r){const u=$('.util'),l=$('#whereLabel'),a=$('#regionLink');u.classList.remove('r-ml','r-zn');if(r==='mainland'){u.classList.add('r-ml');l.textContent='Mainland Tanzania';a.href='#mainland'}else if(r==='zanzibar'){u.classList.add('r-zn');l.textContent='Zanzibar';a.href='#zanzibar'}else{l.textContent='Where we work';a.href='#where'}}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-region]');if(p&&p.dataset.region===''){try{localStorage.removeItem('seacareRegion')}catch(_){}setRegion(null)}});
-const GRP={about:'about',people:'about',accountability:'about',where:'about',mainland:'about',zanzibar:'about',work:'work',newsroom:'news','coastal-life':'res',give:'give',join:'give',contact:'contact'};
+const GRP={about:'about',people:'about',accountability:'about',where:'about',mainland:'about',zanzibar:'about',work:'work',newsroom:'news',events:'news','coastal-life':'res',give:'give',join:'give',contact:'contact'};
 function markNav(){const h=(location.hash||'#home').slice(1);{let r=h==='mainland'||h==='zanzibar'?h:null;if(r){try{(window.seacareCanStore&&!window.seacareCanStore()?0:localStorage.setItem('seacareRegion',r))}catch(_){}}else{try{r=localStorage.getItem('seacareRegion')}catch(_){}}setRegion(r)}const g=GRP[h]||(P.some(p=>p.id===h)?'work':'');$$('.menu [data-g]').forEach(d=>{const a=d.matches('a')?d:d.firstElementChild;a.classList.toggle('on',d.dataset.g===g)});$$('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h))}
 addEventListener('hashchange',markNav);markNav();
 /* ---------- carousel ---------- */
@@ -1045,7 +1055,7 @@ $$('#freq button').forEach((b,i)=>b.onclick=()=>{mon=i===1;$$('#freq button').fo
 $('#burger').onclick=()=>$('#mnav').classList.toggle('open');
 document.addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('modal'))e.target.closest('.modal').classList.remove('open')});
 try{if(!sessionStorage.getItem('seacareAppeal')&&(location.hash||'#home')==='#home'){setTimeout(()=>$('#appeal').classList.add('open'),2500);sessionStorage.setItem('seacareAppeal','1')}}catch(_){}
-const IDX=[['home','Home'],['about','About SEACARE: vision, mission, objectives'],['where','Where we work: Mainland Tanzania, Zanzibar'],['mainland','Mainland Tanzania: Tanga, Pwani, Dar es Salaam, Lindi, Mtwara, Rufiji mangroves'],['zanzibar','Zanzibar: Unguja, Pemba, seaweed farming, reefs, turtles'],['people','People & governance: board, executive committee'],['work','Our work: all programmes'],...P.map(p=>[p.id,p.name+' '+p.tag]),['accountability','Ethics & accountability, safeguarding, research ethics'],['newsroom','Newsroom, field notes, stories'],['coastal-life','Coastal life guide: turtles, mangroves, seaweed, coral'],['act','Take action, volunteer, clean-up'],['join','Become a member, membership application'],['give','Donate, ways to give, monthly giving'],['contact','Contact us, media']];
+const IDX=[['home','Home'],['events','Events: mangrove planting days, beach clean-ups, workshops, school sessions'],['about','About SEACARE: vision, mission, objectives'],['where','Where we work: Mainland Tanzania, Zanzibar'],['mainland','Mainland Tanzania: Tanga, Pwani, Dar es Salaam, Lindi, Mtwara, Rufiji mangroves'],['zanzibar','Zanzibar: Unguja, Pemba, seaweed farming, reefs, turtles'],['people','People & governance: board, executive committee'],['work','Our work: all programmes'],...P.map(p=>[p.id,p.name+' '+p.tag]),['accountability','Ethics & accountability, safeguarding, research ethics'],['newsroom','Newsroom, field notes, stories'],['coastal-life','Coastal life guide: turtles, mangroves, seaweed, coral'],['act','Take action, volunteer, clean-up'],['join','Become a member, membership application'],['give','Donate, ways to give, monthly giving'],['contact','Contact us, media']];
 $('#srchBtn').onclick=()=>{$('#search').classList.add('open');$('#q').value='';drawQ();$('#q').focus()};
 function drawQ(){const q=$('#q').value.toLowerCase().trim();$('#qres').innerHTML=IDX.filter(i=>!q||i[1].toLowerCase().includes(q)).map(i=>`<li><a href="#${i[0]}">${esc(i[1])}</a></li>`).join('')||'<li style="padding:10px">No matches</li>'}
 $('#q').oninput=drawQ;
@@ -1062,7 +1072,7 @@ const px=Math.max(screen.width,screen.height)*(devicePixelRatio||1),w=innerWidth
 let tier=(!mob&&(px>2200||w>1900))?5:4;
 const P='img/bg/',VER='?v=12';
 /* which background each page uses */
-const G={about:'about',people:'gov',accountability:'gov',privacy:'gov',cookies:'gov',where:'where',mainland:'mainland',zanzibar:'zanzibar',work:'work',research:'research',education:'research',conservation:'work','blue-economy':'work',livelihoods:'work','fishers-wellbeing':'work',newsroom:'news','coastal-life':'news',give:'give',join:'give',act:'give',contact:'contact'};
+const G={about:'about',people:'gov',accountability:'gov',privacy:'gov',cookies:'gov',where:'where',mainland:'mainland',zanzibar:'zanzibar',work:'work',research:'research',education:'research',conservation:'work','blue-economy':'work',livelihoods:'work','fishers-wellbeing':'work',newsroom:'news',events:'news','coastal-life':'news',give:'give',join:'give',act:'give',contact:'contact'};
 const key=()=>G[(location.hash||'').slice(1).split(/[?&]/)[0]]||'home';
 const starter=k=>k==='home'?P+'home-intro.mp4?v=18':P+k+'-360.mp4'+VER;
 const hd=k=>k==='home'?P+['home-360','home-360','home-540','home-720','home-1080','home-2160'][tier]+'.mp4?v=18':P+k+'-'+(tier<=1?'360':tier<=3?'720':'1080')+'.mp4'+VER;
@@ -1420,6 +1430,32 @@ tag();new MutationObserver(tag).observe(document.body,{childList:true,subtree:tr
 html .grid2.tc>div a.tcbtn,html.vid-on main .grid2.tc>div a.tcbtn{color:#fff!important;text-decoration:none!important}
 @media(max-width:860px){.grid2.tc>div{margin:-28px 14px 0!important}}
 </style>
+
+<style>
+.evcards .card .evd{display:inline-block;background:#f26a1b;color:#fff;font:700 13px/1 Lato,Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.4px;padding:7px 10px;margin-bottom:10px}
+.evcards .card span.evm,html.vid-on main .evcards .card span.evm{display:block!important;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;font:600 14px/1.4 Lato,Helvetica,Arial,sans-serif!important;color:#9fd3f5!important;margin:-4px 0 10px!important;width:auto!important}
+.evcards .card span.evm::after{content:none!important;display:none!important}
+.evcards .card span.evd::after{content:none!important;display:none!important}
+.evcards .card span.evd{border-radius:0!important;width:fit-content!important;align-self:flex-start!important;margin-top:0!important;min-height:0!important;background:#f26a1b!important;color:#fff!important;padding:7px 10px!important;font:700 12.5px/1 Lato,Helvetica,Arial,sans-serif!important}
+.evcta{display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eaf4f7;color:#26272b;padding:clamp(26px,3.4vw,46px) clamp(24px,4vw,60px);margin:46px 0 10px}
+html .evcta h3,html.vid-on main .evcta h3{color:#26272b!important;margin:0 0 8px;font-size:clamp(26px,2.6vw,36px)}
+html body .evcta p,html.vid-on body main .wrap .evcta p,html.vid-on body main .evcta>div>p{opacity:1!important;color:#26272b!important;margin:0;max-width:640px}
+.evbtns{display:flex;gap:12px;flex-wrap:wrap}
+html .evcta a.tcbtn{color:#fff!important;text-decoration:none!important;margin:0}
+html .evcta a.tcbtn.ghost{background:transparent;color:#0b2a45!important;box-shadow:inset 0 0 0 2px #0b2a45}
+html .evcta a.tcbtn.ghost:hover{background:#0b2a45;color:#fff!important}
+</style>
+<script>
+(function(){const E=[
+['p-mangrove-planting','Community Mangrove Planting Day','Mangrove creeks, Mainland Tanzania and Zanzibar','Plant mangrove seedlings with coastal communities in the right species and tidal zone, then help track how they grow.'],
+['work-turquoise-bay-aerial','Beach &amp; Coastal Clean-Up','Beaches of Dar es Salaam and Unguja','Remove plastic and fishing debris from beaches and record what we find to tackle pollution at its source.'],
+['u-coast-reef-aerial','Ocean Literacy Day for Schools','Coastal primary and secondary schools','Fun, hands-on sessions in Kiswahili and English on reefs, mangroves, seagrass and how to protect them.'],
+['conservation-turtle-monitoring','Sea Turtle Nesting Watch','Nesting beaches, Zanzibar and the mainland coast','Learn to record turtle nests and hatchlings safely with trained local monitors.'],
+['sustain-seaweed','Seaweed Farmers\' Skills Workshop','Seaweed farming villages, Zanzibar','Practical training for women seaweed farmers on better farming, value addition and market links.'],
+['livelihood-fishers','Fishers\' Wellbeing Talk','Landing sites and fish markets','Open conversations on stress, safety at sea and support for fishers, crews and their families.']];
+const el=document.getElementById('evCards');if(!el)return;
+el.innerHTML=E.map(e=>`<a class="card" href="#contact"><img src="img/${e[0]}.jpg" alt="" loading="lazy"><div><span class="evd">Date to be announced</span><h3>${e[1]}</h3><span class="evm">${e[2]}</span><p>${e[3]}</p><span>Register Interest &rsaquo;</span></div></a>`).join('');})();
+</script>
 
 </body>
 </html>
