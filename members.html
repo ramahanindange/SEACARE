@@ -429,7 +429,7 @@
           <div class="drop" id="cvDrop">
             <input type="file" id="cvFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-label="Upload your CV">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
-            <b>CV <span class="req cvReq">*</span></b>
+            <b><span id="firstDocName">CV</span> <span class="req cvReq">*</span></b>
             <span>Choose a file or drag it here</span>
             <div class="picked" id="cvPicked"></div>
           </div>
@@ -437,7 +437,7 @@
             <input type="file" id="otherFiles" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple aria-label="Upload supporting documents">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="M7 11h6M7 15h6"/></svg>
             <b>Supporting documents <span class="req cvReq">*</span></b>
-            <span>Certificate, ID copy or letter. Up to 3 files.</span>
+            <span id="otherHint">Certificate, ID copy or letter. Up to 3 files.</span>
             <div class="picked" id="otherPicked"></div>
           </div>
         </div>
@@ -510,19 +510,30 @@
   const studentExempt = () => typeVal() === "Student & Youth Member" && $("isStudent").checked;
 
   // Show the "student" question only for Student & Youth, and make files optional for students
+  // Institutions upload their registration certificate instead of a CV
+  const isInstitution = () => typeVal() === "Institutional Member";
+  const firstDocLabel = () => isInstitution() ? "Registration certificate" : "CV";
   function refreshRules() {
     $("studentQ").style.display = typeVal() === "Student & Youth Member" ? "flex" : "none";
     const optional = studentExempt();
     document.querySelectorAll(".cvReq, #filesReq").forEach(e => e.style.display = optional ? "none" : "");
+    $("firstDocName").textContent = firstDocLabel();
+    $("cvFile").setAttribute("aria-label", "Upload your " + firstDocLabel().toLowerCase());
+    $("otherHint").textContent = isInstitution()
+      ? "Profile, letter of introduction or nomination letter. Up to 3 files."
+      : "Certificate, ID copy or letter. Up to 3 files.";
     $("filesNote").textContent = optional
       ? "As a student, attachments are optional. You may add your CV or a student ID if you wish. PDF, Word or photo, up to 3 MB each."
-      : "Please attach your CV and at least one supporting document (for example a certificate, ID copy or recommendation letter). PDF, Word or photo, up to 3 MB each.";
+      : isInstitution()
+        ? "Please attach your organisation's registration certificate and at least one supporting document (for example an organisation profile or a letter naming your representative). PDF, Word or photo, up to 3 MB each."
+        : "Please attach your CV and at least one supporting document (for example a certificate, ID copy or recommendation letter). PDF, Word or photo, up to 3 MB each.";
+    listFiles();
   }
   form.querySelectorAll('input[name="membershipType"]').forEach(r => r.addEventListener("change", refreshRules));
   $("isStudent").addEventListener("change", refreshRules);
 
   function listFiles() {
-    const all = [...$("cvFile").files.length ? [["CV", $("cvFile").files[0]]] : [], ...[...$("otherFiles").files].map(f => ["Supporting document", f])];
+    const all = [...$("cvFile").files.length ? [[firstDocLabel(), $("cvFile").files[0]]] : [], ...[...$("otherFiles").files].map(f => ["Supporting document", f])];
     $("fileList").innerHTML = all.map(([l, f]) => `<li>&#128206; ${l}: ${f.name.replace(/[<>&]/g, "")} (${(f.size / 1048576).toFixed(1)} MB)</li>`).join("");
     return all;
   }
@@ -589,7 +600,7 @@
       if (f.size > MAX_MB * 1048576) return showError(`"${f.name}" is larger than ${MAX_MB} MB. Please upload a smaller file.`);
     }
     if (!data.isStudent) {
-      if (!$("cvFile").files.length) return showError("Please attach your CV.");
+      if (!$("cvFile").files.length) return showError(isInstitution() ? "Please attach your organisation's registration certificate." : "Please attach your CV.");
       if (!others) return showError("Please attach at least one supporting document (certificate, ID copy or letter).");
     }
     if (!data.consent) return showError("Please tick the consent box to continue.");
