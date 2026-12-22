@@ -8,6 +8,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Membership Admin | SEACARE</title>
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#0b2545">
+<link rel="apple-touch-icon" href="img/admin-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SEACARE Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{--navy:#062a66;--blue:#006fe0;--sky:#0096ff;--foam:#e8f3ff;--orange:#ff6200;--green:#139a10;--red:#c0392b;--amber:#b7791f;--ink:#2b2b2b;--muted:#6b7280;--line:#dde4ec}
@@ -97,7 +104,7 @@
 </div>
 
 <div id="appView" class="hidden">
-  <header><h1>SEACARE Membership</h1><div><span class="who" id="who"></span><button id="logoutBtn">Sign out</button></div></header>
+  <header><h1>SEACARE Membership</h1><div><button id="installBtn" class="hidden" style="background:#f26a1b;border:0;margin-right:8px">Install app</button><span class="who" id="who"></span><button id="logoutBtn">Sign out</button></div></header>
   <div class="wrap">
     <div class="stats" id="stats"></div>
     <div class="card">
@@ -144,6 +151,17 @@
   </div>
 </div>
 
+<script>
+  // Installable "SEACARE Admin" app
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("admin-sw.js", { scope: "/admin" }).catch(() => {});
+  let installEvt = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; document.getElementById("installBtn")?.classList.remove("hidden"); });
+  addEventListener("appinstalled", () => document.getElementById("installBtn")?.classList.add("hidden"));
+  document.addEventListener("click", async e => {
+    if (e.target.id !== "installBtn" || !installEvt) return;
+    installEvt.prompt(); await installEvt.userChoice; installEvt = null; e.target.classList.add("hidden");
+  });
+</script>
 <script type="module">
   import { SDK, getSeacareApp } from "./firebase-config.js?v=3";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
