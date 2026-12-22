@@ -580,7 +580,7 @@
       <!-- OVERVIEW -->
       <section data-page="overview">
         <div class="phead">
-          <div><h1>Membership overview</h1><p class="lead" id="insights"></p><p id="ovDate"></p></div>
+          <div><h1>Membership overview</h1><p id="ovDate"></p></div>
           <div class="acts"><button class="btn sec" data-reload><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn primary" data-go="add"><svg><use href="#i-plus"/></svg>Add member</button></div>
         </div>
         <div class="kpis" id="stats"></div>
@@ -841,7 +841,7 @@
       kp(mem.filter(a => a.founder).length, "Founding members", "Exempt from tasks", "members:approved") +
       kp(apps.filter(needsTasks).length, "Below 5 tasks", "Members who must still complete tasks", "members:approved:low", apps.filter(needsTasks).length ? "#f18a59" : "") +
       kp(count("disqualified"), "Disqualified", count("rejected") + " rejected applications", "members:disqualified");
-    drawInsights(mem); drawGrowth(mem); drawTypes(mem); drawTasks(mem); drawRegions(mem); drawAttention();
+    drawGrowth(mem); drawTypes(mem); drawTasks(mem); drawRegions(mem); drawAttention();
   }
 
   function drawAttention() {
