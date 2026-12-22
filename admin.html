@@ -17,164 +17,384 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{--navy:#062a66;--blue:#006fe0;--sky:#0096ff;--foam:#e8f3ff;--orange:#ff6200;--green:#139a10;--red:#c0392b;--amber:#b7791f;--ink:#2b2b2b;--muted:#6b7280;--line:#dde4ec}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Lato,system-ui,sans-serif;color:var(--ink);background:#f3f7fa}
-  h1,h2,h3{font-family:'Barlow Condensed',sans-serif}
-  header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  header h1{margin:0;font-size:1.5rem;text-transform:uppercase;letter-spacing:.5px}
-  header .who{font-size:.85rem;opacity:.85;margin-right:10px}
-  .wrap{max-width:1200px;margin:22px auto;padding:0 16px}
-  .card{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(6,42,102,.07);padding:22px}
-  .login{max-width:380px;margin:80px auto}
-  .login h2{margin:0 0 14px;color:var(--navy);font-size:1.7rem}
-  input,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font:inherit;margin-bottom:12px}
-  button{padding:9px 15px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
-  button.light{background:var(--foam);color:var(--navy)}
-  button.ok{background:var(--green)}
-  button.no{background:#fff;color:var(--red);border:1.5px solid var(--red)}
-  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-  button:disabled{opacity:.5;cursor:wait}
-  header button{background:transparent;border:1px solid rgba(255,255,255,.45)}
-  .err{color:var(--red);font-size:.9rem;min-height:1.2em}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-  .stat{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(6,42,102,.06);border-left:5px solid var(--sky)}
-  .stat .n{font-size:1.9rem;font-weight:700;color:var(--navy);font-family:'Barlow Condensed',sans-serif}
-  .stat .l{font-size:.8rem;color:var(--muted)}
-  .stat.p{border-color:var(--amber)}.stat.a{border-color:var(--green)}.stat.r{border-color:var(--red)}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .tabs button{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
-  .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  .tools input,.tools select{margin:0;flex:1;min-width:180px}
-  .app{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:#fff}
-  .app .top{display:grid;grid-template-columns:1.6fr 1.3fr 1fr 1fr auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
-  .app .top:hover{background:#f8fbfd}
-  .app .name{font-weight:700;color:var(--navy)}
-  .app .sub{font-size:.8rem;color:var(--muted)}
-  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
-  .pill.pending{background:#fdf3e1;color:var(--amber)}.pill.approved{background:#e5f6e4;color:var(--green)}
-  .pill.rejected{background:#fbe9e7;color:var(--red)}.pill.uploading{background:#eee;color:#666}
-  .detail{display:none;border-top:1px solid var(--line);padding:16px;background:#fbfdfe}
-  .app.open .detail{display:block}
-  .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 20px;font-size:.9rem}
-  .dgrid b{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
-  .files{margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
-  .files button{background:#fff;color:var(--blue);border:1.5px solid var(--blue);font-weight:400}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-  .actions a{font-size:.88rem;color:var(--blue)}
-  .hidden{display:none}
-  .empty{color:var(--muted);padding:20px;text-align:center}
-  @media(max-width:760px){
-    .app .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm nm" "st st" "ty no";row-gap:6px}
-    .app .top>div:nth-child(1){grid-area:nm}
-    .app .top>div:nth-child(2){grid-area:ty;font-size:.85rem;color:var(--navy)}
-    .app .top>div:nth-child(3){display:none}
-    .app .top>div:nth-child(4){grid-area:no;text-align:right;font-size:.95rem}
-    .app .top>div:nth-child(5){grid-area:st;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start}
-    .app .top>div:nth-child(4){align-self:end}
-    .dgrid{grid-template-columns:1fr 1fr!important}
+  :root{
+    --navy:#0b2545;--navy-2:#13315c;--blue:#0672b8;--blue-2:#0a8fdc;--orange:#f26a1b;--orange-d:#d8560c;
+    --plane:#f4f6f9;--surface:#ffffff;--ink:#191f29;--ink-2:#5b6472;--line:#e3e7ed;--line-2:#eef1f5;
+    --green:#0a8a1e;--green-bg:#e6f5e8;--red:#c0392b;--red-bg:#fbeceb;--amber:#a86500;--amber-bg:#fdf3e1;
+    --s-blue:#257de0;--s-good:#0aac23;--s-serious:#f18a59;--s-neutral:#c3cad3;--grid:#e7e7e7;--axis:#c2c2c2;
+    --hd:'Barlow Condensed','Arial Narrow',sans-serif;--sans:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --side:248px;--radius:12px;
   }
-  .addbox{border:1.5px solid var(--line);border-radius:12px;padding:18px;margin:0 0 18px;background:#f6f9fc}
-  .addbox h2{margin:0 0 4px;font-size:1.25rem}
-  .addgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px;margin-top:12px}
-  .addgrid label{font-size:.8rem;font-weight:700;color:var(--navy)}
-  .addgrid label span{font-weight:400;color:var(--muted)}
-  .addrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .okmsg{color:#1b7a3a;font-size:.9rem;min-height:1.2em}
-  .pill.existing{background:#fff3e8;color:#b04a0b}
-  .pill.founder{background:#0b2545;color:#ffe09a}
-  .addgrid .chk{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:700;color:var(--navy);margin-top:22px}
-  .addgrid .chk input{width:auto;margin:0}
-  .pill.disqualified{background:#3a3f47;color:#fff}
-  .pill.tk{background:#e8f1fb;color:#0a5696}.pill.tk.low{background:#fbe9e7;color:var(--red)}.pill.tk.done{background:#e5f6e4;color:var(--green)}
-  .stat.d{border-color:#3a3f47}
-  .tasks{margin:14px 0 4px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#fafcfe}
-  .tasks h4{margin:0 0 8px;font-size:1rem;color:var(--navy);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .tbar{flex:1;min-width:120px;max-width:260px;height:8px;border-radius:9px;background:#e3e8ee;overflow:hidden}
-  .tbar i{display:block;height:100%;background:var(--green)}
-  .tbar.low i{background:#f26a1b}
-  .tasks ol{margin:0 0 10px;padding-left:20px;font-size:.9rem}
-  .tasks ol li{margin:3px 0}
-  .tasks ol button{padding:0 7px;margin-left:8px;background:transparent;color:var(--red);border:1px solid #f1c7c1;font-weight:400}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 var(--sans);color:var(--ink);background:var(--plane);-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--hd);font-weight:700;letter-spacing:.01em;margin:0}
+  button,input,select{font:inherit}
+  .hidden{display:none!important}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+  /* ---------- login ---------- */
+  .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#0b2545 0%,#0e3a6b 55%,#0672b8 100%)}
+  .login{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:30px 28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .login .lg{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .login .lg img{width:52px;height:52px;border-radius:50%}
+  .login h2{font-size:1.6rem;color:var(--navy);line-height:1}
+  .login .lg p{margin:2px 0 0;color:var(--ink-2);font-size:.88rem}
+  .login label{display:block;font-size:.8rem;font-weight:700;color:var(--ink-2);margin:0 0 6px}
+  .login input{width:100%;margin-bottom:14px}
+
+  /* ---------- controls ---------- */
+  input,select,textarea{padding:10px 12px;border:1px solid #d3d9e1;border-radius:8px;background:#fff;color:var(--ink);min-height:42px}
+  input:focus,select:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(6,114,184,.15)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid transparent;
+       font-weight:700;font-size:.9rem;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+  .btn:hover{background:#055a92}
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn.primary{background:var(--orange)}.btn.primary:hover{background:var(--orange-d)}
+  .btn.ok{background:var(--green)}.btn.ok:hover{background:#077017}
+  .btn.sec{background:#fff;color:var(--ink);border-color:#d3d9e1}.btn.sec:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.danger{background:#fff;color:var(--red);border-color:#efc4be}.btn.danger:hover{background:var(--red-bg)}
+  .btn.dark{background:#3a3f47}.btn.dark:hover{background:#24282e}
+  .btn.ghost{background:transparent;color:var(--ink-2);border-color:transparent}.btn.ghost:hover{color:var(--blue);background:#eef4fa}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.block{width:100%}
+
+  /* ---------- shell ---------- */
+  .side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--navy);color:#cfd9e6;display:flex;flex-direction:column;z-index:20}
+  .side .brand{display:flex;align-items:center;gap:11px;padding:20px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .side .brand img{width:40px;height:40px;border-radius:50%;background:#fff}
+  .side .brand b{display:block;font:700 22px/1 var(--hd);color:#fff;letter-spacing:.03em}
+  .side .brand span{font-size:.75rem;color:#9fb3c8}
+  .nav{padding:14px 12px;display:flex;flex-direction:column;gap:2px}
+  .nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#cfd9e6;
+              font-weight:700;font-size:.92rem;cursor:pointer;text-align:left}
+  .nav button svg{width:19px;height:19px;flex:none;opacity:.85}
+  .nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 var(--orange)}
+  .nav .badge{margin-left:auto;background:var(--orange);color:#fff;border-radius:999px;font-size:.72rem;padding:1px 8px;min-width:22px;text-align:center}
+  .side .foot{margin-top:auto;padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:.8rem}
+  .side .foot .who{color:#fff;font-weight:700;word-break:break-all;margin-bottom:10px}
+  .side .foot .btn{width:100%;margin-top:6px;background:transparent;border-color:rgba(255,255,255,.25);color:#fff}
+  .side .foot .btn:hover{background:rgba(255,255,255,.08)}
+  .side .foot .btn.primary{background:var(--orange);border-color:var(--orange)}
+  .main{margin-left:var(--side);min-height:100vh}
+  .topbar{display:none}
+  .page{max-width:1180px;margin:0 auto;padding:28px 28px 60px}
+  .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .phead h1{font-size:2rem;color:var(--navy);line-height:1}
+  .phead p{margin:6px 0 0;color:var(--ink-2);font-size:.92rem}
+  .phead .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:1.35fr repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .kpi .l{font-size:.8rem;color:var(--ink-2);font-weight:700}
+  .kpi .v{font:700 2.1rem/1.05 var(--sans);color:var(--ink)}
+  .kpi .s{font-size:.78rem;color:var(--ink-2)}
+  .kpi.hero{background:var(--navy);border-color:var(--navy);color:#fff}
+  .kpi.hero .l,.kpi.hero .s{color:#b9c8da}.kpi.hero .v{color:#fff;font-size:3rem}
+  .kpi.click{cursor:pointer;transition:border-color .15s}.kpi.click:hover{border-color:var(--blue)}
+  .kpi .tag{display:inline-flex;align-items:center;gap:6px}
+  .kpi .tag i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* ---------- cards & charts ---------- */
+  .grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+  .grid2.even{grid-template-columns:1fr 1fr}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;min-width:0}
+  .card h3{font:700 1rem/1.2 var(--sans);color:var(--ink);margin:0}
+  .card .cs{font-size:.8rem;color:var(--ink-2);margin:3px 0 14px}
+  .chart{position:relative;width:100%}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart text{font-family:var(--sans)}
+  .tick{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+  .vlab{font-size:12px;fill:var(--ink);font-weight:700}
+  .rlab{font-size:12.5px;fill:var(--ink)}
+  .hit{fill:transparent;cursor:default}
+  .bar:hover,.hit:hover+.bar{opacity:.85}
+  .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(11,37,69,.14);border-radius:8px;
+       padding:8px 11px;font-size:.8rem;color:var(--ink-2);white-space:nowrap;z-index:5;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+  .tip b{display:block;font-size:1rem;color:var(--ink)}
+  .tip .k{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:6px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.8rem;color:var(--ink-2)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .legend b{color:var(--ink)}
+  .seg{display:flex;gap:2px;height:28px;margin-top:6px}
+  .seg div{border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:.78rem;font-weight:700;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+  .seg .dk{color:#0b0b0b}
+  .tview{margin-top:10px;font-size:.78rem}
+  .tview summary{cursor:pointer;color:var(--blue);font-weight:700}
+  .tview table{border-collapse:collapse;margin-top:8px;width:100%;font-variant-numeric:tabular-nums}
+  .tview td,.tview th{padding:4px 8px;border-bottom:1px solid var(--line-2);text-align:left}
+  .tview td:last-child,.tview th:last-child{text-align:right}
+  .empty-chart{padding:30px 0;text-align:center;color:var(--ink-2);font-size:.85rem}
+
+  /* ---------- attention list ---------- */
+  .att{list-style:none;margin:0;padding:0}
+  .att li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line-2)}
+  .att li:first-child{border-top:0}
+  .att .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700;font-size:.8rem}
+  .att .ic.p{background:var(--amber-bg);color:var(--amber)}.att .ic.t{background:#fde9de;color:#b5490f}
+  .att .tx{flex:1;min-width:0}.att .tx b{display:block;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att .tx span{font-size:.8rem;color:var(--ink-2)}
+  .att .btn{min-height:34px;padding:6px 12px;font-size:.82rem}
+  .allclear{display:flex;align-items:center;gap:10px;color:var(--green);font-weight:700;font-size:.9rem;padding:10px 0}
+
+  /* ---------- list panel ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .ptop{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tabs button{border:0;background:transparent;padding:8px 12px;border-radius:8px;font-weight:700;font-size:.88rem;color:var(--ink-2);cursor:pointer}
+  .tabs button:hover{background:var(--plane);color:var(--ink)}
+  .tabs button.on{background:#e8f1fa;color:var(--blue)}
+  .tabs button .c{display:inline-block;margin-left:6px;font-size:.75rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--ink-2)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tools .search{flex:1;min-width:200px;position:relative}
+  .tools .search input{width:100%;padding-left:36px}
+  .tools .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#8a94a3}
+  .tools select{min-width:190px}
+  .lowonly{display:inline-flex;align-items:center;gap:7px;font-size:.85rem;color:var(--ink);white-space:nowrap;cursor:pointer}
+  .lowonly input{width:17px;height:17px;min-height:0;margin:0}
+  .mailnote{margin:0;font-size:.8rem;color:var(--ink-2)}
+  .lhead{display:grid;grid-template-columns:1.6fr 1.3fr .9fr .8fr 1.1fr;gap:12px;padding:10px 18px;background:#f8fafc;border-bottom:1px solid var(--line);
+         font-size:.72rem;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+  .app{border-bottom:1px solid var(--line-2)}
+  .app:last-child{border-bottom:0}
+  .app .top{display:grid;grid-template-columns:1.6fr 1.3fr .9fr .8fr 1.1fr;gap:12px;align-items:center;padding:13px 18px;cursor:pointer}
+  .app .top:hover{background:#f8fbfe}
+  .app.open .top{background:#f3f8fd}
+  .app .name{font-weight:700;color:var(--ink)}
+  .app .sub{font-size:.8rem;color:var(--ink-2)}
+  .app .no{font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+  .app .pills{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:.73rem;font-weight:700;white-space:nowrap}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.pending{background:var(--amber-bg);color:var(--amber)}.pill.approved{background:var(--green-bg);color:var(--green)}
+  .pill.rejected{background:var(--red-bg);color:var(--red)}.pill.uploading{background:#eef0f3;color:#5b6472}
+  .pill.disqualified{background:#e9ebee;color:#3a3f47}
+  .pill.founder{background:var(--navy);color:#ffe09a}.pill.founder::before{display:none}
+  .pill.existing{background:#fff1e7;color:#b04a0b}.pill.existing::before{display:none}
+  .pill.tk{background:#e8f1fb;color:#0a5696}.pill.tk.low{background:#fdebe1;color:#b5490f}.pill.tk.done{background:var(--green-bg);color:var(--green)}
+  .detail{display:none;padding:4px 18px 20px;background:#fbfcfe;border-top:1px solid var(--line-2)}
+  .app.open .detail{display:block}
+  .dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px;font-size:.9rem;padding-top:16px}
+  .dgrid b{display:block;font-size:.7rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:2px}
+  .dgrid .wide{grid-column:1/-1}
+  .files{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+  .files button{border:1px solid #cfe0f1;background:#fff;color:var(--blue);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.85rem}
+  .files button:hover{border-color:var(--blue)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2);align-items:center}
+  .actions a{font-size:.88rem;color:var(--blue);font-weight:700;margin-left:auto}
+  .empty{color:var(--ink-2);padding:40px 20px;text-align:center}
+  .err{color:var(--red);font-size:.88rem;min-height:1.2em;margin:10px 0 0}
+  .tasks{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .tasks h4{margin:0 0 10px;font-size:.92rem;color:var(--ink);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .tbar{flex:1;min-width:120px;max-width:240px;height:8px;border-radius:9px;background:#e6ebf1;overflow:hidden}
+  .tbar i{display:block;height:100%;background:var(--s-good);border-radius:9px}
+  .tbar.low i{background:var(--s-serious)}
+  .tasks ol{margin:0 0 12px;padding-left:20px;font-size:.9rem}
+  .tasks ol li{margin:4px 0}
+  .tasks ol button{padding:0 8px;margin-left:8px;background:transparent;color:var(--red);border:1px solid #f1c7c1;border-radius:6px;cursor:pointer}
   .tadd{display:flex;gap:8px;flex-wrap:wrap}
-  .tadd input{margin:0;flex:1;min-width:160px}.tadd input[type=date]{flex:0 0 160px}
-  .dq{background:#3a3f47}
-  .dqnote{background:#f1f2f4;border-left:4px solid #3a3f47;padding:8px 12px;border-radius:6px;font-size:.9rem;margin:10px 0 0}
-  .lowonly{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--navy);white-space:nowrap}
-  .tools .lowonly input{width:auto;margin:0;flex:none;min-width:0}
+  .tadd input{flex:1;min-width:180px}.tadd input[type=date]{flex:0 0 165px}
+  .dqnote{background:#f1f2f4;border-left:4px solid #3a3f47;padding:9px 12px;border-radius:6px;font-size:.88rem;margin:16px 0 0}
+
+  /* ---------- add members ---------- */
+  .addgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;margin-top:16px}
+  .addgrid label{display:block;font-size:.8rem;font-weight:700;color:var(--ink);margin-bottom:5px}
+  .addgrid label span{font-weight:400;color:var(--ink-2)}
+  .addgrid input,.addgrid select{width:100%}
+  .addgrid .chk{display:flex;align-items:center;gap:9px;font-size:.9rem;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;min-height:42px}
+  .addgrid .chk input{width:17px;height:17px;min-height:0;margin:0}
+  .addrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  .okmsg{color:var(--green);font-size:.9rem;min-height:1.3em;margin:10px 0 0;font-weight:700}
+  .steps-mini{margin:10px 0 14px;padding-left:20px;color:var(--ink-2);font-size:.88rem}
+  .steps-mini li{margin:3px 0}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi.hero{grid-column:span 3}.grid2,.grid2.even{grid-template-columns:1fr}.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:900px){
+    .side{display:none}.main{margin-left:0;padding-bottom:72px}
+    .topbar{display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:#fff}
+    .topbar img{width:34px;height:34px;border-radius:50%;background:#fff}
+    .topbar b{font:700 20px/1 var(--hd);letter-spacing:.03em;flex:1}
+    .topbar .btn{min-height:34px;padding:5px 11px;font-size:.8rem;background:transparent;border-color:rgba(255,255,255,.3)}
+    .topbar .btn.primary{background:var(--orange);border-color:var(--orange)}
+    .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);
+          padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    .bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.7rem;font-weight:700;color:var(--ink-2);padding:4px 0;position:relative;cursor:pointer}
+    .bnav button svg{width:22px;height:22px}
+    .bnav button.on{color:var(--blue)}
+    .bnav .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--orange);color:#fff;border-radius:999px;font-size:.62rem;padding:0 6px}
+    .page{padding:18px 14px 40px}
+    .phead h1{font-size:1.65rem}
+    .kpis{grid-template-columns:repeat(2,1fr);gap:10px}.kpi.hero{grid-column:span 2}
+    .kpi{padding:13px 14px}.kpi .v{font-size:1.8rem}.kpi.hero .v{font-size:2.6rem}
+    .lhead{display:none}
+    .app .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm nm" "st st" "ty no";row-gap:6px;padding:13px 14px}
+    .app .top>div:nth-child(1){grid-area:nm}
+    .app .top>div:nth-child(2){grid-area:ty;font-size:.85rem}
+    .app .top>div:nth-child(3){display:none}
+    .app .top>div:nth-child(4){grid-area:no;text-align:right;align-self:end}
+    .app .top>div:nth-child(5){grid-area:st}
+    .app .pills{justify-content:flex-start}
+    .detail{padding:4px 14px 18px}
+    .addgrid{grid-template-columns:1fr}
+    .tools select{min-width:0;flex:1}
+    .actions a{margin-left:0}
+  }
+  @media(min-width:901px){.bnav{display:none}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4.1a4 4 0 0 1 0 7.8M22 21c0-3.2-2-5.9-5-6.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7 1.4 0 2.7.4 3.8 1.1"/><path d="M19 14v7M15.5 17.5h7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+</svg>
 
-<div id="loginView" class="login card hidden">
-  <h2>SEACARE Admin</h2>
-  <input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username">
-  <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password">
-  <button id="loginBtn" style="width:100%">Sign in</button>
-  <p class="err" id="loginErr"></p>
+<div id="loginView" class="login-wrap hidden">
+  <div class="login">
+    <div class="lg"><img src="img/seacare-logo.png" alt=""><div><h2>SEACARE Admin</h2><p>Membership management</p></div></div>
+    <label for="adminEmail">Admin email</label>
+    <input id="adminEmail" type="email" autocomplete="username">
+    <label for="adminPass">Password</label>
+    <input id="adminPass" type="password" autocomplete="current-password">
+    <button id="loginBtn" class="btn block">Sign in</button>
+    <p class="err" id="loginErr"></p>
+  </div>
 </div>
 
 <div id="appView" class="hidden">
-  <header><h1>SEACARE Membership</h1><div><button id="installBtn" class="hidden" style="background:#f26a1b;border:0;margin-right:8px">Install app</button><span class="who" id="who"></span><button id="logoutBtn">Sign out</button></div></header>
-  <div class="wrap">
-    <div class="stats" id="stats"></div>
-    <div class="card">
-      <div class="tabs" id="tabs"></div>
-      <div class="tools">
-        <input id="search" placeholder="Search name, email, phone, institution...">
-        <select id="fType"><option value="">All membership types</option><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select>
-        <label class="lowonly"><input type="checkbox" id="lowOnly"> Only members with fewer than 5 tasks</label>
-        <button class="ok" id="mailAllBtn">Email members</button>
-        <button class="light" id="copyAllBtn">Copy member emails</button>
-        <button class="light" id="csvBtn">Download Excel (CSV)</button>
-        <button class="ghost" id="reloadBtn">Refresh</button>
-        <button id="addOpenBtn" style="background:#f26a1b">+ Add existing member</button>
-      </div>
-      <p class="sub" id="mailNote" style="margin:-4px 0 12px">"Email members" writes to all <b>approved</b> members (or only one category if you pick it in the filter). Their addresses go in BCC, so members cannot see each other's emails.</p>
-      <div class="addbox hidden" id="addBox">
-        <h2>Add an existing member</h2>
-        <p class="sub" style="margin:0">For people who were already SEACARE members before online registration. They are added straight to <b>Approved members</b>, get a member number and are counted on the website. No documents needed.</p>
-        <div class="addgrid">
-          <div><label>Full name *</label><input id="mName"></div>
-          <div><label>Membership category *</label><select id="mType"><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select></div>
-          <div><label>Email <span>(optional)</span></label><input id="mEmail" type="email"></div>
-          <div><label>Phone <span>(optional)</span></label><input id="mPhone"></div>
-          <div><label>Region <span>(optional)</span></label><input id="mRegion"></div>
-          <div><label>Profession <span>(optional)</span></label><input id="mProf"></div>
-          <div><label>Institution <span>(optional)</span></label><input id="mInst"></div>
-          <div><label>Date joined <span>(optional)</span></label><input id="mDate" type="date"></div>
-          <div><label>Member number <span>(optional)</span></label><input id="mNo" placeholder="Empty = next number"></div>
-          <div><label>Role in SEACARE <span>(optional)</span></label><input id="mRole" placeholder="e.g. Treasurer"></div>
-          <div><label class="chk"><input type="checkbox" id="mFounder"> Founding member</label></div>
-          <div><label class="chk"><input type="checkbox" id="mExempt"> No tasks needed (advisor, honorary)</label></div>
+  <aside class="side">
+    <div class="brand"><img src="img/seacare-logo.png" alt=""><div><b>SEACARE</b><span>Membership admin</span></div></div>
+    <nav class="nav" id="sideNav">
+      <button data-view="overview"><svg><use href="#i-home"/></svg>Overview</button>
+      <button data-view="applications"><svg><use href="#i-inbox"/></svg>Applications<span class="badge hidden" data-badge></span></button>
+      <button data-view="members"><svg><use href="#i-users"/></svg>Members</button>
+      <button data-view="add"><svg><use href="#i-plus"/></svg>Add members</button>
+    </nav>
+    <div class="foot">
+      <div>Signed in as</div><div class="who" id="who"></div>
+      <button id="installBtn" class="btn primary hidden">Install app</button>
+      <button id="logoutBtn" class="btn">Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar"><img src="img/seacare-logo.png" alt=""><b>SEACARE Admin</b><button class="btn primary hidden" id="installBtn2">Install</button><button class="btn" id="logoutBtn2">Sign out</button></div>
+
+    <div class="page">
+      <!-- OVERVIEW -->
+      <section data-page="overview">
+        <div class="phead">
+          <div><h1>Overview</h1><p id="ovDate">Membership at a glance</p></div>
+          <div class="acts"><button class="btn sec" data-reload><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn primary" data-go="add"><svg><use href="#i-plus"/></svg>Add member</button></div>
         </div>
-        <div class="addrow">
-          <button class="ok" id="addSaveBtn">Add member</button>
-          <button class="ghost" id="addCloseBtn">Close</button>
+        <div class="kpis" id="stats"></div>
+        <div class="grid2">
+          <div class="card"><h3>Member growth</h3><p class="cs">Approved members over the last 12 months</p><div class="chart" id="chGrowth"></div></div>
+          <div class="card"><h3>Needs your attention</h3><p class="cs">Applications to review and members behind on tasks</p><div id="attention"></div></div>
         </div>
-        <p class="okmsg" id="addMsg"></p>
-        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-        <h2>Add many at once from Excel</h2>
-        <p class="sub" style="margin:0 0 10px">In Excel, keep these columns in this order: <b>Name, Category, Email, Phone, Region, Profession, Institution</b>. Category can be Ordinary, Student, Institutional or Volunteer. Save as <b>CSV</b>, then choose the file here. Rows with an email that is already registered are skipped.</p>
-        <div class="addrow"><input type="file" id="csvIn" accept=".csv,text/csv" style="margin:0;max-width:340px"><button id="csvImportBtn">Import list</button></div>
-        <p class="okmsg" id="csvMsg"></p>
-      </div>
-      <div id="list"></div>
-      <p class="err" id="appErr"></p>
+        <div class="grid2 even">
+          <div class="card"><h3>Members by category</h3><p class="cs">Approved members in each membership category</p><div class="chart" id="chType"></div></div>
+          <div class="card"><h3>Task progress</h3><p class="cs">Approved members against the 5-task rule</p><div id="chTasks"></div></div>
+        </div>
+        <div class="card"><h3>Members by region</h3><p class="cs">Where approved members are based</p><div class="chart" id="chRegion"></div></div>
+      </section>
+
+      <!-- APPLICATIONS + MEMBERS share one list panel -->
+      <section data-page="list" class="hidden">
+        <div class="phead">
+          <div><h1 id="listTitle">Applications</h1><p id="listSub"></p></div>
+          <div class="acts">
+            <button class="btn sec" data-reload><svg><use href="#i-refresh"/></svg>Refresh</button>
+            <button class="btn sec" id="csvBtn"><svg><use href="#i-down"/></svg>Export to Excel</button>
+            <button class="btn primary" data-go="add" id="listAdd"><svg><use href="#i-plus"/></svg>Add member</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ptop">
+            <div class="tabs" id="tabs"></div>
+            <div class="tools">
+              <label class="search"><svg><use href="#i-search"/></svg><input id="search" placeholder="Search name, email, phone, member number..." aria-label="Search"></label>
+              <select id="fType" aria-label="Membership category"><option value="">All categories</option><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select>
+              <label class="lowonly mem-only"><input type="checkbox" id="lowOnly"> Fewer than 5 tasks</label>
+            </div>
+            <div class="tools mem-only">
+              <button class="btn ok" id="mailAllBtn"><svg><use href="#i-mail"/></svg>Email members</button>
+              <button class="btn sec" id="copyAllBtn"><svg><use href="#i-copy"/></svg>Copy member emails</button>
+              <p class="mailnote">Writes to all approved members, or one category if you pick it above. Addresses go in BCC, so members cannot see each other's emails.</p>
+            </div>
+          </div>
+          <div class="lhead"><div>Name</div><div>Category &amp; role</div><div>Date</div><div>Member no.</div><div style="text-align:right">Status</div></div>
+          <div id="list"></div>
+        </div>
+        <p class="err" id="appErr"></p>
+      </section>
+
+      <!-- ADD MEMBERS -->
+      <section data-page="add" class="hidden">
+        <div class="phead"><div><h1>Add members</h1><p>For people who were already SEACARE members before online registration</p></div></div>
+        <div class="card" id="addBox">
+          <h3>Add one member</h3>
+          <p class="cs">They go straight to Approved members, get a member number and are counted on the website. No documents needed.</p>
+          <div class="addgrid">
+            <div><label for="mName">Full name *</label><input id="mName"></div>
+            <div><label for="mType">Membership category *</label><select id="mType"><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select></div>
+            <div><label for="mRole">Role in SEACARE <span>(optional)</span></label><input id="mRole" placeholder="e.g. Treasurer"></div>
+            <div><label for="mEmail">Email <span>(optional)</span></label><input id="mEmail" type="email"></div>
+            <div><label for="mPhone">Phone <span>(optional)</span></label><input id="mPhone"></div>
+            <div><label for="mRegion">Region <span>(optional)</span></label><input id="mRegion"></div>
+            <div><label for="mProf">Profession <span>(optional)</span></label><input id="mProf"></div>
+            <div><label for="mInst">Institution <span>(optional)</span></label><input id="mInst"></div>
+            <div><label for="mDate">Date joined <span>(optional)</span></label><input id="mDate" type="date"></div>
+            <div><label for="mNo">Member number <span>(optional)</span></label><input id="mNo" placeholder="Empty = next number"></div>
+            <div><label>&nbsp;</label><label class="chk"><input type="checkbox" id="mFounder"> Founding member</label></div>
+            <div><label>&nbsp;</label><label class="chk"><input type="checkbox" id="mExempt"> No tasks needed (advisor, honorary)</label></div>
+          </div>
+          <div class="addrow"><button class="btn ok" id="addSaveBtn">Add member</button><button class="btn ghost" id="addCloseBtn">Clear form</button></div>
+          <p class="okmsg" id="addMsg"></p>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Add many at once from Excel</h3>
+          <ol class="steps-mini">
+            <li>In Excel, keep these columns in this order: <b>Name, Category, Email, Phone, Region, Profession, Institution</b>.</li>
+            <li>Category can be Ordinary, Student, Institutional or Volunteer.</li>
+            <li>Save as <b>CSV</b>, choose the file below and press Import. Rows with an email that is already registered are skipped.</li>
+          </ol>
+          <div class="addrow" style="margin-top:0"><input type="file" id="csvIn" accept=".csv,text/csv" style="max-width:360px"><button class="btn" id="csvImportBtn">Import list</button></div>
+          <p class="okmsg" id="csvMsg"></p>
+        </div>
+      </section>
     </div>
   </div>
+
+  <nav class="bnav" id="bottomNav">
+    <button data-view="overview"><svg><use href="#i-home"/></svg>Overview</button>
+    <button data-view="applications"><svg><use href="#i-inbox"/></svg>Applications<span class="badge hidden" data-badge></span></button>
+    <button data-view="members"><svg><use href="#i-users"/></svg>Members</button>
+    <button data-view="add"><svg><use href="#i-plus"/></svg>Add</button>
+  </nav>
 </div>
 
 <script>
   // Installable "SEACARE Admin" app
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("admin-sw.js", { scope: "/admin" }).catch(() => {});
   let installEvt = null;
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; document.getElementById("installBtn")?.classList.remove("hidden"); });
-  addEventListener("appinstalled", () => document.getElementById("installBtn")?.classList.add("hidden"));
+  const instBtns = () => ["installBtn", "installBtn2"].map(id => document.getElementById(id)).filter(Boolean);
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; instBtns().forEach(b => b.classList.remove("hidden")); });
+  addEventListener("appinstalled", () => instBtns().forEach(b => b.classList.add("hidden")));
   document.addEventListener("click", async e => {
-    if (e.target.id !== "installBtn" || !installEvt) return;
-    installEvt.prompt(); await installEvt.userChoice; installEvt = null; e.target.classList.add("hidden");
+    const b = e.target.closest("#installBtn,#installBtn2"); if (!b || !installEvt) return;
+    installEvt.prompt(); await installEvt.userChoice; installEvt = null; instBtns().forEach(x => x.classList.add("hidden"));
   });
 </script>
 <script type="module">
@@ -201,8 +421,7 @@
     catch { $("loginErr").textContent = "Wrong email or password."; }
   };
   $("adminPass").addEventListener("keydown", e => e.key === "Enter" && $("loginBtn").click());
-  $("logoutBtn").onclick = () => signOut(auth);
-  $("reloadBtn").onclick = () => load();
+  $("logoutBtn").onclick = $("logoutBtn2").onclick = () => signOut(auth);
 
   onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.toggle("hidden", !!user);
@@ -226,7 +445,7 @@
   const count = (st) => apps.filter(a => a.status === st).length;
   function filtered() {
     const q = $("search").value.toLowerCase(), t = $("fType").value;
-    return apps.filter(a => (tab === "all" || a.status === tab) && (!t || a.membershipType === t) &&
+    return apps.filter(a => (tab === "all" ? a.status !== "approved" && a.status !== "disqualified" : a.status === tab) && (!t || a.membershipType === t) &&
       (!q || [a.fullName, a.email, a.phone, a.institution, a.profession, a.memberNo].join(" ").toLowerCase().includes(q)) &&
       (!$("lowOnly").checked || needsTasks(a)));
   }
@@ -234,69 +453,253 @@
   // Link from the notification email: admin.html#app=<id> opens that application ready to approve
   function openFromLink() {
     const m = location.hash.match(/app=([A-Za-z0-9]+)/); if (!m) return;
-    const a = apps.find(x => x.id === m[1]);
-    if (!a) { $("appErr").textContent = "That application was not found. It may have been deleted."; return; }
-    tab = a.status === "uploading" ? "uploading" : a.status; $("search").value = ""; $("fType").value = ""; render();
-    const card = document.querySelector(`.app[data-id="${a.id}"]`); if (!card) return;
-    card.classList.add("open"); card.style.outline = "3px solid #f26a1b";
-    loadFiles(a, card.querySelector("[data-files]"));
-    card.scrollIntoView({ behavior: "smooth", block: "start" });
     history.replaceState(null, "", location.pathname);
+    if (!apps.some(x => x.id === m[1])) { go("applications"); $("appErr").textContent = "That application was not found. It may have been deleted."; return; }
+    openApp(m[1]);
+    const card = document.querySelector(`.app[data-id="${m[1]}"]`); if (card) card.style.outline = "3px solid #f26a1b";
   }
 
+  // ---------- views & navigation ----------
+  let view = "overview";
+  const VIEW_TABS = {
+    applications: [["pending", "Pending"], ["rejected", "Rejected"], ["uploading", "Incomplete"], ["all", "All"]],
+    members: [["approved", "Approved"], ["disqualified", "Disqualified"]]
+  };
+  function go(v, t) {
+    view = v;
+    if (VIEW_TABS[v]) tab = t || (VIEW_TABS[v].some(([k]) => k === tab) ? tab : VIEW_TABS[v][0][0]);
+    if (v !== "members") $("lowOnly").checked = false;
+    render(); scrollTo({ top: 0 });
+  }
+  document.addEventListener("click", e => {
+    const nb = e.target.closest("[data-view]"); if (nb) return go(nb.dataset.view);
+    const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
+    if (e.target.closest("[data-reload]")) return load();
+    const k = e.target.closest("[data-kpi]"); if (k) { const [v, t, low] = k.dataset.kpi.split(":"); go(v, t); if (low) { $("lowOnly").checked = true; render(); } }
+    const o = e.target.closest("[data-open]"); if (o) openApp(o.dataset.open);
+  });
+  function openApp(id) {
+    const a = apps.find(x => x.id === id); if (!a) return;
+    go(a.status === "approved" || a.status === "disqualified" ? "members" : "applications", a.status === "uploading" ? "uploading" : a.status);
+    $("search").value = ""; $("fType").value = ""; render();
+    const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
+    card.classList.add("open"); loadFiles(a, card.querySelector("[data-files]"));
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const fmtDate = d => d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const approved = () => apps.filter(a => a.status === "approved");
+
   function render() {
-    $("stats").innerHTML = [
-      ["p", count("pending"), "Waiting for approval"],
-      ["a", count("approved"), "Approved members"],
-      ["r", count("rejected"), "Rejected"],
-      ["d", count("disqualified"), "Disqualified"],
-      ["p", apps.filter(needsTasks).length, "Members below 5 tasks"],
-      ["a", apps.filter(x => x.founder && x.status === "approved").length, "Founding members"],
-      ["", apps.length, "Total applications"],
-      ...TYPES.map(t => ["a", apps.filter(x => x.status === "approved" && x.membershipType === t).length, "Approved: " + t.replace(" Member", "")])
-    ].map(([c, n, l]) => `<div class="stat ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+    const pend = count("pending");
+    document.querySelectorAll("[data-badge]").forEach(b => { b.textContent = pend; b.classList.toggle("hidden", !pend); });
+    document.querySelector('[data-page="overview"]').classList.toggle("hidden", view !== "overview");
+    document.querySelector('[data-page="list"]').classList.toggle("hidden", !VIEW_TABS[view]);
+    document.querySelector('[data-page="add"]').classList.toggle("hidden", view !== "add");
+    if (view === "overview") renderOverview();
+    if (VIEW_TABS[view]) renderList();
+  }
 
-    $("tabs").innerHTML = TABS.map(([k, l]) =>
-      `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${l} (${k === "all" ? apps.length : count(k)})</button>`).join("");
+  // ---------- overview ----------
+  function renderOverview() {
+    const mem = approved(), now = new Date();
+    const thisMonth = mem.filter(a => a.date && a.date.getFullYear() === now.getFullYear() && a.date.getMonth() === now.getMonth()).length;
+    $("ovDate").textContent = "Membership at a glance · " + now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const kp = (v, l, s, k, dot) => `<div class="kpi${k ? " click" : ""}"${k ? ` data-kpi="${k}" role="button" tabindex="0"` : ""}><span class="l">${dot ? `<span class="tag"><i style="background:${dot}"></i>${l}</span>` : l}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
+    $("stats").innerHTML =
+      `<div class="kpi hero click" data-kpi="members:approved" role="button" tabindex="0"><span class="l">Approved members</span><span class="v">${mem.length.toLocaleString()}</span><span class="s">${thisMonth ? `${thisMonth} joined this month` : "Counted on the website"}</span></div>` +
+      kp(count("pending"), "Waiting for approval", count("pending") ? "Open to review" : "Nothing to review", "applications:pending", count("pending") ? "#a86500" : "") +
+      kp(mem.filter(a => a.founder).length, "Founding members", "Exempt from tasks", "members:approved") +
+      kp(apps.filter(needsTasks).length, "Below 5 tasks", "Members who must still complete tasks", "members:approved:low", apps.filter(needsTasks).length ? "#f18a59" : "") +
+      kp(count("disqualified"), "Disqualified", count("rejected") + " rejected applications", "members:disqualified");
+    drawGrowth(mem); drawTypes(mem); drawTasks(mem); drawRegions(mem); drawAttention();
+  }
 
+  function drawAttention() {
+    const pend = apps.filter(a => a.status === "pending").slice(0, 5);
+    const low = apps.filter(needsTasks).sort((a, b) => nTasks(a) - nTasks(b)).slice(0, 5);
+    if (!pend.length && !low.length) { $("attention").innerHTML = `<div class="allclear"><svg width="22" height="22"><use href="#i-check"/></svg>All clear. No applications waiting and every member is on track.</div>`; return; }
+    const ini = n => esc((n || "?").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase());
+    $("attention").innerHTML = `<ul class="att">` +
+      pend.map(a => `<li><span class="ic p">${ini(a.fullName)}</span><span class="tx"><b>${esc(a.fullName)}</b><span>New application · ${esc(a.membershipType)} · ${fmtDate(a.date)}</span></span><button class="btn sec" data-open="${esc(a.id)}">Review</button></li>`).join("") +
+      low.map(a => `<li><span class="ic t">${nTasks(a)}/5</span><span class="tx"><b>${esc(a.fullName)}</b><span>${esc(a.memberNo || "")} · ${TASKS_NEEDED - nTasks(a)} more task${TASKS_NEEDED - nTasks(a) === 1 ? "" : "s"} needed</span></span><button class="btn sec" data-open="${esc(a.id)}">Record task</button></li>`).join("") + `</ul>`;
+  }
+
+  // ---------- charts (plain SVG, hover tooltips, data tables) ----------
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+  const txt = (parent, x, y, s, cls, anchor = "start", extra = {}) => { const t = el("text", { x, y, class: cls, "text-anchor": anchor, ...extra }, parent); t.textContent = s; return t; };
+  function niceScale(v) {
+    for (const p of [1, 10, 100, 1000, 10000]) for (const m of [1, 2, 5]) { const step = m * p, n = Math.ceil(v * 1.08 / step) || 1; if (n <= 5) return { max: n * step, step, n }; }
+    return { max: v, step: v / 4, n: 4 };
+  }
+  function tipFor(box) {
+    let t = box.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; box.appendChild(t); }
+    return {
+      show(x, y, value, label, color) {
+        t.replaceChildren(); const b = document.createElement("b"); b.textContent = value; t.appendChild(b);
+        const s = document.createElement("span"); if (color) { const k = document.createElement("i"); k.className = "k"; k.style.background = color; s.appendChild(k); }
+        s.appendChild(document.createTextNode(label)); t.appendChild(s);
+        t.style.left = x + "px"; t.style.top = y + "px"; t.style.opacity = 1;
+      },
+      hide() { t.style.opacity = 0; }
+    };
+  }
+  function tableView(box, head, rows) {
+    const d = document.createElement("details"); d.className = "tview";
+    const s = document.createElement("summary"); s.textContent = "Show as table"; d.appendChild(s);
+    const tb = document.createElement("table"), hr = document.createElement("tr");
+    head.forEach(h => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); }); tb.appendChild(hr);
+    rows.forEach(r => { const tr = document.createElement("tr"); r.forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); tb.appendChild(tr); });
+    d.appendChild(tb); box.appendChild(d);
+  }
+
+  function drawGrowth(mem) {
+    const box = $("chGrowth"); box.replaceChildren();
+    const now = new Date(), months = [];
+    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ d, end: new Date(d.getFullYear(), d.getMonth() + 1, 1) }); }
+    const pts = months.map(m => ({ label: m.d.toLocaleDateString("en-GB", { month: "short" }), full: m.d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
+                                   v: mem.filter(a => !a.date || a.date < m.end).length }));
+    const W = Math.max(300, box.clientWidth || 600), H = 230, L = 34, R = 34, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
+    const sc = niceScale(Math.max(...pts.map(p => p.v), 1)), max = sc.max, x = i => L + i * iw / (pts.length - 1), y = v => T + ih - v / max * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Approved members, last 12 months. Now ${pts.at(-1).v}.` }, box);
+    for (let i = 0; i <= sc.n; i++) { const v = sc.step * i, yy = y(v);
+      el("line", { x1: L, x2: W - R, y1: yy, y2: yy, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
+      txt(svg, L - 8, yy + 4, Math.round(v).toLocaleString(), "tick", "end"); }
+    pts.forEach((p, i) => { if (pts.length <= 12 && (W > 520 || i % 2 === 0)) txt(svg, x(i), H - 6, p.label, "tick", "middle"); });
+    const line = pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.v)}`).join("");
+    el("path", { d: `${line}L${x(pts.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: "var(--s-blue)", opacity: .1 }, svg);
+    el("path", { d: line, fill: "none", stroke: "var(--s-blue)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const last = pts.length - 1;
+    el("circle", { cx: x(last), cy: y(pts[last].v), r: 5, fill: "var(--s-blue)", stroke: "#fff", "stroke-width": 2 }, svg);
+    txt(svg, x(last), y(pts[last].v) - 12, pts[last].v.toLocaleString(), "vlab", "middle");
+    const cross = el("line", { y1: T, y2: T + ih, stroke: "var(--axis)", "stroke-width": 1, opacity: 0 }, svg);
+    const dot = el("circle", { r: 5, fill: "var(--s-blue)", stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
+    const hit = el("rect", { x: L, y: T, width: iw, height: ih, class: "hit", tabindex: 0 }, svg), tip = tipFor(box);
+    const at = i => { const s = box.clientWidth / W; cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
+      dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(pts[i].v)); dot.setAttribute("opacity", 1);
+      tip.show(x(i) * s, y(pts[i].v) * s - 6, pts[i].v.toLocaleString() + " members", pts[i].full, "var(--s-blue)"); };
+    let cur = last;
+    hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); cur = Math.max(0, Math.min(last, Math.round(((e.clientX - r.left) * W / r.width - L) / (iw / last)))); at(cur); });
+    hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.hide(); });
+    hit.addEventListener("focus", () => at(cur)); hit.addEventListener("blur", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.hide(); });
+    hit.addEventListener("keydown", e => { if (e.key === "ArrowLeft") at(cur = Math.max(0, cur - 1)); if (e.key === "ArrowRight") at(cur = Math.min(last, cur + 1)); });
+    tableView(box, ["Month", "Approved members"], pts.map(p => [p.full, p.v.toLocaleString()]));
+  }
+
+  function hbars(box, rows, color, unit, emptyMsg) {
+    box.replaceChildren();
+    if (!rows.length || rows.every(r => !r.v)) { const p = document.createElement("div"); p.className = "empty-chart"; p.textContent = emptyMsg; box.appendChild(p); return; }
+    const W = Math.max(280, box.clientWidth || 500), lab = Math.min(170, W * .38), R = 40, rowH = 34, H = rows.length * rowH + 4, iw = W - lab - R;
+    const max = Math.max(...rows.map(r => r.v), 1), svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": rows.map(r => `${r.label}: ${r.v}`).join(", ") }, box), tip = tipFor(box);
+    el("line", { x1: lab, x2: lab, y1: 0, y2: H, stroke: "var(--axis)", "stroke-width": 1 }, svg);
+    rows.forEach((r, i) => {
+      const yy = i * rowH + 7, h = 20, w = r.v ? Math.max(4, r.v / max * iw) : 0, c = r.color || color;
+      txt(svg, lab - 10, yy + 14.5, r.label.length > 24 ? r.label.slice(0, 23) + "…" : r.label, "rlab", "end");
+      if (w) el("path", { d: `M${lab},${yy}h${w - 4}a4,4 0 0 1 4,4v${h - 8}a4,4 0 0 1 -4,4h${-(w - 4)}Z`, fill: c, class: "bar" }, svg);
+      txt(svg, lab + w + 7, yy + 14.5, r.v.toLocaleString(), "vlab");
+      const hit = el("rect", { x: 0, y: i * rowH, width: W, height: rowH, class: "hit", tabindex: 0 }, svg);
+      const show = () => { const s = box.clientWidth / W; tip.show((lab + w / 2) * s, yy * s, `${r.v.toLocaleString()} ${unit}${r.v === 1 ? "" : "s"}`, r.label, c); };
+      hit.addEventListener("pointerenter", show); hit.addEventListener("focus", show);
+      hit.addEventListener("pointerleave", () => tip.hide()); hit.addEventListener("blur", () => tip.hide());
+    });
+    tableView(box, ["", "Members"], rows.map(r => [r.label, r.v.toLocaleString()]));
+  }
+  function drawTypes(mem) {
+    hbars($("chType"), TYPES.map(t => ({ label: t.replace(" Member", ""), v: mem.filter(a => a.membershipType === t).length })), "var(--s-blue)", "member", "No approved members yet.");
+  }
+  function drawRegions(mem) {
+    const m = new Map(); mem.forEach(a => { const k = (a.region || "").trim() || "Not recorded"; m.set(k, (m.get(k) || 0) + 1); });
+    let rows = [...m].filter(([k]) => k !== "Not recorded").sort((a, b) => b[1] - a[1]).map(([label, v]) => ({ label, v }));
+    if (rows.length > 7) { const rest = rows.slice(7).reduce((s, r) => s + r.v, 0); rows = rows.slice(0, 7).concat({ label: "Other regions", v: rest }); }
+    if (m.has("Not recorded")) rows.push({ label: "Not recorded", v: m.get("Not recorded"), color: "var(--s-neutral)" });
+    hbars($("chRegion"), rows, "var(--s-blue)", "member", "No approved members yet.");
+  }
+  function drawTasks(mem) {
+    const box = $("chTasks"); box.replaceChildren();
+    const parts = [
+      { k: "Requirement met", v: mem.filter(a => !exempt(a) && nTasks(a) >= TASKS_NEEDED).length, c: "var(--s-good)" },
+      { k: "In progress", v: mem.filter(a => !exempt(a) && nTasks(a) > 0 && nTasks(a) < TASKS_NEEDED).length, c: "var(--s-blue)" },
+      { k: "Not started", v: mem.filter(a => !exempt(a) && !nTasks(a)).length, c: "var(--s-serious)", dk: true },
+      { k: "No tasks needed", v: mem.filter(exempt).length, c: "var(--s-neutral)", dk: true }];
+    const total = parts.reduce((s, p) => s + p.v, 0);
+    if (!total) { const p = document.createElement("div"); p.className = "empty-chart"; p.textContent = "No approved members yet."; box.appendChild(p); return; }
+    const need = total - parts[3].v, met = parts[0].v;
+    const big = document.createElement("div"); big.style.cssText = "display:flex;align-items:baseline;gap:10px;margin:2px 0 10px";
+    const bv = document.createElement("span"); bv.style.cssText = "font:700 2.2rem/1 var(--sans);color:var(--ink)"; bv.textContent = need ? Math.round(met / need * 100) + "%" : "—";
+    const bl = document.createElement("span"); bl.style.cssText = "font-size:.85rem;color:var(--ink-2)"; bl.textContent = need ? `of members who need tasks have completed all 5 (${met} of ${need})` : "No members currently need to complete tasks";
+    big.append(bv, bl); box.appendChild(big);
+    const seg = document.createElement("div"); seg.className = "seg"; seg.setAttribute("role", "img");
+    seg.setAttribute("aria-label", parts.map(p => `${p.k}: ${p.v}`).join(", "));
+    const tip = tipFor(box);
+    parts.filter(p => p.v).forEach(p => {
+      const d = document.createElement("div"); d.style.flex = p.v; d.style.background = p.c; if (p.dk) d.classList.add("dk"); d.tabIndex = 0;
+      const pct = Math.round(p.v / total * 100); d.textContent = pct + "%";
+      const show = () => { const r = d.getBoundingClientRect(), b = box.getBoundingClientRect(); tip.show(r.left - b.left + r.width / 2, r.top - b.top, `${p.v} member${p.v === 1 ? "" : "s"} (${pct}%)`, p.k, p.c); };
+      d.addEventListener("pointerenter", show); d.addEventListener("focus", show); d.addEventListener("pointerleave", () => tip.hide()); d.addEventListener("blur", () => tip.hide());
+      seg.appendChild(d);
+      requestAnimationFrame(() => { if (d.scrollWidth > d.clientWidth + 1) d.textContent = ""; });
+    });
+    box.appendChild(seg);
+    const lg = document.createElement("div"); lg.className = "legend";
+    parts.forEach(p => { const s = document.createElement("span"), i = document.createElement("i"), b = document.createElement("b");
+      i.style.background = p.c; b.textContent = p.v; s.append(i, document.createTextNode(p.k + " "), b); lg.appendChild(s); });
+    box.appendChild(lg);
+    tableView(box, ["Task status", "Members"], parts.map(p => [p.k, String(p.v)]));
+  }
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (view === "overview" && apps) renderOverview(); }, 150); });
+
+  // ---------- list (applications & members) ----------
+  function renderList() {
+    const isMem = view === "members";
+    $("listTitle").textContent = isMem ? "Members" : "Applications";
+    $("listSub").textContent = isMem ? `${count("approved")} approved · ${count("disqualified")} disqualified` : `${count("pending")} waiting for approval`;
+    document.querySelectorAll(".mem-only").forEach(n => n.classList.toggle("hidden", !isMem));
+    $("listAdd").classList.toggle("hidden", !isMem);
+    $("tabs").innerHTML = VIEW_TABS[view].map(([k, l]) =>
+      `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${l}<span class="c">${k === "all" ? apps.filter(a => a.status !== "approved" && a.status !== "disqualified").length : count(k)}</span></button>`).join("");
     const rows = filtered();
     $("list").innerHTML = rows.length ? rows.map(a => `
       <div class="app" data-id="${esc(a.id)}">
         <div class="top">
-          <div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email)}</div></div>
-          <div class="hm">${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
-          <div class="hm sub">${a.date ? a.date.toLocaleDateString("en-GB") : ""}</div>
-          <div class="hm">${a.memberNo ? `<b>${esc(a.memberNo)}</b>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
-          <div>${a.founder ? `<span class="pill founder">Founder</span> ` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span> ` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span> ` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span>${a.source === "existing" ? ` <span class="pill existing">existing</span>` : ""}</div>
+          <div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email || a.phone || "")}</div></div>
+          <div>${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
+          <div class="sub">${fmtDate(a.date)}</div>
+          <div>${a.memberNo ? `<span class="no">${esc(a.memberNo)}</span>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
+          <div class="pills">${a.founder ? `<span class="pill founder">Founder</span>` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span>` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span>` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span></div>
         </div>
         <div class="detail">
           <div class="dgrid">
-            <div><b>Phone</b>${esc(a.phone)}</div>
+            <div><b>Email</b>${esc(a.email || "-")}</div>
+            <div><b>Phone</b>${esc(a.phone || "-")}</div>
+            <div><b>Region</b>${esc(a.region || "-")}</div>
             <div><b>Profession</b>${esc(a.profession || "-")}</div>
-            ${a.role ? `<div><b>Role</b>${esc(a.role)}</div>` : ""}
-            ${a.founder ? `<div><b>Founding member</b>Yes</div>` : ""}
             <div><b>Institution</b>${esc(a.institution || "-")}</div>
+            ${a.role ? `<div><b>Role</b>${esc(a.role)}</div>` : ""}
             <div><b>Area of interest</b>${esc(a.interest || "-")}</div>
             <div><b>Student</b>${a.isStudent ? "Yes" : "No"}</div>
             <div><b>${a.source === "existing" || a.founder ? "Joined" : "Applied"}</b>${a.date ? (a.source === "existing" || a.founder ? a.date.toLocaleDateString("en-GB") : a.date.toLocaleString("en-GB")) : "-"}</div>
-            ${a.memberNo ? `<div><b>Member No.</b>${esc(a.memberNo)}</div>` : ""}
+            ${a.memberNo ? `<div><b>Member no.</b>${esc(a.memberNo)}</div>` : ""}
+            ${a.founder ? `<div><b>Founding member</b>Yes</div>` : ""}
+            ${a.source === "existing" ? `<div><b>Added</b>Existing member</div>` : ""}
             ${a.decidedAt ? `<div><b>Decided</b>${a.decidedAt.toDate().toLocaleString("en-GB")} by ${esc(a.decidedBy || "")}</div>` : ""}
-            <div style="grid-column:1/-1"><b>Why do you want to join?</b>${esc(a.reason || "-")}</div>
+            ${a.reason ? `<div class="wide"><b>Why do you want to join?</b>${esc(a.reason)}</div>` : ""}
           </div>
           ${a.status === "disqualified" ? `<div class="dqnote"><b>Disqualified</b> ${a.disqualifiedAt ? "on " + a.disqualifiedAt.toDate().toLocaleDateString("en-GB") : ""}${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}. Tasks completed: ${nTasks(a)} of ${TASKS_NEEDED}.</div>` : ""}
           ${a.status === "approved" || a.status === "disqualified" ? taskBox(a) : ""}
           <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
           <div class="actions">
-            ${a.status === "disqualified" ? `<button class="ok" data-act="reinstate">Reinstate member</button>`
-              : a.status !== "approved" ? `<button class="ok" data-act="approve">Approve</button>` : ""}
-            ${a.status === "approved" ? `<button class="dq" data-act="disqualify">Disqualify</button>` : ""}
-            ${a.status === "approved" && !a.founder ? `<button class="light" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
-            ${a.status === "pending" ? `<button class="no" data-act="reject">Reject</button>` : ""}
-            <button class="ghost" data-act="delete">Delete application</button>
-            <a href="${mailto(a)}">Email applicant</a>
+            ${a.status === "disqualified" ? `<button class="btn ok" data-act="reinstate">Reinstate member</button>`
+              : a.status !== "approved" ? `<button class="btn ok" data-act="approve">Approve</button>` : ""}
+            ${a.status === "pending" ? `<button class="btn danger" data-act="reject">Reject</button>` : ""}
+            ${a.status === "approved" && !a.founder ? `<button class="btn sec" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
+            ${a.status === "approved" ? `<button class="btn dark" data-act="disqualify">Disqualify</button>` : ""}
+            <button class="btn ghost" data-act="delete">Delete</button>
+            ${a.email ? `<a href="${mailto(a)}">Email ${a.status === "pending" ? "applicant" : "member"}</a>` : ""}
           </div>
         </div>
-      </div>`).join("") : `<div class="empty">Nothing here yet.</div>`;
+      </div>`).join("") : `<div class="empty">${$("search").value || $("fType").value || $("lowOnly").checked ? "No one matches these filters." : "Nothing here yet."}</div>`;
   }
 
   function mailto(a) {
@@ -308,7 +711,7 @@
     return `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
-  $("tabs").addEventListener("click", e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); } });
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; render(); } });
   ["search", "fType"].forEach(id => $(id).addEventListener("input", render));
 
   $("list").addEventListener("click", async (e) => {
@@ -375,14 +778,14 @@
         <span class="sub" style="font-weight:400">${a.founder ? "Founders are exempt from the 5-task rule" : a.taskExempt ? "Exempt from the 5-task rule" : low ? `${TASKS_NEEDED - n} more needed` : "Requirement met"}</span></h4>
       ${n ? `<ol>${a.tasks.map((t, i) => `<li>${esc(t.t)} <span class="sub">(${esc(t.d)})</span><button data-act="deltask" data-i="${i}" title="Remove">&times;</button></li>`).join("")}</ol>`
           : `<p class="sub" style="margin:0 0 10px">No tasks recorded yet.</p>`}
-      ${a.status === "approved" ? `<div class="tadd"><input data-tname placeholder="Task completed, e.g. Beach clean-up at Coco Beach"><input data-tdate type="date"><button class="ok" data-act="addtask">Add task</button></div>` : ""}
+      ${a.status === "approved" ? `<div class="tadd"><input data-tname placeholder="Task completed, e.g. Beach clean-up at Coco Beach"><input data-tdate type="date"><button class="btn ok" data-act="addtask">Add task</button></div>` : ""}
     </div>`;
   }
   function reopen(id) {
     const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
     card.classList.add("open"); loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
   }
-  $("lowOnly").onchange = () => { if ($("lowOnly").checked) tab = "approved"; render(); };
+  $("lowOnly").onchange = () => { if ($("lowOnly").checked) { view = "members"; tab = "approved"; } render(); };
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-tname]")) e.target.closest(".tasks").querySelector('[data-act="addtask"]').click(); });
 
   async function loadFiles(a, box) {
@@ -491,8 +894,8 @@
     return appRef.id;
   }
 
-  $("addOpenBtn").onclick = () => { $("addBox").classList.toggle("hidden"); $("mName").focus(); };
-  $("addCloseBtn").onclick = () => $("addBox").classList.add("hidden");
+  const clearAdd = () => { ["mName", "mEmail", "mPhone", "mRegion", "mProf", "mInst", "mDate", "mNo", "mRole"].forEach(id => $(id).value = ""); $("mFounder").checked = false; $("mExempt").checked = false; };
+  $("addCloseBtn").onclick = () => { clearAdd(); $("addMsg").textContent = ""; $("mName").focus(); };
   $("addSaveBtn").onclick = async () => {
     const btn = $("addSaveBtn"); $("addMsg").style.color = ""; $("addMsg").textContent = "";
     const m = { name: $("mName").value, type: $("mType").value, email: $("mEmail").value, phone: $("mPhone").value,
@@ -502,7 +905,7 @@
     btn.disabled = true;
     try {
       await addExisting(m);
-      ["mName", "mEmail", "mPhone", "mRegion", "mProf", "mInst", "mDate", "mNo", "mRole"].forEach(id => $(id).value = ""); $("mFounder").checked = false; $("mExempt").checked = false;
+      clearAdd();
       await load(); await syncStats();
       $("addMsg").textContent = `${m.name.trim()} was added to Approved members.`;
       $("mName").focus();
@@ -564,9 +967,10 @@
   $("copyAllBtn").onclick = async () => {
     const list = memberEmails();
     if (!list.length) return alert("There are no approved members to copy yet.");
-    try { await navigator.clipboard.writeText(list.join(", ")); $("copyAllBtn").textContent = `Copied ${list.length} emails`; }
+    const b = $("copyAllBtn"), orig = b.innerHTML;
+    try { await navigator.clipboard.writeText(list.join(", ")); b.textContent = `Copied ${list.length} emails`; }
     catch { prompt("Copy these emails:", list.join(", ")); }
-    setTimeout(() => $("copyAllBtn").textContent = "Copy member emails", 2500);
+    setTimeout(() => b.innerHTML = orig, 2500);
   };
 
   $("csvBtn").onclick = () => {
@@ -577,7 +981,7 @@
     const csv = "\uFEFF" + [cols, ...lines].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    link.download = `SEACARE-${tab}-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `SEACARE-${view}-${tab}-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
   };
 </script>
