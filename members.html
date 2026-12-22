@@ -41,10 +41,10 @@
   .hero{position:relative;min-height:min(86vh,720px);display:flex;align-items:flex-end;color:#fff;
     padding:140px var(--pad) 90px;justify-content:flex-end;background:#06122b url('img/membership-diver.jpg') 30% 40%/cover no-repeat;overflow:hidden}
   @media (min-width:1100px){.hero{background-size:auto 100%;background-position:left center}}
-  @media (min-width:641px) and (max-width:1099px){
-    .hero{min-height:auto;justify-content:flex-start;background-size:100% auto;background-position:center top;padding-top:calc(100vw*.58 - 40px);padding-bottom:64px}
-    .hero.hero::before{background:linear-gradient(180deg,rgba(6,58,99,0) 45%,#063a63 99%) center top/100% calc(100vw*.58 + 2px) no-repeat}
-    .hero .inner{max-width:620px}
+  @media (max-width:1099px){
+    .hero{min-height:min(100svh,920px);justify-content:flex-start;align-items:flex-end;background-size:cover;background-position:30% 20%;padding-top:120px;padding-bottom:56px}
+    .hero.hero::before{background:linear-gradient(0deg,rgba(4,18,42,.96) 0%,rgba(4,18,42,.85) 28%,rgba(4,18,42,.4) 52%,rgba(4,18,42,0) 72%)}
+    .hero .inner{max-width:640px}
   }
   @media (max-width:900px){.hero{background-image:url('img/membership-diver-1100.jpg')}}
   .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(6,58,99,.88) 0%,rgba(6,58,99,.72) 34%,rgba(6,58,99,.35) 52%,rgba(6,58,99,0) 68%)}
@@ -183,8 +183,7 @@
   }
   @media (max-width:640px){
     body{font-size:16px}
-    .hero{min-height:780px;padding-top:300px;padding-bottom:60px;background-position:28% top;background-size:auto 62%;background-color:#04224a}
-    .hero.hero::before{background:linear-gradient(0deg,rgba(6,58,99,.95) 0%,rgba(6,58,99,.75) 45%,rgba(6,58,99,.1) 80%)}
+    .hero{min-height:min(100svh,780px);padding-top:110px;padding-bottom:44px;background-position:32% 18%}
     .bar .brand span{display:none}
     .steps{grid-template-columns:1fr}
     .steps div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
