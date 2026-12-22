@@ -63,7 +63,7 @@
   /* how it works */
   .how{padding:56px var(--pad) 20px}
   .how h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:22px}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;counter-reset:s;border-top:3px solid var(--deep)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;border-top:3px solid var(--deep)}
   .steps div{padding:20px 26px 6px 0;position:relative}
   .steps div+div{padding-left:26px;border-left:1px solid var(--line)}
   .steps b{display:block;font:700 26px/1.1 var(--hd);text-transform:uppercase;color:var(--deep);margin-bottom:6px}
@@ -166,6 +166,11 @@
   footer{background:var(--deep);color:#cfe3f1;padding:34px var(--pad);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:15px}
   footer a{color:#fff}
 
+  @media (min-width:901px) and (max-width:1199px){
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .steps div:nth-child(3){padding-left:0;border-left:0}
+    .steps div:nth-child(n+3){border-top:1px solid var(--line)}
+  }
   @media (max-width:900px){
     .steps{grid-template-columns:1fr}
     .steps div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
@@ -330,6 +335,7 @@
     <div><b>Apply online</b><p>Tell us about yourself and attach your CV and a supporting document. Students can skip the documents.</p></div>
     <div><b>We review</b><p>The SEACARE team reads every application and may contact you by phone or email.</p></div>
     <div><b>Get your number</b><p>Once approved, you receive your SEACARE member number and join our projects and General Meetings.</p></div>
+    <div><b>Stay active</b><p>Every member must complete at least 5 tasks set by SEACARE. Members who do not may be disqualified.</p></div>
   </div>
 </section>
 
@@ -459,7 +465,7 @@
         <p class="intro">Check your details, then send your application to the SEACARE team.</p>
         <div class="consent">
           <input type="checkbox" id="consent" name="consent">
-          <label for="consent">I agree that SEACARE may store my details and documents to review my application, manage my membership and contact me about its activities. My details will not be shared publicly. <span class="req">*</span></label>
+          <label for="consent">I agree that SEACARE may store my details and documents to review my application, manage my membership and contact me about its activities. My details will not be shared publicly. I understand that I must complete at least 5 tasks set by SEACARE, or my membership may be withdrawn. <span class="req">*</span></label>
         </div>
         <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="msg" id="msg" role="alert" style="margin-top:18px"></div>

@@ -66,6 +66,23 @@
   .addrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .okmsg{color:#1b7a3a;font-size:.9rem;min-height:1.2em}
   .pill.existing{background:#fff3e8;color:#b04a0b}
+  .pill.disqualified{background:#3a3f47;color:#fff}
+  .pill.tk{background:#e8f1fb;color:#0a5696}.pill.tk.low{background:#fbe9e7;color:var(--red)}.pill.tk.done{background:#e5f6e4;color:var(--green)}
+  .stat.d{border-color:#3a3f47}
+  .tasks{margin:14px 0 4px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#fafcfe}
+  .tasks h4{margin:0 0 8px;font-size:1rem;color:var(--navy);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .tbar{flex:1;min-width:120px;max-width:260px;height:8px;border-radius:9px;background:#e3e8ee;overflow:hidden}
+  .tbar i{display:block;height:100%;background:var(--green)}
+  .tbar.low i{background:#f26a1b}
+  .tasks ol{margin:0 0 10px;padding-left:20px;font-size:.9rem}
+  .tasks ol li{margin:3px 0}
+  .tasks ol button{padding:0 7px;margin-left:8px;background:transparent;color:var(--red);border:1px solid #f1c7c1;font-weight:400}
+  .tadd{display:flex;gap:8px;flex-wrap:wrap}
+  .tadd input{margin:0;flex:1;min-width:160px}.tadd input[type=date]{flex:0 0 160px}
+  .dq{background:#3a3f47}
+  .dqnote{background:#f1f2f4;border-left:4px solid #3a3f47;padding:8px 12px;border-radius:6px;font-size:.9rem;margin:10px 0 0}
+  .lowonly{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--navy);white-space:nowrap}
+  .tools .lowonly input{width:auto;margin:0;flex:none;min-width:0}
 </style>
 </head>
 <body>
@@ -87,6 +104,7 @@
       <div class="tools">
         <input id="search" placeholder="Search name, email, phone, institution...">
         <select id="fType"><option value="">All membership types</option><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select>
+        <label class="lowonly"><input type="checkbox" id="lowOnly"> Only members with fewer than 5 tasks</label>
         <button class="ok" id="mailAllBtn">Email members</button>
         <button class="light" id="copyAllBtn">Copy member emails</button>
         <button class="light" id="csvBtn">Download Excel (CSV)</button>
@@ -137,7 +155,9 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let apps = [], tab = "pending";
 
-  const TABS = [["pending", "Pending"], ["approved", "Approved members"], ["rejected", "Rejected"], ["uploading", "Incomplete"], ["all", "All"]];
+  const TABS = [["pending", "Pending"], ["approved", "Approved members"], ["rejected", "Rejected"], ["disqualified", "Disqualified"], ["uploading", "Incomplete"], ["all", "All"]];
+  const TASKS_NEEDED = 5;
+  const nTasks = (a) => (a.tasks || []).length;
 
   $("loginBtn").onclick = async () => {
     $("loginErr").textContent = "";
@@ -171,7 +191,8 @@
   function filtered() {
     const q = $("search").value.toLowerCase(), t = $("fType").value;
     return apps.filter(a => (tab === "all" || a.status === tab) && (!t || a.membershipType === t) &&
-      (!q || [a.fullName, a.email, a.phone, a.institution, a.profession, a.memberNo].join(" ").toLowerCase().includes(q)));
+      (!q || [a.fullName, a.email, a.phone, a.institution, a.profession, a.memberNo].join(" ").toLowerCase().includes(q)) &&
+      (!$("lowOnly").checked || (a.status === "approved" && nTasks(a) < TASKS_NEEDED)));
   }
 
   // Link from the notification email: admin.html#app=<id> opens that application ready to approve
@@ -192,6 +213,8 @@
       ["p", count("pending"), "Waiting for approval"],
       ["a", count("approved"), "Approved members"],
       ["r", count("rejected"), "Rejected"],
+      ["d", count("disqualified"), "Disqualified"],
+      ["p", apps.filter(x => x.status === "approved" && nTasks(x) < TASKS_NEEDED).length, "Members below 5 tasks"],
       ["", apps.length, "Total applications"],
       ...TYPES.map(t => ["a", apps.filter(x => x.status === "approved" && x.membershipType === t).length, "Approved: " + t.replace(" Member", "")])
     ].map(([c, n, l]) => `<div class="stat ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
@@ -207,7 +230,7 @@
           <div class="hm">${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc(a.region)}</div></div>
           <div class="hm sub">${a.date ? a.date.toLocaleDateString("en-GB") : ""}</div>
           <div class="hm">${a.memberNo ? `<b>${esc(a.memberNo)}</b>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
-          <div><span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span>${a.source === "existing" ? ` <span class="pill existing">existing</span>` : ""}</div>
+          <div>${a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span> ` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span>${a.source === "existing" ? ` <span class="pill existing">existing</span>` : ""}</div>
         </div>
         <div class="detail">
           <div class="dgrid">
@@ -221,9 +244,13 @@
             ${a.decidedAt ? `<div><b>Decided</b>${a.decidedAt.toDate().toLocaleString("en-GB")} by ${esc(a.decidedBy || "")}</div>` : ""}
             <div style="grid-column:1/-1"><b>Why do you want to join?</b>${esc(a.reason || "-")}</div>
           </div>
+          ${a.status === "disqualified" ? `<div class="dqnote"><b>Disqualified</b> ${a.disqualifiedAt ? "on " + a.disqualifiedAt.toDate().toLocaleDateString("en-GB") : ""}${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}. Tasks completed: ${nTasks(a)} of ${TASKS_NEEDED}.</div>` : ""}
+          ${a.status === "approved" || a.status === "disqualified" ? taskBox(a) : ""}
           <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
           <div class="actions">
-            ${a.status !== "approved" ? `<button class="ok" data-act="approve">Approve</button>` : ""}
+            ${a.status === "disqualified" ? `<button class="ok" data-act="reinstate">Reinstate member</button>`
+              : a.status !== "approved" ? `<button class="ok" data-act="approve">Approve</button>` : ""}
+            ${a.status === "approved" ? `<button class="dq" data-act="disqualify">Disqualify</button>` : ""}
             ${a.status === "pending" ? `<button class="no" data-act="reject">Reject</button>` : ""}
             <button class="ghost" data-act="delete">Delete application</button>
             <a href="${mailto(a)}">Email applicant</a>
@@ -258,11 +285,58 @@
     e.target.disabled = true;
     try {
       if (act === "approve") await approve(a);
+      if (act === "disqualify") {
+        const left = TASKS_NEEDED - nTasks(a);
+        const reason = prompt(`Disqualify ${a.fullName}${a.memberNo ? " (" + a.memberNo + ")" : ""}?\n\n` +
+          (left > 0 ? `They have completed ${nTasks(a)} of the ${TASKS_NEEDED} required SEACARE tasks.` : `They have completed all ${TASKS_NEEDED} required tasks.`) +
+          `\nThey will be removed from the member count on the website. You can reinstate them later.\n\nReason (optional):`,
+          left > 0 ? `Did not complete ${TASKS_NEEDED} SEACARE-authorised tasks` : "");
+        if (reason !== null) {
+          await updateDoc(doc(db, "applications", a.id), { status: "disqualified", disqualifyReason: reason.trim().slice(0, 300),
+            disqualifiedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
+          await syncStats();
+        } else { e.target.disabled = false; return; }
+      }
+      if (act === "reinstate" && confirm(`Reinstate ${a.fullName}? They keep their member number ${a.memberNo || ""} and are counted again on the website.`)) {
+        await updateDoc(doc(db, "applications", a.id), { status: "approved", reinstatedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
+        await syncStats();
+      }
+      if (act === "addtask") {
+        const box = e.target.closest(".tasks"), title = box.querySelector("[data-tname]").value.trim(), d = box.querySelector("[data-tdate]").value;
+        if (!title) { alert("Type what task the member completed."); e.target.disabled = false; return; }
+        const tasks = [...(a.tasks || []), { t: title.slice(0, 160), d: d || new Date().toISOString().slice(0, 10), by: auth.currentUser.email }];
+        await updateDoc(doc(db, "applications", a.id), { tasks });
+        await load(); reopen(a.id); return;
+      }
+      if (act === "deltask") {
+        const i = +e.target.dataset.i, t = (a.tasks || [])[i];
+        if (!t || !confirm(`Remove the task "${t.t}" from ${a.fullName}?`)) { e.target.disabled = false; return; }
+        await updateDoc(doc(db, "applications", a.id), { tasks: a.tasks.filter((_, k) => k !== i) });
+        await load(); reopen(a.id); return;
+      }
       if (act === "reject" && confirm(`Reject the application from ${a.fullName}?`)) await setStatus(a, "rejected");
       if (act === "delete" && confirm(`Delete ${a.fullName}'s application and attachments permanently?${a.status === "approved" ? " The public member count will go down by 1." : ""}\n\nThis also lets this email address apply again.`)) await remove(a);
       await load();
     } catch (err) { $("appErr").textContent = "Action failed: " + err.message; e.target.disabled = false; }
   });
+
+  // SEACARE-authorised tasks: every member must complete 5 or can be disqualified
+  function taskBox(a) {
+    const n = nTasks(a), pct = Math.min(100, n / TASKS_NEEDED * 100), low = n < TASKS_NEEDED;
+    return `<div class="tasks">
+      <h4>SEACARE tasks completed: ${n} of ${TASKS_NEEDED} <span class="tbar ${low ? "low" : ""}"><i style="width:${pct}%"></i></span>
+        <span class="sub" style="font-weight:400">${low ? `${TASKS_NEEDED - n} more needed` : "Requirement met"}</span></h4>
+      ${n ? `<ol>${a.tasks.map((t, i) => `<li>${esc(t.t)} <span class="sub">(${esc(t.d)})</span><button data-act="deltask" data-i="${i}" title="Remove">&times;</button></li>`).join("")}</ol>`
+          : `<p class="sub" style="margin:0 0 10px">No tasks recorded yet.</p>`}
+      ${a.status === "approved" ? `<div class="tadd"><input data-tname placeholder="Task completed, e.g. Beach clean-up at Coco Beach"><input data-tdate type="date"><button class="ok" data-act="addtask">Add task</button></div>` : ""}
+    </div>`;
+  }
+  function reopen(id) {
+    const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
+    card.classList.add("open"); loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
+  }
+  $("lowOnly").onchange = () => { if ($("lowOnly").checked) tab = "approved"; render(); };
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-tname]")) e.target.closest(".tasks").querySelector('[data-act="addtask"]').click(); });
 
   async function loadFiles(a, box) {
     try {
@@ -447,10 +521,10 @@
   };
 
   $("csvBtn").onclick = () => {
-    const cols = ["Status", "Member No", "Applied", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Student", "Area of interest", "Why join", "Attachments"];
+    const cols = ["Status", "Member No", "Applied", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Student", "Area of interest", "Why join", "Attachments", "Tasks completed", "Tasks"];
     const lines = filtered().map(a => [a.status === "uploading" ? "incomplete" : a.status, a.memberNo || "", a.date ? a.date.toISOString().slice(0, 10) : "",
       a.fullName, a.email, a.phone, a.region, a.profession, a.institution || "", a.membershipType, a.isStudent ? "Yes" : "No",
-      a.interest || "", a.reason || "", (a.labels || []).join("; ")]);
+      a.interest || "", a.reason || "", (a.labels || []).join("; "), nTasks(a), (a.tasks || []).map(t => `${t.t} (${t.d})`).join("; ")]);
     const csv = "\uFEFF" + [cols, ...lines].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
