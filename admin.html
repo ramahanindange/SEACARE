@@ -798,18 +798,22 @@
   }
   function drawRegions(mem) {
     grapher({
-      id: "gRegion", kicker: "Where members are", defaults: { mode: "n" },
+      id: "gRegion", kicker: "Where members are based", defaults: { mode: "n" },
       controls: [{ key: "mode", label: "Show as", opts: [["n", "Number"], ["pct", "Share (%)"]] }],
       build(st) {
         const m = new Map(); mem.forEach(a => { const k = (a.region || "").trim() || "Not recorded"; m.set(k, (m.get(k) || 0) + 1); });
         let list = [...m].filter(([k]) => k !== "Not recorded").sort((a, b) => b[1] - a[1]).map(([label, v]) => ({ label, v }));
         if (list.length > 7) { const rest = list.slice(7).reduce((s, r) => s + r.v, 0); list = list.slice(0, 7).concat({ label: "Other regions", v: rest }); }
         if (m.has("Not recorded")) list.push({ label: "Not recorded", v: m.get("Not recorded"), color: "var(--s-neutral)" });
-        const rows = shareRows(list, mem), top = rows.find(r => r.label !== "Not recorded" && r.label !== "Other regions");
+        const rows = shareRows(list, mem), named = rows.filter(r => r.label !== "Not recorded" && r.label !== "Other regions");
+        const top = named[0], tied = top ? named.filter(r => r.n === top.n) : [];
         const unknown = m.get("Not recorded") || 0;
+        const joinNames = a => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a.at(-1);
         return {
-          title: top ? `${top.label} has the most members: ${top.n} of ${mem.length} (${top.p}%)` : "No member regions recorded yet",
-          subtitle: (st.mode === "pct" ? "Share" : "Number") + " of approved members by the region they gave.",
+          title: !top ? "No member regions recorded yet"
+               : tied.length > 1 ? `No single place leads yet: ${joinNames(tied.map(r => r.label).sort())} have ${plural(top.n, "member")} each`
+               : `${top.label} has the most members: ${top.n} of ${mem.length} (${top.p}%)`,
+          subtitle: (st.mode === "pct" ? "Share" : "Number") + " of approved members by the region or country they gave.",
           head: ["Region", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
           note: unknown ? `${plural(unknown, "member")} ${unknown === 1 ? "has" : "have"} no region recorded. Add it in Members to complete this chart.` : null,
           draw: b => hbars(b, rows.map(r => ({ ...r, v: st.mode === "pct" ? r.p : r.n })), "var(--s-blue)", r => st.mode === "pct" ? r.p + "%" : r.n.toLocaleString(), "member")
@@ -859,8 +863,9 @@
     const thisM = mem.filter(a => a.date && a.date.getFullYear() === now.getFullYear() && a.date.getMonth() === now.getMonth()).length;
     if (mem.length) out.push([`${mem.length}`, `approved members${thisM ? `, ${thisM} of them added this month` : ""}.`]);
     const regs = new Map(); mem.forEach(a => { const r = (a.region || "").trim(); if (r) regs.set(r, (regs.get(r) || 0) + 1); });
-    const top = [...regs].sort((a, b) => b[1] - a[1])[0];
-    if (top) out.push([`${pct(top[1], mem.length)}%`, `of members are in ${top[0]}, the most represented region.`]);
+    const sorted = [...regs].sort((a, b) => b[1] - a[1]), top = sorted[0];
+    if (top && sorted.filter(r => r[1] === top[1]).length === 1) out.push([`${pct(top[1], mem.length)}%`, `of members are in ${top[0]}, the most represented place.`]);
+    else if (top) out.push([`${regs.size}`, `places are represented, from ${sorted.map(r => r[0]).sort().slice(0, 2).join(" to ")}${regs.size > 2 ? " and more" : ""}.`]);
     const intl = mem.filter(a => /international/i.test(a.role || "")).length;
     if (intl) out.push([`${intl}`, `international advisor${intl === 1 ? " supports" : "s support"} SEACARE from abroad.`]);
     const pend = count("pending");
