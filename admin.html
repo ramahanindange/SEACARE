@@ -593,10 +593,7 @@
     <div class="page">
       <!-- OVERVIEW -->
       <section data-page="overview">
-        <div class="phead">
-          <div><h1>Membership overview</h1><p id="ovDate"></p></div>
-          <div class="acts"><button class="btn sec" data-reload><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn primary" data-go="add"><svg><use href="#i-plus"/></svg>Add member</button></div>
-        </div>
+        <div class="phead"><div><h1>Membership overview</h1></div></div>
         <div class="kpis" id="stats"></div>
         <div class="grid2">
           <div class="card gcard" id="gGrowth"></div>
@@ -847,7 +844,7 @@
   function renderOverview() {
     const mem = approved(), now = new Date();
     const thisMonth = mem.filter(a => a.date && a.date.getFullYear() === now.getFullYear() && a.date.getMonth() === now.getMonth()).length;
-    $("ovDate").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    if ($("ovDate")) $("ovDate").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const kp = (v, l, s, k, dot) => `<div class="kpi${k ? " click" : ""}"${k ? ` data-kpi="${k}" role="button" tabindex="0"` : ""}><span class="l">${dot ? `<span class="tag"><i style="background:${dot}"></i>${l}</span>` : l}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
     $("stats").innerHTML =
       `<div class="kpi hero click" data-kpi="members:approved" role="button" tabindex="0"><span class="l">Approved members</span><span class="v">${mem.length.toLocaleString()}</span><span class="s">${thisMonth ? `${thisMonth} joined this month` : "Counted on the website"}</span></div>` +
