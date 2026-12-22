@@ -550,6 +550,10 @@
   @media(max-width:900px){.phead.herofull{height:calc(100vh - 102px - 64px);height:calc(100svh - 102px - 64px);min-height:380px!important;padding:0!important}
     .herofull h1{font-size:clamp(30px,8vw,56px)!important}.herofull p{font-size:18px!important}}
   @media (prefers-reduced-motion:reduce){.herofull .hv{display:none}}
+  /* Membership Coordinator: only Assignments and Members (email) */
+  body.coord nav [data-view="overview"],body.coord nav [data-view="applications"],body.coord nav [data-view="add"],
+  body.coord #listAdd,body.coord .detail .actions .btn:not([data-act="disqualify"]):not([data-act="reinstate"]):not([data-act="exempt"]),body.coord .files,body.coord #csvBtn{display:none!important}
+  body.coord .bnav{grid-template-columns:repeat(2,1fr)!important}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -577,6 +581,7 @@
     <input id="adminPass" type="password" autocomplete="current-password">
     <button id="loginBtn" class="btn block">Sign in</button>
     <p class="err" id="loginErr"></p>
+    <button class="btn ghost block" id="forgotBtn" type="button" style="margin-top:4px">Forgot password?</button>
   </div>
 </div>
 
@@ -747,7 +752,7 @@
 <script type="module">
   import { SDK, getSeacareApp } from "./firebase-config.js?v=3"; /* v4 */
   const sz = b => (b || 0) >= 1048576 ? ((b || 0) / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
-  const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
+  const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } = await import(`${SDK}/firebase-auth.js`);
   const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);
 
   const app = await getSeacareApp();
@@ -773,19 +778,37 @@
   };
   $("adminPass").addEventListener("keydown", e => e.key === "Enter" && $("loginBtn").click());
   $("logoutBtn").onclick = () => signOut(auth);
+  $("forgotBtn").onclick = async () => {
+    const em = $("adminEmail").value.trim(); $("loginErr").style.color = "";
+    if (!em) { $("loginErr").textContent = "Type your email address above first."; return; }
+    try { await sendPasswordResetEmail(auth, em); } catch {}
+    $("loginErr").style.color = "var(--green)"; $("loginErr").textContent = "If that address has an account, a link to set a new password has been sent to it.";
+  };
   $("toNumbers").onclick = () => { const k = $("stats"), hdr = document.querySelector(".whdr").offsetHeight; scrollTo({ top: k.getBoundingClientRect().top + scrollY - hdr, behavior: "smooth" }); };
 
+  // Roles (the database rules enforce the same limits)
+  const COORDINATORS = ["kamiratiathumani@seacare.or.tz"];
+  let ROLE = "admin";
   onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.toggle("hidden", !!user);
     $("appView").classList.toggle("hidden", !user);
-    if (user) { $("who").textContent = user.email; await load(); openFromLink(); }
+    if (!user) return;
+    ROLE = COORDINATORS.includes((user.email || "").toLowerCase()) ? "coord" : "admin";
+    document.body.classList.toggle("coord", ROLE === "coord");
+    $("who").textContent = user.email + (ROLE === "coord" ? " (Membership Coordinator)" : "");
+    document.querySelector(".wtag").textContent = ROLE === "coord" ? "Membership coordinator" : "Membership administration";
+    if (ROLE === "coord") { view = "assign"; tab = "approved"; }
+    await load(); if (ROLE === "admin") openFromLink(); else if (/asg=/.test(location.hash)) openFromLink();
   });
 
   async function load() {
     $("appErr").textContent = "";
     try {
-      const snap = await getDocs(query(collection(db, "applications"), orderBy("createdAt", "desc")));
-      apps = snap.docs.map(d => ({ id: d.id, ...d.data(), date: d.data().createdAt?.toDate?.() || null }));
+      const snap = await getDocs(ROLE === "coord"
+        ? query(collection(db, "applications"), where("status", "in", ["approved", "disqualified"]))
+        : query(collection(db, "applications"), orderBy("createdAt", "desc")));
+      apps = snap.docs.map(d => ({ id: d.id, ...d.data(), date: d.data().createdAt?.toDate?.() || null }))
+        .sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
       await loadAssignments();
       render();
       syncStats().catch(() => {});
@@ -821,6 +844,7 @@
     members: [["approved", "Approved"], ["disqualified", "Disqualified"]]
   };
   function go(v, t) {
+    if (ROLE === "coord" && !["assign", "members"].includes(v)) v = "assign";
     view = v;
     if (VIEW_TABS[v]) tab = t || (VIEW_TABS[v].some(([k]) => k === tab) ? tab : VIEW_TABS[v][0][0]);
     if (v !== "members") $("lowOnly").checked = false;
@@ -1439,7 +1463,7 @@
     const a = apps.find(x => x.id === card.dataset.id);
     if (e.target.closest(".top")) {
       card.classList.toggle("open");
-      if (card.classList.contains("open")) loadFiles(a, card.querySelector("[data-files]"));
+      if (card.classList.contains("open") && ROLE === "admin") loadFiles(a, card.querySelector("[data-files]"));
       return;
     }
     const act = e.target.dataset.act, fileId = e.target.dataset.file;
@@ -1545,7 +1569,7 @@
 
   function reopen(id) {
     const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
-    card.classList.add("open"); loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
+    card.classList.add("open"); if (ROLE === "admin") loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
   }
   $("lowOnly").onchange = () => { if ($("lowOnly").checked) { view = "members"; tab = "approved"; } render(); };
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-tname]")) e.target.closest(".tasks").querySelector('[data-act="addtask"]').click(); });
