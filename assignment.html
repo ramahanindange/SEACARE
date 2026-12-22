@@ -156,6 +156,7 @@
         body: JSON.stringify({ access_key: "0189cdd7-3348-4838-bc03-927c0145bf0f", subject: `Assignment work received: ${it.title} (${it.name})`, from_name: "SEACARE website",
           "Member": `${it.name} (${it.memberNo || ""})`, "Assignment": it.title, "Report": report, "Link": link || "", "File": file ? file.name : "None",
           "Review and approve": `https://seacare.or.tz/admin#asg=${it.aid}` }) }).catch(() => {});
+      msg.textContent = "";
       $("form").classList.add("hidden"); $("returned").classList.add("hidden");
       $("sStatus").textContent = STATUS.submitted;
       $("doneBox").innerHTML = "<h2>Thank you, your work was sent</h2><p style='margin:0'>The SEACARE team will review it. Once approved, it counts towards your 5 membership tasks.</p>";
