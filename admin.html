@@ -521,7 +521,21 @@
     .phead{padding-left:16px!important;padding-right:16px!important}
     .phead .acts{width:100%;display:flex;flex-wrap:wrap;gap:8px}
     .phead .acts .btn{flex:1 1 40%;padding:12px 10px!important;font-size:15px!important}
-    .phead .acts .btn.primary{flex-basis:100%}
+    .phead .acts .btn.primary:nth-child(3){flex-basis:100%}
+  }
+  /* ---------- page header = website page hero: tall, centred ---------- */
+  .phead{min-height:clamp(280px,42vh,420px)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+         text-align:center;gap:22px!important;padding:40px 24px!important;margin:0!important;
+         background:linear-gradient(rgba(0,20,40,.2),rgba(0,20,40,.55)),url("img/bg/home.jpg") center 45%/cover no-repeat!important}
+  .phead>div:first-child{max-width:900px}
+  .phead h1{font:700 clamp(38px,5.5vw,62px)/1.02 var(--hd)!important;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .25em}
+  .phead p{margin-left:auto!important;margin-right:auto!important;font-size:clamp(17px,2vw,24px)!important;line-height:1.4}
+  #ovDate{font-size:clamp(15px,1.4vw,18px)!important}
+  .phead .acts{justify-content:center}
+  @media(max-width:900px){
+    .phead{min-height:clamp(260px,44vh,360px)!important;padding:34px 16px!important}
+    .phead h1{font-size:clamp(30px,7.5vw,62px)!important;overflow-wrap:break-word}
+    .phead .acts{max-width:440px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
