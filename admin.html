@@ -554,6 +554,11 @@
   body.coord nav [data-view="overview"],body.coord nav [data-view="applications"],body.coord nav [data-view="add"],
   body.coord #listAdd,body.coord .detail .actions .btn:not([data-act="disqualify"]):not([data-act="reinstate"]):not([data-act="exempt"]),body.coord .files,body.coord #csvBtn{display:none!important}
   body.coord .bnav{grid-template-columns:repeat(2,1fr)!important}
+  /* Membership Reviewer: only Overview (statistics) and Applications (approve / reject) */
+  body.reviewer nav [data-view="members"],body.reviewer nav [data-view="assign"],body.reviewer nav [data-view="add"],
+  body.reviewer .detail .actions .btn:not([data-act="approve"]):not([data-act="reject"]),body.reviewer #listAdd{display:none!important}
+  body.reviewer .kpi.click{pointer-events:none}
+  body.reviewer .bnav{grid-template-columns:repeat(2,1fr)!important}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -788,17 +793,21 @@
 
   // Roles (the database rules enforce the same limits)
   const COORDINATORS = ["kamiratiathumani@seacare.or.tz"];
+  const REVIEWERS = ["khansaahumoud@seacare.or.tz"];
   let ROLE = "admin";
   onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.toggle("hidden", !!user);
     $("appView").classList.toggle("hidden", !user);
     if (!user) return;
-    ROLE = COORDINATORS.includes((user.email || "").toLowerCase()) ? "coord" : "admin";
+    const em = (user.email || "").toLowerCase();
+    ROLE = COORDINATORS.includes(em) ? "coord" : REVIEWERS.includes(em) ? "reviewer" : "admin";
     document.body.classList.toggle("coord", ROLE === "coord");
-    $("who").textContent = user.email + (ROLE === "coord" ? " (Membership Coordinator)" : "");
-    document.querySelector(".wtag").textContent = ROLE === "coord" ? "Membership coordinator" : "Membership administration";
+    document.body.classList.toggle("reviewer", ROLE === "reviewer");
+    const ROLE_NAME = { coord: "Membership coordinator", reviewer: "Membership reviewer", admin: "Membership administration" }[ROLE];
+    $("who").textContent = user.email + (ROLE === "admin" ? "" : ` (${ROLE_NAME})`);
+    document.querySelector(".wtag").textContent = ROLE_NAME;
     if (ROLE === "coord") { view = "assign"; tab = "approved"; }
-    await load(); if (ROLE === "admin") openFromLink(); else if (/asg=/.test(location.hash)) openFromLink();
+    await load(); if (ROLE !== "coord" || /asg=/.test(location.hash)) openFromLink();
   });
 
   async function load() {
@@ -845,6 +854,7 @@
   };
   function go(v, t) {
     if (ROLE === "coord" && !["assign", "members"].includes(v)) v = "assign";
+    if (ROLE === "reviewer" && !["overview", "applications"].includes(v)) v = "overview";
     view = v;
     if (VIEW_TABS[v]) tab = t || (VIEW_TABS[v].some(([k]) => k === tab) ? tab : VIEW_TABS[v][0][0]);
     if (v !== "members") $("lowOnly").checked = false;
@@ -860,6 +870,7 @@
   });
   function openApp(id) {
     const a = apps.find(x => x.id === id); if (!a) return;
+    if (ROLE === "reviewer" && (a.status === "approved" || a.status === "disqualified")) return;
     go(a.status === "approved" || a.status === "disqualified" ? "members" : "applications", a.status === "uploading" ? "uploading" : a.status);
     $("search").value = ""; $("fType").value = ""; render();
     const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
@@ -902,8 +913,8 @@
 
   function drawAttention() {
     const pend = apps.filter(a => a.status === "pending").slice(0, 5);
-    const low = apps.filter(needsTasks).sort((a, b) => nTasks(a) - nTasks(b)).slice(0, 5);
-    const work = inbox.filter(i => i.status === "submitted").slice(0, 5);
+    const low = ROLE === "reviewer" ? [] : apps.filter(needsTasks).sort((a, b) => nTasks(a) - nTasks(b)).slice(0, 5);
+    const work = ROLE === "reviewer" ? [] : inbox.filter(i => i.status === "submitted").slice(0, 5);
     if (!pend.length && !low.length && !work.length) { $("attention").innerHTML = `<div class="allclear"><svg width="22" height="22"><use href="#i-check"/></svg>All clear. No applications waiting and every member is on track.</div>`; return; }
     const ini = n => esc((n || "?").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase());
     $("attention").innerHTML = `<ul class="att">` +
@@ -1224,7 +1235,7 @@
           <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
           <div class="actions">
             ${a.status === "disqualified" ? `<button class="btn ok" data-act="reinstate">Reinstate member</button>`
-              : a.status !== "approved" ? `<button class="btn ok" data-act="approve">Approve</button>` : ""}
+              : a.status !== "approved" && (ROLE !== "reviewer" || a.status === "pending") ? `<button class="btn ok" data-act="approve">Approve</button>` : ""}
             ${a.status === "pending" ? `<button class="btn danger" data-act="reject">Reject</button>` : ""}
             ${a.status === "approved" && !a.founder ? `<button class="btn sec" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
             ${a.status === "approved" ? `<button class="btn dark" data-act="disqualify">Disqualify</button>` : ""}
@@ -1463,7 +1474,7 @@
     const a = apps.find(x => x.id === card.dataset.id);
     if (e.target.closest(".top")) {
       card.classList.toggle("open");
-      if (card.classList.contains("open") && ROLE === "admin") loadFiles(a, card.querySelector("[data-files]"));
+      if (card.classList.contains("open") && ROLE !== "coord") loadFiles(a, card.querySelector("[data-files]"));
       return;
     }
     const act = e.target.dataset.act, fileId = e.target.dataset.file;
@@ -1569,7 +1580,7 @@
 
   function reopen(id) {
     const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
-    card.classList.add("open"); if (ROLE === "admin") loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
+    card.classList.add("open"); if (ROLE !== "coord") loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
   }
   $("lowOnly").onchange = () => { if ($("lowOnly").checked) { view = "members"; tab = "approved"; } render(); };
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-tname]")) e.target.closest(".tasks").querySelector('[data-act="addtask"]').click(); });
