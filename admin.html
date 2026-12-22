@@ -58,6 +58,14 @@
   .hidden{display:none}
   .empty{color:var(--muted);padding:20px;text-align:center}
   @media(max-width:760px){.app .top{grid-template-columns:1fr auto}.app .top .hm{display:none}}
+  .addbox{border:1.5px solid var(--line);border-radius:12px;padding:18px;margin:0 0 18px;background:#f6f9fc}
+  .addbox h2{margin:0 0 4px;font-size:1.25rem}
+  .addgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px;margin-top:12px}
+  .addgrid label{font-size:.8rem;font-weight:700;color:var(--navy)}
+  .addgrid label span{font-weight:400;color:var(--muted)}
+  .addrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .okmsg{color:#1b7a3a;font-size:.9rem;min-height:1.2em}
+  .pill.existing{background:#fff3e8;color:#b04a0b}
 </style>
 </head>
 <body>
@@ -83,8 +91,34 @@
         <button class="light" id="copyAllBtn">Copy member emails</button>
         <button class="light" id="csvBtn">Download Excel (CSV)</button>
         <button class="ghost" id="reloadBtn">Refresh</button>
+        <button id="addOpenBtn" style="background:#f26a1b">+ Add existing member</button>
       </div>
       <p class="sub" id="mailNote" style="margin:-4px 0 12px">"Email members" writes to all <b>approved</b> members (or only one category if you pick it in the filter). Their addresses go in BCC, so members cannot see each other's emails.</p>
+      <div class="addbox hidden" id="addBox">
+        <h2>Add an existing member</h2>
+        <p class="sub" style="margin:0">For people who were already SEACARE members before online registration. They are added straight to <b>Approved members</b>, get a member number and are counted on the website. No documents needed.</p>
+        <div class="addgrid">
+          <div><label>Full name *</label><input id="mName"></div>
+          <div><label>Membership category *</label><select id="mType"><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select></div>
+          <div><label>Email <span>(optional)</span></label><input id="mEmail" type="email"></div>
+          <div><label>Phone <span>(optional)</span></label><input id="mPhone"></div>
+          <div><label>Region <span>(optional)</span></label><input id="mRegion"></div>
+          <div><label>Profession <span>(optional)</span></label><input id="mProf"></div>
+          <div><label>Institution <span>(optional)</span></label><input id="mInst"></div>
+          <div><label>Date joined <span>(optional)</span></label><input id="mDate" type="date"></div>
+          <div><label>Member number <span>(optional)</span></label><input id="mNo" placeholder="Empty = next number"></div>
+        </div>
+        <div class="addrow">
+          <button class="ok" id="addSaveBtn">Add member</button>
+          <button class="ghost" id="addCloseBtn">Close</button>
+        </div>
+        <p class="okmsg" id="addMsg"></p>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+        <h2>Add many at once from Excel</h2>
+        <p class="sub" style="margin:0 0 10px">In Excel, keep these columns in this order: <b>Name, Category, Email, Phone, Region, Profession, Institution</b>. Category can be Ordinary, Student, Institutional or Volunteer. Save as <b>CSV</b>, then choose the file here. Rows with an email that is already registered are skipped.</p>
+        <div class="addrow"><input type="file" id="csvIn" accept=".csv,text/csv" style="margin:0;max-width:340px"><button id="csvImportBtn">Import list</button></div>
+        <p class="okmsg" id="csvMsg"></p>
+      </div>
       <div id="list"></div>
       <p class="err" id="appErr"></p>
     </div>
@@ -173,7 +207,7 @@
           <div class="hm">${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc(a.region)}</div></div>
           <div class="hm sub">${a.date ? a.date.toLocaleDateString("en-GB") : ""}</div>
           <div class="hm">${a.memberNo ? `<b>${esc(a.memberNo)}</b>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
-          <div><span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span></div>
+          <div><span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span>${a.source === "existing" ? ` <span class="pill existing">existing</span>` : ""}</div>
         </div>
         <div class="detail">
           <div class="dgrid">
@@ -182,7 +216,7 @@
             <div><b>Institution</b>${esc(a.institution || "-")}</div>
             <div><b>Area of interest</b>${esc(a.interest || "-")}</div>
             <div><b>Student</b>${a.isStudent ? "Yes" : "No"}</div>
-            <div><b>Applied</b>${a.date ? a.date.toLocaleString("en-GB") : "-"}</div>
+            <div><b>${a.source === "existing" ? "Joined" : "Applied"}</b>${a.date ? (a.source === "existing" ? a.date.toLocaleDateString("en-GB") : a.date.toLocaleString("en-GB")) : "-"}</div>
             ${a.memberNo ? `<div><b>Member No.</b>${esc(a.memberNo)}</div>` : ""}
             ${a.decidedAt ? `<div><b>Decided</b>${a.decidedAt.toDate().toLocaleString("en-GB")} by ${esc(a.decidedBy || "")}</div>` : ""}
             <div style="grid-column:1/-1"><b>Why do you want to join?</b>${esc(a.reason || "-")}</div>
@@ -293,6 +327,100 @@
     if (a.status === "approved") await syncStats();
     await deleteDoc(doc(db, "emailIndex", a.email)).catch(() => {});
   }
+
+  // ---- Add members who joined before online registration ----
+  const TYPE_ALIASES = { ordinary: "Ordinary Member", student: "Student & Youth Member", youth: "Student & Youth Member",
+    institutional: "Institutional Member", institution: "Institutional Member", organisation: "Institutional Member",
+    organization: "Institutional Member", volunteer: "Volunteer" };
+  function toType(v) {
+    const k = String(v || "").trim().toLowerCase(); if (TYPES.includes(String(v).trim())) return String(v).trim();
+    for (const [w, t] of Object.entries(TYPE_ALIASES)) if (k.startsWith(w) || k.includes(w)) return t;
+    return null;
+  }
+  const clip = (v, n) => String(v ?? "").trim().slice(0, n);
+
+  async function addExisting(m) {
+    const email = clip(m.email, 160).toLowerCase();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("That email address does not look right.");
+    if (email && apps.some(a => (a.email || "").toLowerCase() === email)) throw new Error(`${email} is already registered.`);
+    let custom = null;
+    if (m.no) {
+      const d = String(m.no).match(/\d+/); if (!d) throw new Error("Member number must contain digits, e.g. SC-0003.");
+      custom = parseInt(d[0], 10);
+      if (apps.some(a => a.memberNo === "SC-" + String(custom).padStart(4, "0"))) throw new Error("That member number is already used.");
+    }
+    const appRef = doc(collection(db, "applications"));
+    await runTransaction(db, async (tx) => {
+      const statsRef = doc(db, "stats", "members");
+      const s = await tx.get(statsRef);
+      const last = s.exists() ? (s.data().lastNo || s.data().count || 0) : 0;
+      const no = custom ?? last + 1;
+      tx.set(statsRef, { lastNo: Math.max(last, no), updatedAt: serverTimestamp() }, { merge: true });
+      const joined = m.date ? new Date(m.date + "T12:00:00") : null;
+      tx.set(appRef, {
+        fullName: clip(m.name, 120), email, phone: clip(m.phone, 30), region: clip(m.region, 60),
+        profession: clip(m.profession, 120), institution: clip(m.institution, 160), membershipType: m.type,
+        isStudent: m.type === "Student & Youth Member", consent: true, labels: [], source: "existing",
+        status: "approved", memberNo: "SC-" + String(no).padStart(4, "0"),
+        createdAt: joined || serverTimestamp(), decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email
+      });
+      if (email) tx.set(doc(db, "emailIndex", email), { appId: appRef.id });
+    });
+    return appRef.id;
+  }
+
+  $("addOpenBtn").onclick = () => { $("addBox").classList.toggle("hidden"); $("mName").focus(); };
+  $("addCloseBtn").onclick = () => $("addBox").classList.add("hidden");
+  $("addSaveBtn").onclick = async () => {
+    const btn = $("addSaveBtn"); $("addMsg").style.color = ""; $("addMsg").textContent = "";
+    const m = { name: $("mName").value, type: $("mType").value, email: $("mEmail").value, phone: $("mPhone").value,
+      region: $("mRegion").value, profession: $("mProf").value, institution: $("mInst").value, date: $("mDate").value, no: $("mNo").value.trim() };
+    if (!m.name.trim()) { $("addMsg").style.color = "var(--red)"; $("addMsg").textContent = "Please type the member's full name."; return; }
+    btn.disabled = true;
+    try {
+      await addExisting(m);
+      ["mName", "mEmail", "mPhone", "mRegion", "mProf", "mInst", "mDate", "mNo"].forEach(id => $(id).value = "");
+      await load(); await syncStats();
+      $("addMsg").textContent = `${m.name.trim()} was added to Approved members.`;
+      $("mName").focus();
+    } catch (e) { $("addMsg").style.color = "var(--red)"; $("addMsg").textContent = e.message; }
+    btn.disabled = false;
+  };
+
+  function parseCsv(text) {
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+      else if (c === '"') q = true;
+      else if (c === "," || c === ";") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim()));
+  }
+
+  $("csvImportBtn").onclick = async () => {
+    const file = $("csvIn").files[0], msg = $("csvMsg"); msg.style.color = "";
+    if (!file) { msg.style.color = "var(--red)"; msg.textContent = "Choose the CSV file first."; return; }
+    let rows = parseCsv((await file.text()).replace(/^\uFEFF/, ""));
+    if (rows.length && /name/i.test(rows[0][0] || "") && !toType(rows[0][1])) rows = rows.slice(1);
+    const btn = $("csvImportBtn"); btn.disabled = true;
+    let added = 0; const skipped = [];
+    for (const [i, r] of rows.entries()) {
+      const [name, cat, email, phone, region, profession, institution] = r;
+      const type = toType(cat);
+      if (!String(name || "").trim() || !type) { skipped.push(`row ${i + 1} (name or category missing)`); continue; }
+      msg.textContent = `Adding ${i + 1} of ${rows.length}...`;
+      try { await addExisting({ name, type, email, phone, region, profession, institution }); added++;
+            if (email) apps.push({ email: String(email).trim().toLowerCase() }); }
+      catch (e) { skipped.push(`${String(name).trim()} (${e.message})`); }
+    }
+    await load(); await syncStats();
+    msg.innerHTML = `${added} member${added === 1 ? "" : "s"} added.` + (skipped.length ? `<br><span style="color:var(--red)">Skipped: ${skipped.map(esc).join("; ")}</span>` : "");
+    btn.disabled = false; $("csvIn").value = "";
+  };
 
   // Email every approved member at once (BCC keeps addresses private)
   function memberEmails() {
