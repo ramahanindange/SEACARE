@@ -277,7 +277,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
   <div class="dots" id="dots"><button class="on" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div>
 </div>
 <div class="strip">
-  <div class="a"><h2>Become a SEACARE Member</h2><p class="mcount"><span class="livedot"></span><b class="seacare-member-count">0</b> members have joined so far</p><p>Sign up to get updates and action alerts from SEACARE, working for healthy and resilient marine and coastal ecosystems across Tanzania.</p><a class="btn or" href="members.html" style="margin-top:6px">Apply for Membership</a></div>
+  <div class="a"><h2>Become a SEACARE Member</h2><p class="mcount mcount-strip"><span class="livedot"></span><b class="seacare-member-count">0</b> approved members so far</p><p>Sign up to get updates and action alerts from SEACARE, working for healthy and resilient marine and coastal ecosystems across Tanzania.</p><a class="btn or" href="members.html" style="margin-top:6px">Apply for Membership</a></div>
   <div class="b"><div style="width:100%"><form class="sform" data-signup><input type="email" name="email" required placeholder="email address" aria-label="Email address"><button>Join Us</button></form><div class="smsg" aria-live="polite"></div></div></div>
 </div>
 <div class="glass">
@@ -332,7 +332,7 @@ a{color:var(--blue)}img{display:block;max-width:100%}
 .cta h2{color:#fff;font-size:clamp(30px,4vw,44px);text-transform:uppercase}
 .cta p{max-width:640px;margin:0 auto 24px;font-size:18px;color:#d5e2ee}
 .cta .btn{margin:4px 6px}
-.mcount{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mcount b{font-size:1.4em}.livedot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,181,28,.6);animation:lp 2s infinite;flex:none}@keyframes lp{70%{box-shadow:0 0 0 10px rgba(34,181,28,0)}100%{box-shadow:0 0 0 0 rgba(34,181,28,0)}}
+.strip .a .mcount-strip{justify-content:center;gap:10px;margin:8px 0 12px!important;font-size:17px}.strip .a .mcount-strip b{font:700 34px/1 var(--hd);color:#ff8a3d!important}.strip .a .mcount-strip .livedot{background:#ff8a3d;box-shadow:0 0 0 0 rgba(255,138,61,.7);animation:lpo 2s infinite}@keyframes lpo{70%{box-shadow:0 0 0 10px rgba(255,138,61,0)}100%{box-shadow:0 0 0 0 rgba(255,138,61,0)}}.mcount{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mcount b{font-size:1.4em}.livedot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,181,28,.6);animation:lp 2s infinite;flex:none}@keyframes lp{70%{box-shadow:0 0 0 10px rgba(34,181,28,0)}100%{box-shadow:0 0 0 0 rgba(34,181,28,0)}}
 .gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:30px 0}
 .gal img{width:100%;aspect-ratio:1;object-fit:cover}
 @media(max-width:700px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
