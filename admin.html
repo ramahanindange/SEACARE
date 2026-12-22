@@ -537,6 +537,19 @@
     .phead h1{font-size:clamp(30px,7.5vw,62px)!important;overflow-wrap:break-word}
     .phead .acts{max-width:440px}
   }
+  /* ---------- opening screen = website homepage hero ---------- */
+  .phead.herofull{position:relative;overflow:hidden;min-height:0!important;height:calc(100vh - 136px);height:calc(100svh - 136px);min-height:420px!important;
+    background:#0b2545 url("img/bg/home.jpg") center/cover no-repeat!important}
+  .herofull .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .herofull::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,20,40,.28),rgba(0,20,40,.58));z-index:1}
+  .herofull>div{position:relative;z-index:2;max-width:900px;padding:0 24px}
+  .herofull h1{font:700 clamp(34px,5vw,56px)/1.02 var(--hd)!important;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.35);margin:0 0 .25em!important}
+  .herofull p{font-size:clamp(18px,2.2vw,26px)!important;margin:0 auto 26px!important;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .btn.hbtn{background:#058ceb!important;color:#fff!important;font:700 clamp(18px,1.6vw,22px)/1 var(--hd)!important;padding:16px 34px!important;border:0}
+  .btn.hbtn:hover{background:#0473c2!important}
+  @media(max-width:900px){.phead.herofull{height:calc(100vh - 102px - 64px);height:calc(100svh - 102px - 64px);min-height:380px!important;padding:0!important}
+    .herofull h1{font-size:clamp(30px,8vw,56px)!important}.herofull p{font-size:18px!important}}
+  @media (prefers-reduced-motion:reduce){.herofull .hv{display:none}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -593,7 +606,14 @@
     <div class="page">
       <!-- OVERVIEW -->
       <section data-page="overview">
-        <div class="phead"><div><h1>Membership overview</h1></div></div>
+        <div class="phead herofull">
+          <video class="hv" autoplay muted loop playsinline preload="metadata" poster="img/bg/home.jpg" aria-hidden="true">
+            <source src="img/bg/home-540.mp4" type="video/mp4" media="(max-width:600px)">
+            <source src="img/bg/home-1080.mp4" type="video/mp4">
+          </video>
+          <div><h1>Membership overview</h1><p>SEACARE members, applications and tasks in one place.</p>
+          <button class="btn hbtn" id="toNumbers">See the numbers</button></div>
+        </div>
         <div class="kpis" id="stats"></div>
         <div class="grid2">
           <div class="card gcard" id="gGrowth"></div>
@@ -753,6 +773,7 @@
   };
   $("adminPass").addEventListener("keydown", e => e.key === "Enter" && $("loginBtn").click());
   $("logoutBtn").onclick = () => signOut(auth);
+  $("toNumbers").onclick = () => { const k = $("stats"), hdr = document.querySelector(".whdr").offsetHeight; scrollTo({ top: k.getBoundingClientRect().top + scrollY - hdr, behavior: "smooth" }); };
 
   onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.toggle("hidden", !!user);
