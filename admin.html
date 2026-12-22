@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <script>if(location.protocol==="http:"&&/(^|\.)seacare\.or\.tz$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/\.html$/,"")+location.search+location.hash)</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
