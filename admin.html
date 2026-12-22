@@ -301,6 +301,36 @@
     .bnav button.on{color:var(--blue)}
     .bnav button.on::before{content:"";position:absolute;top:-6px;left:25%;right:25%;height:3px;background:var(--orange);border-radius:0 0 3px 3px}
   }
+
+  /* ---------- Our World in Data style chart cards ---------- */
+  .gcard{display:flex;flex-direction:column}
+  .gk{font:700 14px/1 var(--hd);text-transform:uppercase;letter-spacing:.08em;color:var(--sky);margin-bottom:8px}
+  .gt{font:700 19px/1.25 var(--sans)!important;text-transform:none!important;letter-spacing:0!important;color:var(--navy);margin:0;text-wrap:balance}
+  .gs{font-size:.84rem;color:var(--ink-2);margin:6px 0 12px;line-height:1.45}
+  .gctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+  .gtabs{display:inline-flex;border-bottom:1px solid var(--line);gap:2px;margin-right:auto}
+  .gtabs button{border:0;background:none;padding:6px 12px 8px;font:700 13px/1 var(--sans);color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .gtabs button.on{color:var(--navy);border-bottom-color:var(--orange)}
+  .gseg{display:inline-flex;border:1px solid #d3d9e1;border-radius:4px;overflow:hidden}
+  .gseg button{border:0;background:#fff;padding:6px 11px;font:700 12px/1 var(--sans);color:var(--ink-2);cursor:pointer}
+  .gseg button+button{border-left:1px solid #d3d9e1}
+  .gseg button.on{background:var(--navy);color:#fff}
+  .gbody{flex:1}
+  .gtable{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+  .gtable th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);padding:7px 8px;border-bottom:2px solid var(--line)}
+  .gtable td{padding:7px 8px;border-bottom:1px solid var(--line-2)}
+  .gtable td:not(:first-child),.gtable th:not(:first-child){text-align:right}
+  .gnote{font-size:.8rem;color:#8a5a00;background:#fff8e6;border-radius:4px;padding:7px 10px;margin:12px 0 0}
+  .gfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line-2);font-size:.74rem;color:#7a8594}
+  .gdl{border:0;background:none;color:var(--blue);font:700 12px/1 var(--sans);cursor:pointer;padding:4px 0}
+  .gdl:hover{text-decoration:underline}
+  .insights{background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:var(--radius);padding:14px 18px;margin-bottom:16px}
+  .ih{font:700 14px/1 var(--hd);text-transform:uppercase;letter-spacing:.08em;color:var(--orange);margin-bottom:10px}
+  .ilist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 22px}
+  .ins{display:flex;gap:10px;align-items:baseline;font-size:.88rem;color:var(--ink);line-height:1.4}
+  .ins b{font:800 26px/1 var(--hd);color:var(--navy);flex:none}
+  @media(max-width:1100px){.ilist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.ilist{grid-template-columns:1fr}.gtabs{margin-right:0;width:100%}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -357,15 +387,16 @@
           <div class="acts"><button class="btn sec" data-reload><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn primary" data-go="add"><svg><use href="#i-plus"/></svg>Add member</button></div>
         </div>
         <div class="kpis" id="stats"></div>
+        <div class="insights"><div class="ih">Key insights</div><div class="ilist" id="insights"></div></div>
         <div class="grid2">
-          <div class="card"><h3>Member growth</h3><p class="cs">Approved members over the last 12 months</p><div class="chart" id="chGrowth"></div></div>
+          <div class="card gcard" id="gGrowth"></div>
           <div class="card"><h3>Needs your attention</h3><p class="cs">Applications to review and members behind on tasks</p><div id="attention"></div></div>
         </div>
         <div class="grid2 even">
-          <div class="card"><h3>Members by category</h3><p class="cs">Approved members in each membership category</p><div class="chart" id="chType"></div></div>
-          <div class="card"><h3>Task progress</h3><p class="cs">Approved members against the 5-task rule</p><div id="chTasks"></div></div>
+          <div class="card gcard" id="gType"></div>
+          <div class="card gcard" id="gTasks"></div>
         </div>
-        <div class="card"><h3>Members by region</h3><p class="cs">Where approved members are based</p><div class="chart" id="chRegion"></div></div>
+        <div class="card gcard" id="gRegion"></div>
       </section>
 
       <!-- APPLICATIONS + MEMBERS share one list panel -->
@@ -571,7 +602,7 @@
       kp(mem.filter(a => a.founder).length, "Founding members", "Exempt from tasks", "members:approved") +
       kp(apps.filter(needsTasks).length, "Below 5 tasks", "Members who must still complete tasks", "members:approved:low", apps.filter(needsTasks).length ? "#f18a59" : "") +
       kp(count("disqualified"), "Disqualified", count("rejected") + " rejected applications", "members:disqualified");
-    drawGrowth(mem); drawTypes(mem); drawTasks(mem); drawRegions(mem); drawAttention();
+    drawInsights(mem); drawGrowth(mem); drawTypes(mem); drawTasks(mem); drawRegions(mem); drawAttention();
   }
 
   function drawAttention() {
@@ -584,128 +615,261 @@
       low.map(a => `<li><span class="ic t">${nTasks(a)}/5</span><span class="tx"><b>${esc(a.fullName)}</b><span>${esc(a.memberNo || "")} · ${TASKS_NEEDED - nTasks(a)} more task${TASKS_NEEDED - nTasks(a) === 1 ? "" : "s"} needed</span></span><button class="btn sec" data-open="${esc(a.id)}">Record task</button></li>`).join("") + `</ul>`;
   }
 
-  // ---------- charts (plain SVG, hover tooltips, data tables) ----------
+  // ---------- charts in the Our World in Data style ----------
+  // Each chart: a finding as its title, a subtitle that defines the measure,
+  // Chart | Table tabs, view switches, and a source line with a CSV download.
   const SVGNS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
-  const txt = (parent, x, y, s, cls, anchor = "start", extra = {}) => { const t = el("text", { x, y, class: cls, "text-anchor": anchor, ...extra }, parent); t.textContent = s; return t; };
+  const txt = (parent, x, y, s, cls, anchor = "start") => { const t = el("text", { x, y, class: cls, "text-anchor": anchor }, parent); t.textContent = s; return t; };
+  const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+  const NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
   function niceScale(v) {
     for (const p of [1, 10, 100, 1000, 10000]) for (const m of [1, 2, 5]) { const step = m * p, n = Math.ceil(v * 1.08 / step) || 1; if (n <= 5) return { max: n * step, step, n }; }
     return { max: v, step: v / 4, n: 4 };
   }
   function tipFor(box) {
-    let t = box.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; box.appendChild(t); }
+    let t = box.querySelector(".tip"); if (!t) { t = h("div", "tip"); box.appendChild(t); }
     return {
       show(x, y, value, label, color) {
-        t.replaceChildren(); const b = document.createElement("b"); b.textContent = value; t.appendChild(b);
-        const s = document.createElement("span"); if (color) { const k = document.createElement("i"); k.className = "k"; k.style.background = color; s.appendChild(k); }
+        t.replaceChildren(h("b", null, value)); const s = h("span");
+        if (color) { const k = h("i", "k"); k.style.background = color; s.appendChild(k); }
         s.appendChild(document.createTextNode(label)); t.appendChild(s);
         t.style.left = x + "px"; t.style.top = y + "px"; t.style.opacity = 1;
       },
       hide() { t.style.opacity = 0; }
     };
   }
-  function tableView(box, head, rows) {
-    const d = document.createElement("details"); d.className = "tview";
-    const s = document.createElement("summary"); s.textContent = "Show as table"; d.appendChild(s);
-    const tb = document.createElement("table"), hr = document.createElement("tr");
-    head.forEach(h => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); }); tb.appendChild(hr);
-    rows.forEach(r => { const tr = document.createElement("tr"); r.forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); tb.appendChild(tr); });
-    d.appendChild(tb); box.appendChild(d);
+  const SOURCE = () => `Source: SEACARE membership records (admin database), ${new Date().getFullYear()}. Updated ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`;
+  const gstate = {};
+  // cfg: { id, kicker, subtitle, controls:[{key, opts:[[value,label]]}], defaults, build(state) -> {title, head, rows, draw(el), note} }
+  function grapher(cfg) {
+    const root = $(cfg.id); if (!root) return;
+    const st = gstate[cfg.id] ||= { tab: "chart", ...cfg.defaults };
+    const out = cfg.build(st);
+    root.replaceChildren();
+    root.appendChild(h("div", "gk", cfg.kicker));
+    root.appendChild(h("h3", "gt", out.title));
+    root.appendChild(h("p", "gs", out.subtitle || cfg.subtitle));
+    const ctl = h("div", "gctl");
+    const tabs = h("div", "gtabs"); tabs.setAttribute("role", "tablist");
+    [["chart", "Chart"], ["table", "Table"]].forEach(([k, l]) => { const b = h("button", k === st.tab ? "on" : "", l); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === st.tab); b.onclick = () => { st.tab = k; grapher(cfg); }; tabs.appendChild(b); });
+    ctl.appendChild(tabs);
+    (cfg.controls || []).forEach(c => {
+      const g = h("div", "gseg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", c.label || c.key);
+      c.opts.forEach(([v, l]) => { const b = h("button", st[c.key] === v ? "on" : "", l); b.setAttribute("aria-pressed", st[c.key] === v); b.onclick = () => { st[c.key] = v; grapher(cfg); }; g.appendChild(b); });
+      ctl.appendChild(g);
+    });
+    root.appendChild(ctl);
+    const body = h("div", "gbody chart"); root.appendChild(body);
+    if (st.tab === "table") {
+      const tb = h("table", "gtable"), tr = h("tr");
+      out.head.forEach(x => tr.appendChild(h("th", null, x))); tb.appendChild(tr);
+      out.rows.forEach(r => { const row = h("tr"); r.forEach(c => row.appendChild(h("td", null, String(c)))); tb.appendChild(row); });
+      body.appendChild(tb);
+    } else out.draw(body);
+    if (out.note) root.appendChild(h("p", "gnote", out.note));
+    const foot = h("div", "gfoot"); foot.appendChild(h("span", null, SOURCE()));
+    const dl = h("button", "gdl", "Download data (CSV)");
+    dl.onclick = () => {
+      const csv = "\uFEFF" + [out.head, ...out.rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = `SEACARE-${cfg.kicker.toLowerCase().replace(/[^a-z]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    };
+    foot.appendChild(dl); root.appendChild(foot);
   }
 
-  function drawGrowth(mem) {
-    const box = $("chGrowth"); box.replaceChildren();
-    const now = new Date(), months = [];
-    for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ d, end: new Date(d.getFullYear(), d.getMonth() + 1, 1) }); }
-    const pts = months.map(m => ({ label: m.d.toLocaleDateString("en-GB", { month: "short" }), full: m.d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
-                                   v: mem.filter(a => !a.date || a.date < m.end).length }));
-    const W = Math.max(300, box.clientWidth || 600), H = 230, L = 34, R = 34, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
-    const sc = niceScale(Math.max(...pts.map(p => p.v), 1)), max = sc.max, x = i => L + i * iw / (pts.length - 1), y = v => T + ih - v / max * ih;
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Approved members, last 12 months. Now ${pts.at(-1).v}.` }, box);
+  // ----- drawing helpers -----
+  function lineChart(box, pts, color, unit) {
+    const W = Math.max(300, box.clientWidth || 600), H = 240, L = 34, R = 46, T = 16, B = 26, iw = W - L - R, ih = H - T - B;
+    const sc = niceScale(Math.max(...pts.map(p => p.v), 1)), x = i => L + (pts.length > 1 ? i * iw / (pts.length - 1) : iw / 2), y = v => T + ih - v / sc.max * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${unit}: ${pts.map(p => p.full + " " + p.v).join(", ")}` }, box);
     for (let i = 0; i <= sc.n; i++) { const v = sc.step * i, yy = y(v);
-      el("line", { x1: L, x2: W - R, y1: yy, y2: yy, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
-      txt(svg, L - 8, yy + 4, Math.round(v).toLocaleString(), "tick", "end"); }
-    pts.forEach((p, i) => { if (pts.length <= 12 && (W > 520 || i % 2 === 0)) txt(svg, x(i), H - 6, p.label, "tick", "middle"); });
+      el("line", { x1: L, x2: W - R, y1: yy, y2: yy, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1, "stroke-dasharray": i ? "3 3" : "" }, svg);
+      txt(svg, L - 8, yy + 4, v.toLocaleString(), "tick", "end"); }
+    const every = Math.ceil(pts.length / Math.max(2, Math.floor(iw / 48)));
+    pts.forEach((p, i) => { if (i % every === 0 || i === pts.length - 1) txt(svg, x(i), H - 6, p.label, "tick", "middle"); });
     const line = pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.v)}`).join("");
-    el("path", { d: `${line}L${x(pts.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: "var(--s-blue)", opacity: .1 }, svg);
-    el("path", { d: line, fill: "none", stroke: "var(--s-blue)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    el("path", { d: line, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    pts.forEach((p, i) => el("circle", { cx: x(i), cy: y(p.v), r: i === pts.length - 1 ? 4.5 : 2.5, fill: color, stroke: "#fff", "stroke-width": i === pts.length - 1 ? 2 : 1 }, svg));
     const last = pts.length - 1;
-    el("circle", { cx: x(last), cy: y(pts[last].v), r: 5, fill: "var(--s-blue)", stroke: "#fff", "stroke-width": 2 }, svg);
-    txt(svg, x(last), y(pts[last].v) - 12, pts[last].v.toLocaleString(), "vlab", "middle");
+    txt(svg, x(last) + 9, y(pts[last].v) + 4, pts[last].v.toLocaleString(), "vlab");
     const cross = el("line", { y1: T, y2: T + ih, stroke: "var(--axis)", "stroke-width": 1, opacity: 0 }, svg);
-    const dot = el("circle", { r: 5, fill: "var(--s-blue)", stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
-    const hit = el("rect", { x: L, y: T, width: iw, height: ih, class: "hit", tabindex: 0 }, svg), tip = tipFor(box);
+    const dot = el("circle", { r: 5, fill: color, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
+    const hit = el("rect", { x: L - 10, y: T, width: iw + 20, height: ih, class: "hit", tabindex: 0 }, svg), tip = tipFor(box);
     const at = i => { const s = box.clientWidth / W; cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
       dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(pts[i].v)); dot.setAttribute("opacity", 1);
-      tip.show(x(i) * s, y(pts[i].v) * s - 6, pts[i].v.toLocaleString() + " members", pts[i].full, "var(--s-blue)"); };
+      tip.show(x(i) * s, y(pts[i].v) * s - 6, pts[i].v.toLocaleString(), `${unit} · ${pts[i].full}`, color); };
+    const off = () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.hide(); };
     let cur = last;
-    hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); cur = Math.max(0, Math.min(last, Math.round(((e.clientX - r.left) * W / r.width - L) / (iw / last)))); at(cur); });
-    hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.hide(); });
-    hit.addEventListener("focus", () => at(cur)); hit.addEventListener("blur", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.hide(); });
+    hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); cur = Math.max(0, Math.min(last, Math.round(((e.clientX - r.left) * W / r.width - L) / (iw / Math.max(1, last))))); at(cur); });
+    hit.addEventListener("pointerleave", off); hit.addEventListener("blur", off); hit.addEventListener("focus", () => at(cur));
     hit.addEventListener("keydown", e => { if (e.key === "ArrowLeft") at(cur = Math.max(0, cur - 1)); if (e.key === "ArrowRight") at(cur = Math.min(last, cur + 1)); });
-    tableView(box, ["Month", "Approved members"], pts.map(p => [p.full, p.v.toLocaleString()]));
   }
-
-  function hbars(box, rows, color, unit, emptyMsg) {
-    box.replaceChildren();
-    if (!rows.length || rows.every(r => !r.v)) { const p = document.createElement("div"); p.className = "empty-chart"; p.textContent = emptyMsg; box.appendChild(p); return; }
-    const W = Math.max(280, box.clientWidth || 500), lab = Math.min(170, W * .38), R = 40, rowH = 34, H = rows.length * rowH + 4, iw = W - lab - R;
-    const max = Math.max(...rows.map(r => r.v), 1), svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": rows.map(r => `${r.label}: ${r.v}`).join(", ") }, box), tip = tipFor(box);
+  function columnChart(box, pts, color, unit) {
+    const W = Math.max(300, box.clientWidth || 600), H = 240, L = 34, R = 12, T = 18, B = 26, iw = W - L - R, ih = H - T - B;
+    const sc = niceScale(Math.max(...pts.map(p => p.v), 1)), slot = iw / pts.length, bw = Math.min(24, slot * .62), y = v => T + ih - v / sc.max * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${unit}: ${pts.map(p => p.full + " " + p.v).join(", ")}` }, box), tip = tipFor(box);
+    for (let i = 0; i <= sc.n; i++) { const v = sc.step * i, yy = y(v);
+      el("line", { x1: L, x2: W - R, y1: yy, y2: yy, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1, "stroke-dasharray": i ? "3 3" : "" }, svg);
+      txt(svg, L - 8, yy + 4, v.toLocaleString(), "tick", "end"); }
+    const every = Math.ceil(pts.length / Math.max(2, Math.floor(iw / 48)));
+    const maxV = Math.max(...pts.map(p => p.v));
+    pts.forEach((p, i) => {
+      const cx = L + slot * i + slot / 2, top = y(p.v), hh = y(0) - top;
+      if (i % every === 0 || i === pts.length - 1) txt(svg, cx, H - 6, p.label, "tick", "middle");
+      if (p.v) el("path", { d: `M${cx - bw / 2},${y(0)}V${top + 4}a4,4 0 0 1 4,-4h${bw - 8}a4,4 0 0 1 4,4V${y(0)}Z`, fill: color, class: "bar" }, svg);
+      if (p.v && (p.v === maxV || i === pts.length - 1)) txt(svg, cx, top - 6, p.v.toLocaleString(), "vlab", "middle");
+      const hit = el("rect", { x: L + slot * i, y: T, width: slot, height: ih, class: "hit", tabindex: 0 }, svg);
+      const show = () => { const s = box.clientWidth / W; tip.show(cx * s, Math.min(top, y(0) - 4) * s, p.v.toLocaleString(), `${unit} · ${p.full}`, color); };
+      hit.addEventListener("pointerenter", show); hit.addEventListener("focus", show); hit.addEventListener("pointerleave", () => tip.hide()); hit.addEventListener("blur", () => tip.hide());
+    });
+  }
+  function hbars(box, rows, color, fmt, unit) {
+    if (!rows.length || rows.every(r => !r.v)) { box.appendChild(h("div", "empty-chart", "No approved members yet.")); return; }
+    const W = Math.max(280, box.clientWidth || 500), lab = Math.min(170, W * .38), R = 48, rowH = 34, H = rows.length * rowH + 4, iw = W - lab - R;
+    const max = Math.max(...rows.map(r => r.v), 1), svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": rows.map(r => `${r.label}: ${fmt(r)}`).join(", ") }, box), tip = tipFor(box);
     el("line", { x1: lab, x2: lab, y1: 0, y2: H, stroke: "var(--axis)", "stroke-width": 1 }, svg);
     rows.forEach((r, i) => {
-      const yy = i * rowH + 7, h = 20, w = r.v ? Math.max(4, r.v / max * iw) : 0, c = r.color || color;
+      const yy = i * rowH + 7, bh = 20, w = r.v ? Math.max(4, r.v / max * iw) : 0, c = r.color || color;
       txt(svg, lab - 10, yy + 14.5, r.label.length > 24 ? r.label.slice(0, 23) + "…" : r.label, "rlab", "end");
-      if (w) el("path", { d: `M${lab},${yy}h${w - 4}a4,4 0 0 1 4,4v${h - 8}a4,4 0 0 1 -4,4h${-(w - 4)}Z`, fill: c, class: "bar" }, svg);
-      txt(svg, lab + w + 7, yy + 14.5, r.v.toLocaleString(), "vlab");
+      if (w) el("path", { d: `M${lab},${yy}h${w - 4}a4,4 0 0 1 4,4v${bh - 8}a4,4 0 0 1 -4,4h${-(w - 4)}Z`, fill: c, class: "bar" }, svg);
+      txt(svg, lab + w + 7, yy + 14.5, fmt(r), "vlab");
       const hit = el("rect", { x: 0, y: i * rowH, width: W, height: rowH, class: "hit", tabindex: 0 }, svg);
-      const show = () => { const s = box.clientWidth / W; tip.show((lab + w / 2) * s, yy * s, `${r.v.toLocaleString()} ${unit}${r.v === 1 ? "" : "s"}`, r.label, c); };
+      const show = () => { const s = box.clientWidth / W; tip.show((lab + w / 2) * s, yy * s, `${plural(r.n, unit)} (${r.p}%)`, r.label, c); };
       hit.addEventListener("pointerenter", show); hit.addEventListener("focus", show);
       hit.addEventListener("pointerleave", () => tip.hide()); hit.addEventListener("blur", () => tip.hide());
     });
-    tableView(box, ["", "Members"], rows.map(r => [r.label, r.v.toLocaleString()]));
   }
+
+  // ----- the four charts -----
+  function monthsBack(n) { const now = new Date(), a = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); a.push({ d, end: new Date(d.getFullYear(), d.getMonth() + 1, 1) }); } return a; }
+  function drawGrowth(mem) {
+    grapher({
+      id: "gGrowth", kicker: "Member growth", defaults: { range: "12", mode: "total" },
+      controls: [{ key: "mode", label: "Measure", opts: [["total", "Total members"], ["new", "New per month"]] },
+                 { key: "range", label: "Time range", opts: [["6", "6 months"], ["12", "12 months"], ["all", "All time"]] }],
+      build(st) {
+        const dated = mem.filter(a => a.date), first = dated.length ? new Date(Math.min(...dated.map(a => a.date))) : new Date();
+        const now = new Date(), span = (now.getFullYear() - first.getFullYear()) * 12 + now.getMonth() - first.getMonth() + 1;
+        const n = st.range === "all" ? Math.max(2, span) : +st.range, months = monthsBack(n);
+        const pts = months.map(m => ({ label: m.d.toLocaleDateString("en-GB", { month: "short" }) + (n > 12 && m.d.getMonth() === 0 ? " " + String(m.d.getFullYear()).slice(2) : ""),
+          full: m.d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
+          total: mem.filter(a => !a.date || a.date < m.end).length,
+          neu: mem.filter(a => a.date && a.date >= m.d && a.date < m.end).length }));
+        const lastP = pts.at(-1), firstP = pts[0], period = st.range === "all" ? "since records began" : `${NUMW[n] || n} months ago`;
+        if (st.mode === "total") {
+          const before = mem.filter(a => a.date && a.date < months[0].d).length;
+          return {
+            title: before === lastP.total ? `SEACARE has ${plural(lastP.total, "approved member")}, unchanged from ${period}`
+                 : `SEACARE has grown to ${plural(lastP.total, "approved member")}, up from ${before.toLocaleString()} ${period}`,
+            subtitle: "Total number of approved members at the end of each month. Founders and existing members count from their joining date.",
+            head: ["Month", "Approved members"], rows: pts.map(p => [p.full, p.total]),
+            draw: b => lineChart(b, pts.map(p => ({ ...p, v: p.total })), "var(--s-blue)", "Approved members")
+          };
+        }
+        const best = pts.reduce((a, b) => b.neu > a.neu ? b : a, pts[0]);
+        return {
+          title: best.neu ? `${plural(best.neu, "member")} joined in ${best.full}, the busiest month in this period` : "No new members joined in this period",
+          subtitle: "Number of members approved or added in each month.",
+          head: ["Month", "New members"], rows: pts.map(p => [p.full, p.neu]),
+          draw: b => columnChart(b, pts.map(p => ({ ...p, v: p.neu })), "var(--s-blue)", "New members")
+        };
+      }
+    });
+  }
+  function shareRows(list, mem) { const t = mem.length; return list.map(r => ({ ...r, n: r.v, p: pct(r.v, t) })); }
   function drawTypes(mem) {
-    hbars($("chType"), TYPES.map(t => ({ label: t.replace(" Member", ""), v: mem.filter(a => a.membershipType === t).length })), "var(--s-blue)", "member", "No approved members yet.");
+    grapher({
+      id: "gType", kicker: "Membership categories", defaults: { mode: "n" },
+      controls: [{ key: "mode", label: "Show as", opts: [["n", "Number"], ["pct", "Share (%)"]] }],
+      build(st) {
+        const rows = shareRows(TYPES.map(t => ({ label: t.replace(" Member", ""), v: mem.filter(a => a.membershipType === t).length })), mem);
+        const top = rows.reduce((a, b) => b.n > a.n ? b : a, rows[0]);
+        return {
+          title: mem.length ? `${top.label} members make up ${top.p}% of SEACARE (${top.n} of ${mem.length})` : "No approved members yet",
+          subtitle: st.mode === "pct" ? "Share of approved members in each membership category." : "Number of approved members in each membership category.",
+          head: ["Category", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          draw: b => hbars(b, rows.map(r => ({ ...r, v: st.mode === "pct" ? r.p : r.n })), "var(--s-blue)", r => st.mode === "pct" ? r.p + "%" : r.n.toLocaleString(), "member")
+        };
+      }
+    });
   }
   function drawRegions(mem) {
-    const m = new Map(); mem.forEach(a => { const k = (a.region || "").trim() || "Not recorded"; m.set(k, (m.get(k) || 0) + 1); });
-    let rows = [...m].filter(([k]) => k !== "Not recorded").sort((a, b) => b[1] - a[1]).map(([label, v]) => ({ label, v }));
-    if (rows.length > 7) { const rest = rows.slice(7).reduce((s, r) => s + r.v, 0); rows = rows.slice(0, 7).concat({ label: "Other regions", v: rest }); }
-    if (m.has("Not recorded")) rows.push({ label: "Not recorded", v: m.get("Not recorded"), color: "var(--s-neutral)" });
-    hbars($("chRegion"), rows, "var(--s-blue)", "member", "No approved members yet.");
+    grapher({
+      id: "gRegion", kicker: "Where members are", defaults: { mode: "n" },
+      controls: [{ key: "mode", label: "Show as", opts: [["n", "Number"], ["pct", "Share (%)"]] }],
+      build(st) {
+        const m = new Map(); mem.forEach(a => { const k = (a.region || "").trim() || "Not recorded"; m.set(k, (m.get(k) || 0) + 1); });
+        let list = [...m].filter(([k]) => k !== "Not recorded").sort((a, b) => b[1] - a[1]).map(([label, v]) => ({ label, v }));
+        if (list.length > 7) { const rest = list.slice(7).reduce((s, r) => s + r.v, 0); list = list.slice(0, 7).concat({ label: "Other regions", v: rest }); }
+        if (m.has("Not recorded")) list.push({ label: "Not recorded", v: m.get("Not recorded"), color: "var(--s-neutral)" });
+        const rows = shareRows(list, mem), top = rows.find(r => r.label !== "Not recorded" && r.label !== "Other regions");
+        const unknown = m.get("Not recorded") || 0;
+        return {
+          title: top ? `${top.label} has the most members: ${top.n} of ${mem.length} (${top.p}%)` : "No member regions recorded yet",
+          subtitle: (st.mode === "pct" ? "Share" : "Number") + " of approved members by the region they gave.",
+          head: ["Region", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          note: unknown ? `${plural(unknown, "member")} ${unknown === 1 ? "has" : "have"} no region recorded. Add it in Members to complete this chart.` : null,
+          draw: b => hbars(b, rows.map(r => ({ ...r, v: st.mode === "pct" ? r.p : r.n })), "var(--s-blue)", r => st.mode === "pct" ? r.p + "%" : r.n.toLocaleString(), "member")
+        };
+      }
+    });
   }
   function drawTasks(mem) {
-    const box = $("chTasks"); box.replaceChildren();
-    const parts = [
-      { k: "Requirement met", v: mem.filter(a => !exempt(a) && nTasks(a) >= TASKS_NEEDED).length, c: "var(--s-good)" },
-      { k: "In progress", v: mem.filter(a => !exempt(a) && nTasks(a) > 0 && nTasks(a) < TASKS_NEEDED).length, c: "var(--s-blue)" },
-      { k: "Not started", v: mem.filter(a => !exempt(a) && !nTasks(a)).length, c: "var(--s-serious)", dk: true },
-      { k: "No tasks needed", v: mem.filter(exempt).length, c: "var(--s-neutral)", dk: true }];
-    const total = parts.reduce((s, p) => s + p.v, 0);
-    if (!total) { const p = document.createElement("div"); p.className = "empty-chart"; p.textContent = "No approved members yet."; box.appendChild(p); return; }
-    const need = total - parts[3].v, met = parts[0].v;
-    const big = document.createElement("div"); big.style.cssText = "display:flex;align-items:baseline;gap:10px;margin:2px 0 10px";
-    const bv = document.createElement("span"); bv.style.cssText = "font:700 2.2rem/1 var(--sans);color:var(--ink)"; bv.textContent = need ? Math.round(met / need * 100) + "%" : "—";
-    const bl = document.createElement("span"); bl.style.cssText = "font-size:.85rem;color:var(--ink-2)"; bl.textContent = need ? `of members who need tasks have completed all 5 (${met} of ${need})` : "No members currently need to complete tasks";
-    big.append(bv, bl); box.appendChild(big);
-    const seg = document.createElement("div"); seg.className = "seg"; seg.setAttribute("role", "img");
-    seg.setAttribute("aria-label", parts.map(p => `${p.k}: ${p.v}`).join(", "));
-    const tip = tipFor(box);
-    parts.filter(p => p.v).forEach(p => {
-      const d = document.createElement("div"); d.style.flex = p.v; d.style.background = p.c; if (p.dk) d.classList.add("dk"); d.tabIndex = 0;
-      const pct = Math.round(p.v / total * 100); d.textContent = pct + "%";
-      const show = () => { const r = d.getBoundingClientRect(), b = box.getBoundingClientRect(); tip.show(r.left - b.left + r.width / 2, r.top - b.top, `${p.v} member${p.v === 1 ? "" : "s"} (${pct}%)`, p.k, p.c); };
-      d.addEventListener("pointerenter", show); d.addEventListener("focus", show); d.addEventListener("pointerleave", () => tip.hide()); d.addEventListener("blur", () => tip.hide());
-      seg.appendChild(d);
-      requestAnimationFrame(() => { if (d.scrollWidth > d.clientWidth + 1) d.textContent = ""; });
+    grapher({
+      id: "gTasks", kicker: "The 5-task rule", defaults: {},
+      build() {
+        const parts = [
+          { k: "Requirement met", v: mem.filter(a => !exempt(a) && nTasks(a) >= TASKS_NEEDED).length, c: "var(--s-good)" },
+          { k: "In progress (1-4 tasks)", v: mem.filter(a => !exempt(a) && nTasks(a) > 0 && nTasks(a) < TASKS_NEEDED).length, c: "var(--s-blue)" },
+          { k: "Not started", v: mem.filter(a => !exempt(a) && !nTasks(a)).length, c: "var(--s-serious)", dk: true },
+          { k: "No tasks needed", v: mem.filter(exempt).length, c: "var(--s-neutral)", dk: true }];
+        const total = mem.length, need = total - parts[3].v, met = parts[0].v;
+        const title = !total ? "No approved members yet" : !need ? `None of the ${total} members currently need to complete tasks` :
+          `${met} of ${need} members who need tasks ${met === 1 ? "has" : "have"} completed all 5 (${pct(met, need)}%)`;
+        return {
+          title, subtitle: "Approved members grouped by how many of the 5 SEACARE-authorised tasks they have completed. Founders and members marked 'no tasks needed' are exempt.",
+          head: ["Status", "Members", "Share (%)"], rows: parts.map(p => [p.k, p.v, pct(p.v, total)]),
+          draw(box) {
+            if (!total) { box.appendChild(h("div", "empty-chart", "No approved members yet.")); return; }
+            const seg = h("div", "seg"); seg.setAttribute("role", "img"); seg.setAttribute("aria-label", parts.map(p => `${p.k}: ${p.v}`).join(", "));
+            const tip = tipFor(box);
+            parts.filter(p => p.v).forEach(p => {
+              const d = h("div", p.dk ? "dk" : ""); d.style.flex = p.v; d.style.background = p.c; d.tabIndex = 0;
+              const pp = pct(p.v, total); d.textContent = pp + "%";
+              const show = () => { const r = d.getBoundingClientRect(), b = box.getBoundingClientRect(); tip.show(r.left - b.left + r.width / 2, r.top - b.top, `${plural(p.v, "member")} (${pp}%)`, p.k, p.c); };
+              d.addEventListener("pointerenter", show); d.addEventListener("focus", show); d.addEventListener("pointerleave", () => tip.hide()); d.addEventListener("blur", () => tip.hide());
+              seg.appendChild(d); requestAnimationFrame(() => { if (d.scrollWidth > d.clientWidth + 1) d.textContent = ""; });
+            });
+            box.appendChild(seg);
+            const lg = h("div", "legend");
+            parts.forEach(p => { const s = h("span"), i = h("i"); i.style.background = p.c; s.append(i, document.createTextNode(p.k + " "), h("b", null, p.v)); lg.appendChild(s); });
+            box.appendChild(lg);
+          }
+        };
+      }
     });
-    box.appendChild(seg);
-    const lg = document.createElement("div"); lg.className = "legend";
-    parts.forEach(p => { const s = document.createElement("span"), i = document.createElement("i"), b = document.createElement("b");
-      i.style.background = p.c; b.textContent = p.v; s.append(i, document.createTextNode(p.k + " "), b); lg.appendChild(s); });
-    box.appendChild(lg);
-    tableView(box, ["Task status", "Members"], parts.map(p => [p.k, String(p.v)]));
   }
+
+  // ----- key insights: short findings in plain sentences -----
+  function drawInsights(mem) {
+    const out = [], now = new Date();
+    const thisM = mem.filter(a => a.date && a.date.getFullYear() === now.getFullYear() && a.date.getMonth() === now.getMonth()).length;
+    if (mem.length) out.push([`${mem.length}`, `approved members${thisM ? `, ${thisM} of them added this month` : ""}.`]);
+    const regs = new Map(); mem.forEach(a => { const r = (a.region || "").trim(); if (r) regs.set(r, (regs.get(r) || 0) + 1); });
+    const top = [...regs].sort((a, b) => b[1] - a[1])[0];
+    if (top) out.push([`${pct(top[1], mem.length)}%`, `of members are in ${top[0]}, the most represented region.`]);
+    const intl = mem.filter(a => /international/i.test(a.role || "")).length;
+    if (intl) out.push([`${intl}`, `international advisor${intl === 1 ? " supports" : "s support"} SEACARE from abroad.`]);
+    const pend = count("pending");
+    out.push([`${pend}`, pend ? `application${pend === 1 ? "" : "s"} waiting for your decision.` : "applications waiting. You are up to date."]);
+    const need = mem.filter(a => !exempt(a)).length, met = mem.filter(a => !exempt(a) && nTasks(a) >= TASKS_NEEDED).length;
+    if (need) out.push([`${pct(met, need)}%`, `of members who need tasks have completed all 5.`]);
+    $("insights").replaceChildren(...out.slice(0, 4).map(([v, t]) => { const d = h("div", "ins"); d.append(h("b", null, v), h("span", null, t)); return d; }));
+  }
+
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (view === "overview" && apps) renderOverview(); }, 150); });
 
   // ---------- list (applications & members) ----------
