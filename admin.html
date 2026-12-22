@@ -65,7 +65,16 @@
   .actions a{font-size:.88rem;color:var(--blue)}
   .hidden{display:none}
   .empty{color:var(--muted);padding:20px;text-align:center}
-  @media(max-width:760px){.app .top{grid-template-columns:1fr auto}.app .top .hm{display:none}}
+  @media(max-width:760px){
+    .app .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm nm" "st st" "ty no";row-gap:6px}
+    .app .top>div:nth-child(1){grid-area:nm}
+    .app .top>div:nth-child(2){grid-area:ty;font-size:.85rem;color:var(--navy)}
+    .app .top>div:nth-child(3){display:none}
+    .app .top>div:nth-child(4){grid-area:no;text-align:right;font-size:.95rem}
+    .app .top>div:nth-child(5){grid-area:st;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start}
+    .app .top>div:nth-child(4){align-self:end}
+    .dgrid{grid-template-columns:1fr 1fr!important}
+  }
   .addbox{border:1.5px solid var(--line);border-radius:12px;padding:18px;margin:0 0 18px;background:#f6f9fc}
   .addbox h2{margin:0 0 4px;font-size:1.25rem}
   .addgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px;margin-top:12px}
@@ -253,7 +262,7 @@
       <div class="app" data-id="${esc(a.id)}">
         <div class="top">
           <div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email)}</div></div>
-          <div class="hm">${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc(a.region)}</div></div>
+          <div class="hm">${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
           <div class="hm sub">${a.date ? a.date.toLocaleDateString("en-GB") : ""}</div>
           <div class="hm">${a.memberNo ? `<b>${esc(a.memberNo)}</b>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
           <div>${a.founder ? `<span class="pill founder">Founder</span> ` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span> ` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span>${a.source === "existing" ? ` <span class="pill existing">existing</span>` : ""}</div>
