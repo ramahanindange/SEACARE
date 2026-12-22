@@ -464,6 +464,8 @@
     .gt,.card h3{font-size:26px!important}
     .bnav{border-radius:0}.bnav button.on::before{background:#f26a1b}
   }
+  .editgrid{margin-top:18px!important;padding-top:4px}
+  .editgrid label{font:700 14px/1.2 var(--hd);letter-spacing:.03em;color:#0b2545;display:block;margin-bottom:5px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -638,6 +640,9 @@
   const TASKS_NEEDED = 5;
   const nTasks = (a) => (a.tasks || []).length;
   const exempt = (a) => !!(a.founder || a.taskExempt);
+  const TZ_REGIONS = ["Mjini Magharibi","Kaskazini Unguja","Kusini Unguja","Kaskazini Pemba","Kusini Pemba","Arusha","Dar es Salaam","Dodoma","Geita","Iringa","Kagera","Katavi","Kigoma","Kilimanjaro","Lindi","Manyara","Mara","Mbeya","Morogoro","Mtwara","Mwanza","Njombe","Pwani","Rukwa","Ruvuma","Shinyanga","Simiyu","Singida","Songwe","Tabora","Tanga"];
+  const isTZ = r => /tanzania|zanzibar|unguja|pemba/i.test(r) && !/outside/i.test(r) || TZ_REGIONS.some(x => x.toLowerCase() === r.toLowerCase());
+  const countryOf = a => { const r = (a.region || "").trim(); if (!r) return ""; return isTZ(r) ? "Tanzania" : r; };
   const needsTasks = (a) => a.status === "approved" && !exempt(a) && nTasks(a) < TASKS_NEEDED;
 
   $("loginBtn").onclick = async () => {
@@ -933,24 +938,35 @@
   }
   function drawRegions(mem) {
     grapher({
-      id: "gRegion", kicker: "Where members are based", defaults: { mode: "n" },
-      controls: [{ key: "mode", label: "Show as", opts: [["n", "Number"], ["pct", "Share (%)"]] }],
+      id: "gRegion", kicker: "Where members are based", defaults: { mode: "n", by: "country" },
+      controls: [{ key: "by", label: "Group by", opts: [["country", "Countries"], ["region", "Regions in Tanzania"]] },
+                 { key: "mode", label: "Show as", opts: [["n", "Number"], ["pct", "Share (%)"]] }],
       build(st) {
-        const m = new Map(); mem.forEach(a => { const k = (a.region || "").trim() || "Not recorded"; m.set(k, (m.get(k) || 0) + 1); });
-        let list = [...m].filter(([k]) => k !== "Not recorded").sort((a, b) => b[1] - a[1]).map(([label, v]) => ({ label, v }));
-        if (list.length > 7) { const rest = list.slice(7).reduce((s, r) => s + r.v, 0); list = list.slice(0, 7).concat({ label: "Other regions", v: rest }); }
-        if (m.has("Not recorded")) list.push({ label: "Not recorded", v: m.get("Not recorded"), color: "var(--s-neutral)" });
-        const rows = shareRows(list, mem), named = rows.filter(r => r.label !== "Not recorded" && r.label !== "Other regions");
-        const top = named[0], tied = top ? named.filter(r => r.n === top.n) : [];
-        const unknown = m.get("Not recorded") || 0;
         const joinNames = a => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+        const m = new Map(), add = k => m.set(k, (m.get(k) || 0) + 1);
+        let base = mem;
+        if (st.by === "country") mem.forEach(a => add(countryOf(a) || "Not recorded"));
+        else { base = mem.filter(a => countryOf(a) === "Tanzania"); base.forEach(a => { const r = (a.region || "").trim(); add(/^tanzania$/i.test(r) ? "Region not given" : r.replace(/^zanzibar$/i, "Zanzibar")); }); }
+        const greyKeys = ["Not recorded", "Region not given"];
+        let list = [...m].filter(([k]) => !greyKeys.includes(k)).sort((a, b) => b[1] - a[1]).map(([label, v]) => ({ label, v }));
+        if (list.length > 8) { const rest = list.slice(8).reduce((t, r) => t + r.v, 0); list = list.slice(0, 8).concat({ label: "Other", v: rest }); }
+        greyKeys.forEach(k => { if (m.has(k)) list.push({ label: k, v: m.get(k), color: "var(--s-neutral)" }); });
+        const t = base.length, rows = list.map(r => ({ ...r, n: r.v, p: pct(r.v, t) }));
+        const named = rows.filter(r => !greyKeys.includes(r.label) && r.label !== "Other"), top = named[0], tied = top ? named.filter(r => r.n === top.n) : [];
+        let title;
+        if (st.by === "country") {
+          const tz = m.get("Tanzania") || 0, abroad = named.filter(r => r.label !== "Tanzania").map(r => r.label).sort();
+          title = !mem.length ? "No approved members yet" : `${tz} of ${mem.length} members (${pct(tz, mem.length)}%) are in Tanzania` + (abroad.length ? `; the others are in ${joinNames(abroad)}` : "");
+        } else title = !top ? "No regions in Tanzania recorded yet"
+          : tied.length > 1 ? `No single region leads yet: ${joinNames(tied.map(r => r.label).sort())} have ${plural(top.n, "member")} each`
+          : `${top.label} has the most members in Tanzania: ${top.n} of ${t} (${top.p}%)`;
+        const grey = rows.filter(r => greyKeys.includes(r.label)).reduce((x, r) => x + r.n, 0);
         return {
-          title: !top ? "No member regions recorded yet"
-               : tied.length > 1 ? `No single place leads yet: ${joinNames(tied.map(r => r.label).sort())} have ${plural(top.n, "member")} each`
-               : `${top.label} has the most members: ${top.n} of ${mem.length} (${top.p}%)`,
-          subtitle: (st.mode === "pct" ? "Share" : "Number") + " of approved members by the region or country they gave.",
-          head: ["Region", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
-          note: unknown ? `${plural(unknown, "member")} ${unknown === 1 ? "has" : "have"} no region recorded. Add it in Members to complete this chart.` : null,
+          title,
+          subtitle: st.by === "country" ? `${st.mode === "pct" ? "Share" : "Number"} of approved members by country. Regions of Tanzania, including Zanzibar and Pemba, count as Tanzania.`
+                                         : `${st.mode === "pct" ? "Share" : "Number"} of members in Tanzania by the region they gave.`,
+          head: [st.by === "country" ? "Country" : "Region", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          note: grey ? (st.by === "country" ? `${plural(grey, "member")} ${grey === 1 ? "has" : "have"} no country or region recorded.` : `${plural(grey, "member")} in Tanzania ${grey === 1 ? "has" : "have"} no region recorded. Use Edit details in Members to add it.`) : null,
           draw: b => hbars(b, rows.map(r => ({ ...r, v: st.mode === "pct" ? r.p : r.n })), "var(--s-blue)", r => st.mode === "pct" ? r.p + "%" : r.n.toLocaleString(), "member")
         };
       }
@@ -997,10 +1013,8 @@
     const out = [], now = new Date();
     const thisM = mem.filter(a => a.date && a.date.getFullYear() === now.getFullYear() && a.date.getMonth() === now.getMonth()).length;
     if (mem.length) out.push([`${mem.length}`, `approved members${thisM ? `, ${thisM} of them added this month` : ""}.`]);
-    const regs = new Map(); mem.forEach(a => { const r = (a.region || "").trim(); if (r) regs.set(r, (regs.get(r) || 0) + 1); });
-    const sorted = [...regs].sort((a, b) => b[1] - a[1]), top = sorted[0];
-    if (top && sorted.filter(r => r[1] === top[1]).length === 1) out.push([`${pct(top[1], mem.length)}%`, `of members are in ${top[0]}, the most represented place.`]);
-    else if (top) out.push([`${regs.size}`, `places are represented, from ${sorted.map(r => r[0]).sort().slice(0, 2).join(" to ")}${regs.size > 2 ? " and more" : ""}.`]);
+    const tz = mem.filter(a => countryOf(a) === "Tanzania").length, abroad = [...new Set(mem.map(countryOf).filter(c => c && c !== "Tanzania"))].sort();
+    if (mem.length && tz) out.push([`${pct(tz, mem.length)}%`, `of members are in Tanzania${abroad.length ? `; the others are in ${abroad.length < 2 ? abroad[0] : abroad.slice(0, -1).join(", ") + " and " + abroad.at(-1)}` : ""}.`]);
     const intl = mem.filter(a => /international/i.test(a.role || "")).length;
     if (intl) out.push([`${intl}`, `international advisor${intl === 1 ? " supports" : "s support"} SEACARE from abroad.`]);
     const pend = count("pending");
@@ -1057,6 +1071,7 @@
             ${a.status === "pending" ? `<button class="btn danger" data-act="reject">Reject</button>` : ""}
             ${a.status === "approved" && !a.founder ? `<button class="btn sec" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
             ${a.status === "approved" ? `<button class="btn dark" data-act="disqualify">Disqualify</button>` : ""}
+            <button class="btn sec" data-act="edit">Edit details</button>
             <button class="btn ghost" data-act="delete">Delete</button>
             ${a.email ? `<a href="${mailto(a)}">Email ${a.status === "pending" ? "applicant" : "member"}</a>` : ""}
           </div>
@@ -1113,6 +1128,9 @@
           await load(); reopen(a.id); return;
         } else { e.target.disabled = false; return; }
       }
+      if (act === "edit") { openEditor(a, card); e.target.disabled = false; return; }
+      if (act === "canceledit") { await load(); reopen(a.id); return; }
+      if (act === "saveedit") { await saveEditor(a, card); await load(); reopen(a.id); return; }
       if (act === "addtask") {
         const box = e.target.closest(".tasks"), title = box.querySelector("[data-tname]").value.trim(), d = box.querySelector("[data-tdate]").value;
         if (!title) { alert("Type what task the member completed."); e.target.disabled = false; return; }
@@ -1143,6 +1161,45 @@
       ${a.status === "approved" ? `<div class="tadd"><input data-tname placeholder="Task completed, e.g. Beach clean-up at Coco Beach"><input data-tdate type="date"><button class="btn ok" data-act="addtask">Add task</button></div>` : ""}
     </div>`;
   }
+  // ---- edit a member's or applicant's details ----
+  function openEditor(a, card) {
+    const box = card.querySelector(".dgrid"), v = x => esc(x || "");
+    const dd = a.date ? new Date(a.date.getTime() - a.date.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : "";
+    const regOpts = ['<option value="">Not recorded</option>', '<option>Tanzania</option>', ...TZ_REGIONS.map(r => `<option>${r}</option>`), '<option>Outside Tanzania</option>'];
+    const known = !a.region || a.region === "Tanzania" || TZ_REGIONS.includes(a.region) || a.region === "Outside Tanzania";
+    box.outerHTML = `<div class="addgrid editgrid">
+      <div><label>Full name *</label><input data-f="fullName" value="${v(a.fullName)}"></div>
+      <div><label>Membership category</label><select data-f="membershipType">${TYPES.map(t => `<option${t === a.membershipType ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
+      <div><label>Role in SEACARE <span>(optional)</span></label><input data-f="role" value="${v(a.role)}"></div>
+      <div><label>Email</label><input data-f="email" type="email" value="${v(a.email)}"></div>
+      <div><label>Phone</label><input data-f="phone" value="${v(a.phone)}"></div>
+      <div><label>Region in Tanzania</label><select data-f="regionSel">${regOpts.join("").replace(`<option>${esc(known ? a.region || "" : "Outside Tanzania")}</option>`, `<option selected>${esc(known ? a.region || "" : "Outside Tanzania")}</option>`)}</select></div>
+      <div><label>Country, if outside Tanzania</label><input data-f="abroad" value="${known ? "" : v(a.region)}" placeholder="e.g. Finland"></div>
+      <div><label>Profession</label><input data-f="profession" value="${v(a.profession)}"></div>
+      <div><label>Institution</label><input data-f="institution" value="${v(a.institution)}"></div>
+      <div><label>Date joined</label><input data-f="date" type="date" value="${dd}"></div>
+    </div>
+    <div class="addrow"><button class="btn ok" data-act="saveedit">Save changes</button><button class="btn ghost" data-act="canceledit">Cancel</button></div>`;
+  }
+  async function saveEditor(a, card) {
+    const g = f => card.querySelector(`[data-f="${f}"]`)?.value.trim() ?? "";
+    const name = g("fullName"); if (!name) throw new Error("The full name cannot be empty.");
+    const email = g("email").toLowerCase();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("That email address does not look right.");
+    if (email && email !== (a.email || "").toLowerCase() && apps.some(x => x.id !== a.id && (x.email || "").toLowerCase() === email)) throw new Error(`${email} is already used by another member.`);
+    const regionSel = g("regionSel"), abroad = g("abroad");
+    const region = regionSel === "Outside Tanzania" ? (abroad || "Outside Tanzania") : regionSel;
+    const upd = { fullName: clip(name, 120), membershipType: g("membershipType"), isStudent: g("membershipType") === "Student & Youth Member",
+      role: clip(g("role"), 80), email, phone: clip(g("phone"), 30), region: clip(region, 60), profession: clip(g("profession"), 120), institution: clip(g("institution"), 160) };
+    const d = g("date"); if (d) upd.createdAt = new Date(d + "T12:00:00");
+    const appRef = doc(db, "applications", a.id), old = (a.email || "").toLowerCase();
+    await runTransaction(db, async (tx) => {
+      tx.update(appRef, upd);
+      if (email !== old) { if (old) tx.delete(doc(db, "emailIndex", old)); if (email) tx.set(doc(db, "emailIndex", email), { appId: a.id }); }
+    });
+    if (a.status === "approved") await syncStats();
+  }
+
   function reopen(id) {
     const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
     card.classList.add("open"); loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
