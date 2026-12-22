@@ -357,6 +357,113 @@
   .addgrid label span{font:400 13px Lato,sans-serif;letter-spacing:0}
   .login label{font:700 15px/1.2 var(--hd);letter-spacing:.04em;text-transform:uppercase}
   .topbar b{font:800 26px/1 var(--hd)}
+
+  /* ===================== website look (v2) ===================== */
+  body{background:#fff}
+  .side,.topbar{display:none!important}
+  .main{margin-left:0!important}
+  /* header exactly like seacare.or.tz: black utility bar + white brand bar with blue tabs */
+  .whdr{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .wutil{background:#000;height:40px;display:flex;align-items:stretch;padding-right:max(24px,calc((100% - 1200px)/2 + 24px))}
+  .wtag{display:flex;align-items:center;background:#058ceb;color:#f5f5f7;font:600 14px/1 var(--hd);text-transform:uppercase;padding:0 22px 0 max(24px,calc((100% - 1200px)/2 + 24px))}
+  .wsp{flex:1}
+  .wwho{display:flex;align-items:center;color:#bbb;font:400 12px/1 Lato,sans-serif;padding:0 14px}
+  .wwho b{color:#fff;margin-left:5px}
+  .wlink{display:flex;align-items:center;background:none;border:0;color:#fff;font:700 12px/1 Lato,sans-serif;text-transform:uppercase;padding:0 14px;cursor:pointer;text-decoration:none}
+  .wlink:hover{background:#303030}
+  #installBtn.wlink{background:#f26a1b}
+  .wmain{display:flex;align-items:stretch;height:96px;padding:0 max(24px,calc((100% - 1200px)/2 + 24px))}
+  .wbrand{display:flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;padding:0 20px 0 0}
+  .wbrand img{width:70px;height:70px;border-radius:50%}
+  .wbrand b{font:800 42px/1 var(--hd);color:#0b2545;letter-spacing:.01em}
+  .wbrand small{font:400 15px/1.05 Lato,sans-serif;color:#058ceb;text-align:left;margin-left:4px}
+  .wtabs{display:flex;margin-left:auto}
+  .wtabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;padding:0 18px;border:0;border-left:1px solid #ccc;background:#fff;
+                color:#058ceb;font:700 24px/1 var(--hd);text-transform:uppercase;cursor:pointer}
+  .wtabs button:last-child{border-right:1px solid #ccc}
+  .wtabs button:hover{background:#f2f8fd}
+  .wtabs button.on{background:#f2f8fd;color:#0b2545;box-shadow:inset 0 -4px 0 #f26a1b}
+  .wtabs .badge{background:#f26a1b;color:#fff;font:700 13px/1 Lato,sans-serif;border-radius:999px;padding:3px 7px}
+  /* page hero like website page heroes */
+  .page{max-width:none;padding:0 0 70px}
+  .page>section>*:not(.phead){max-width:1200px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
+  .phead{margin:0 0 0!important;padding:46px max(24px,calc((100% - 1200px)/2 + 24px)) 40px!important;min-height:230px;align-items:flex-end;
+         background:linear-gradient(rgba(0,20,40,.3),rgba(0,20,40,.62)),url("img/bg/home.jpg") center 45%/cover no-repeat!important}
+  .phead h1{font:700 clamp(34px,5vw,56px)/1 var(--hd)!important;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  .phead p{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5);font-size:17px;max-width:760px}
+  .phead .lead{font-size:clamp(17px,1.6vw,21px);line-height:1.5;margin-top:12px}
+  .phead .lead .ins{display:inline!important;color:#fff!important;font-size:inherit!important;line-height:inherit}
+  .phead .lead .ins b{font:700 1.25em/1 var(--hd);color:#ffe09a;margin-right:2px}
+  #ovDate{font-size:14px;opacity:.85;margin-top:6px}
+  .phead .btn.sec{background:#fff;color:#0672b8;border:0}
+  .phead .btn.sec:hover{background:#f2f8fd;color:#0b2545}
+  .phead .btn{font-size:16px;padding:14px 24px;border-radius:0}
+  /* KPI = website member strip: solid blue band, numbers divided by thin rules */
+  .kpis{display:flex!important;flex-wrap:wrap;gap:0!important;max-width:none!important;padding:0!important;margin:0 0 8px!important;background:#0672b8}
+  .kpis .kpi{flex:1 1 0;min-width:170px;background:transparent!important;border:0!important;border-left:1px solid rgba(255,255,255,.25)!important;border-radius:0!important;
+             padding:26px 22px!important;color:#fff;box-shadow:none}
+  .kpis .kpi:first-child{border-left:0!important;padding-left:max(24px,calc((100vw - 1200px)/2 + 24px))!important;flex:1.4 1 0}
+  .kpis .kpi:last-child{padding-right:max(24px,calc((100vw - 1200px)/2 + 24px))!important}
+  .kpis .kpi::after{display:none!important}
+  .kpis .kpi .l{color:#fff!important;font:600 15px/1.15 var(--hd)!important;text-transform:uppercase;letter-spacing:.03em!important}
+  .kpis .kpi .v{color:#fff!important;font:700 48px/1 var(--hd)!important;margin:6px 0 4px}
+  .kpis .kpi.hero .v{font-size:64px!important}
+  .kpis .kpi .s{color:#d6eaf8!important;font-size:13.5px}
+  .kpis .kpi .tag i{display:none}
+  .kpis .kpi.click:hover{background:rgba(255,255,255,.08)!important}
+  /* sections: plain white like the website, separated by rules, no boxed cards */
+  .card,.panel{border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff}
+  .card{padding:34px 0 30px!important;border-top:1px solid #dfe3e8!important}
+  .grid2,.grid2.even{gap:0 56px!important;margin:0 auto!important}
+  .grid2>.card:first-child{border-right:0}
+  section[data-page="overview"]>.grid2:first-of-type>.card{border-top:0!important}
+  .gt{font:700 30px/1.08 var(--hd)!important;color:#212121!important;margin-bottom:2px}
+  .gs{font-size:15px;color:#555}
+  .card h3{font:700 30px/1.08 var(--hd)!important;color:#212121!important;text-transform:none!important;letter-spacing:0!important}
+  .card .cs{font-size:15px;color:#555;margin:4px 0 16px}
+  .gtabs button,.gseg button{border-radius:0}
+  .gseg{border-radius:0;border-color:#ccc}
+  .gseg button.on{background:#0672b8}
+  .gtabs button.on{color:#0672b8;border-bottom-color:#0672b8}
+  .gfoot{border-top:1px solid #e6e6e6;color:#777;font-size:13px}
+  .gnote{border-radius:0;background:#f3f7fa;color:#414141;border-left:3px solid #058ceb}
+  .seg div{border-radius:0}
+  .att li{border-top-color:#e6e6e6}
+  .att .ic{border-radius:0;width:38px;height:38px}
+  .btn{border-radius:0!important}
+  .btn.sec{border-color:#ccc}
+  /* status labels: simple square tags */
+  .pill{border-radius:2px;padding:3px 7px}
+  .pill::before{display:none}
+  /* lists */
+  .panel{border:1px solid #dfe3e8!important;margin-top:28px!important}
+  .ptop{background:#f3f7fa}
+  .tabs button{border-radius:0}
+  .tabs button.on{background:#0672b8;color:#fff}
+  .lhead{background:#fff;border-bottom:2px solid #0672b8}
+  input,select{border-radius:0;border-color:#ccc}
+  .tasks,.dqnote,.files button{border-radius:0}
+  .addgrid .chk{border-radius:0}
+  section[data-page="add"]>.card{max-width:1200px}
+  /* website footer strip */
+  .wfoot{background:linear-gradient(rgba(5,96,176,.79),rgba(5,96,176,.88)),url("img/footer-bg.jpg") center/cover;color:#fff;padding:26px max(24px,calc((100% - 1200px)/2 + 24px));
+         display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+  .wfoot b{font:800 24px/1 var(--hd);color:#ffe09a;text-transform:uppercase}
+  .wfoot a{color:#fff}
+  /* phone */
+  @media(max-width:900px){
+    .wutil{height:34px}.wwho,.wtag{display:none}.wsp{display:block}
+    .wmain{height:68px;padding:0 14px}.wbrand img{width:48px;height:48px}.wbrand b{font-size:30px}.wbrand small{display:none}
+    .wtabs{display:none}
+    .page>section>*:not(.phead){padding-left:14px;padding-right:14px}
+    .phead{padding:30px 14px 26px!important;min-height:0}
+    .kpis .kpi{flex:1 1 45%;min-width:0;padding:18px 14px!important;border-top:1px solid rgba(255,255,255,.2)!important}
+    .kpis .kpi:first-child{flex:1 1 100%;padding-left:14px!important;border-top:0!important}
+    .kpis .kpi:last-child{padding-right:14px!important}
+    .kpis .kpi .v{font-size:40px!important}.kpis .kpi.hero .v{font-size:54px!important}
+    .gt,.card h3{font-size:26px!important}
+    .bnav{border-radius:0}.bnav button.on::before{background:#f26a1b}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -387,33 +494,35 @@
 </div>
 
 <div id="appView" class="hidden">
-  <aside class="side">
-    <div class="brand"><img src="img/seacare-logo.png" alt=""><div><b>SEACARE</b><span>Membership admin</span></div></div>
-    <nav class="nav" id="sideNav">
-      <button data-view="overview"><svg><use href="#i-home"/></svg>Overview</button>
-      <button data-view="applications"><svg><use href="#i-inbox"/></svg>Applications<span class="badge hidden" data-badge></span></button>
-      <button data-view="members"><svg><use href="#i-users"/></svg>Members</button>
-      <button data-view="add"><svg><use href="#i-plus"/></svg>Add members</button>
-    </nav>
-    <div class="foot">
-      <div>Signed in as</div><div class="who" id="who"></div>
-      <button id="installBtn" class="btn primary hidden">Install app</button>
-      <button id="logoutBtn" class="btn">Sign out</button>
+  <header class="whdr">
+    <div class="wutil">
+      <span class="wtag">Membership administration</span>
+      <span class="wsp"></span>
+      <span class="wwho">Signed in as <b id="who"></b></span>
+      <button id="installBtn" class="wlink hidden">Install app</button>
+      <a class="wlink" href="/" target="_blank" rel="noopener">View website</a>
+      <button id="logoutBtn" class="wlink">Sign out</button>
     </div>
-  </aside>
+    <div class="wmain">
+      <button class="wbrand" data-view="overview" aria-label="Overview"><img src="img/seacare-logo.png" alt=""><b>SEACARE</b><small>Membership<br>Administration</small></button>
+      <nav class="wtabs" aria-label="Sections">
+        <button data-view="overview">Overview</button>
+        <button data-view="applications">Applications<span class="badge hidden" data-badge></span></button>
+        <button data-view="members">Members</button>
+        <button data-view="add">Add</button>
+      </nav>
+    </div>
+  </header>
 
   <div class="main">
-    <div class="topbar"><img src="img/seacare-logo.png" alt=""><b>SEACARE Admin</b><button class="btn primary hidden" id="installBtn2">Install</button><button class="btn" id="logoutBtn2">Sign out</button></div>
-
     <div class="page">
       <!-- OVERVIEW -->
       <section data-page="overview">
         <div class="phead">
-          <div><h1>Overview</h1><p id="ovDate">Membership at a glance</p></div>
+          <div><h1>Membership overview</h1><p class="lead" id="insights"></p><p id="ovDate"></p></div>
           <div class="acts"><button class="btn sec" data-reload><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn primary" data-go="add"><svg><use href="#i-plus"/></svg>Add member</button></div>
         </div>
         <div class="kpis" id="stats"></div>
-        <div class="insights"><div class="ih">Key insights</div><div class="ilist" id="insights"></div></div>
         <div class="grid2">
           <div class="card gcard" id="gGrowth"></div>
           <div class="card"><h3>Needs your attention</h3><p class="cs">Applications to review and members behind on tasks</p><div id="attention"></div></div>
@@ -492,6 +601,7 @@
     </div>
   </div>
 
+  <footer class="wfoot"><span><b>SEACARE</b><br>Sustainable Ecosystems and Coastal Action, Research, Empowerment</span><span><a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a> · <a href="/" target="_blank" rel="noopener">seacare.or.tz</a></span></footer>
   <nav class="bnav" id="bottomNav">
     <button data-view="overview"><svg><use href="#i-home"/></svg>Overview</button>
     <button data-view="applications"><svg><use href="#i-inbox"/></svg>Applications<span class="badge hidden" data-badge></span></button>
@@ -536,7 +646,7 @@
     catch { $("loginErr").textContent = "Wrong email or password."; }
   };
   $("adminPass").addEventListener("keydown", e => e.key === "Enter" && $("loginBtn").click());
-  $("logoutBtn").onclick = $("logoutBtn2").onclick = () => signOut(auth);
+  $("logoutBtn").onclick = () => signOut(auth);
 
   onAuthStateChanged(auth, async (user) => {
     $("loginView").classList.toggle("hidden", !!user);
@@ -620,7 +730,7 @@
   function renderOverview() {
     const mem = approved(), now = new Date();
     const thisMonth = mem.filter(a => a.date && a.date.getFullYear() === now.getFullYear() && a.date.getMonth() === now.getMonth()).length;
-    $("ovDate").textContent = "Membership at a glance · " + now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("ovDate").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const kp = (v, l, s, k, dot) => `<div class="kpi${k ? " click" : ""}"${k ? ` data-kpi="${k}" role="button" tabindex="0"` : ""}><span class="l">${dot ? `<span class="tag"><i style="background:${dot}"></i>${l}</span>` : l}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
     $("stats").innerHTML =
       `<div class="kpi hero click" data-kpi="members:approved" role="button" tabindex="0"><span class="l">Approved members</span><span class="v">${mem.length.toLocaleString()}</span><span class="s">${thisMonth ? `${thisMonth} joined this month` : "Counted on the website"}</span></div>` +
@@ -675,7 +785,6 @@
     const st = gstate[cfg.id] ||= { tab: "chart", ...cfg.defaults };
     const out = cfg.build(st);
     root.replaceChildren();
-    root.appendChild(h("div", "gk", cfg.kicker));
     root.appendChild(h("h3", "gt", out.title));
     root.appendChild(h("p", "gs", out.subtitle || cfg.subtitle));
     const ctl = h("div", "gctl");
@@ -898,7 +1007,7 @@
     out.push([`${pend}`, pend ? `application${pend === 1 ? "" : "s"} waiting for your decision.` : "applications waiting. You are up to date."]);
     const need = mem.filter(a => !exempt(a)).length, met = mem.filter(a => !exempt(a) && nTasks(a) >= TASKS_NEEDED).length;
     if (need) out.push([`${pct(met, need)}%`, `of members who need tasks have completed all 5.`]);
-    $("insights").replaceChildren(...out.slice(0, 4).map(([v, t]) => { const d = h("div", "ins"); d.append(h("b", null, v), h("span", null, t)); return d; }));
+    $("insights").replaceChildren(...out.slice(0, 4).flatMap(([v, t], i) => { const d = h("span", "ins"); d.append(h("b", null, v), document.createTextNode(" " + t + " ")); return [d]; }));
   }
 
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (view === "overview" && apps) renderOverview(); }, 150); });
