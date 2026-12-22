@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(location.protocol==="http:"&&/(^|\.)seacare\.or\.tz$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/\.html$/,"")+location.search+location.hash)</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Your SEACARE assignment</title>
+<link rel="icon" href="img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0b2545;--blue:#0672b8;--sky:#058ceb;--orange:#f26a1b;--orange-d:#d8560c;--sun:#ffe09a;--ink:#414141;--muted:#5f6b78;--line:#d9dee5;--red:#c0392b;--green:#0a8a1e;
+        --hd:'Barlow Condensed','Arial Narrow',sans-serif;--pad:max(24px,calc((100% - 1000px)/2 + 24px))}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.6 Lato,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+  seacare-header,seacare-footer{display:block;position:relative;z-index:7}
+  seacare-header:not(:defined){min-height:145px;background:#fff}
+  @media(max-width:900px){seacare-header:not(:defined){min-height:112px}}
+  .hero{background:linear-gradient(rgba(0,20,40,.3),rgba(0,20,40,.62)),url("img/bg/home.jpg") center 45%/cover no-repeat;color:#fff;padding:54px var(--pad) 46px}
+  .hero small{display:block;font:600 16px/1 var(--hd);text-transform:uppercase;color:var(--sun);letter-spacing:.04em;margin-bottom:10px}
+  .hero h1{font:700 clamp(32px,5vw,54px)/1.02 var(--hd);text-transform:uppercase;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  .hero p{margin:12px 0 0;font-size:18px;text-shadow:0 1px 8px rgba(0,0,0,.5);max-width:720px}
+  .strip{background:var(--blue);color:#fff;padding:18px var(--pad);display:flex;gap:30px;flex-wrap:wrap}
+  .strip div{font:600 15px/1.2 var(--hd);text-transform:uppercase;letter-spacing:.03em}
+  .strip b{display:block;font:700 26px/1.1 var(--hd);text-transform:none;letter-spacing:0}
+  main{padding:34px var(--pad) 60px}
+  h2{font:700 30px/1.05 var(--hd);color:#212121;margin:0 0 10px}
+  .instr{white-space:pre-line;background:#f3f7fa;border-left:4px solid var(--sky);padding:14px 18px;margin:0 0 30px}
+  .note{border-left:4px solid var(--orange);background:#fff4ec;padding:12px 16px;margin:0 0 26px}
+  label{display:block;font:700 17px/1.2 var(--hd);text-transform:uppercase;letter-spacing:.03em;color:var(--navy);margin:20px 0 7px}
+  label span{font:400 14px Lato,sans-serif;text-transform:none;letter-spacing:0;color:var(--muted)}
+  textarea,input[type=text],input[type=url]{width:100%;padding:12px 14px;border:1px solid #bfc7d1;font:inherit;border-radius:0;background:#fff}
+  textarea:focus,input:focus{outline:3px solid rgba(5,140,235,.25);border-color:var(--sky)}
+  .drop{border:2px dashed #b8c6d4;padding:22px;text-align:center;cursor:pointer;background:#fafcfe}
+  .drop:hover,.drop.on{border-color:var(--sky);background:#f2f8fd}
+  .drop b{display:block;font:700 18px/1.2 var(--hd);text-transform:uppercase;color:var(--navy)}
+  .drop span{font-size:14px;color:var(--muted)}
+  .btn{display:inline-block;margin-top:26px;font:700 18px/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;padding:16px 32px;border:0;background:var(--orange);color:#fff;cursor:pointer}
+  .btn:hover{background:var(--orange-d)}.btn:disabled{opacity:.6;cursor:wait}
+  .msg{margin-top:14px;font-weight:700;min-height:1.4em}.msg.err{color:var(--red)}
+  .done{border-left:4px solid var(--green);background:#eef8ef;padding:18px 20px}
+  .done h2{color:var(--green)}
+  .hidden{display:none!important}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+</style>
+<script src="site-chrome.js?v=3"></script>
+</head>
+<body>
+<seacare-header></seacare-header>
+
+<section class="hero">
+  <small>SEACARE member assignment</small>
+  <h1 id="aTitle">Your assignment</h1>
+  <p id="aHello">Loading your assignment...</p>
+</section>
+<div class="strip hidden" id="strip">
+  <div>Member<b id="sName"></b></div>
+  <div>Member no.<b id="sNo"></b></div>
+  <div>Due<b id="sDue"></b></div>
+  <div>Status<b id="sStatus"></b></div>
+</div>
+
+<main>
+  <div id="err" class="note hidden"></div>
+  <div id="view" class="hidden">
+    <h2>What to do</h2>
+    <div class="instr" id="aDetails"></div>
+    <div id="returned" class="note hidden"></div>
+    <div id="doneBox" class="done hidden"></div>
+
+    <form id="form" class="hidden" novalidate>
+      <h2>Send your work</h2>
+      <p style="margin:0">Tell SEACARE what you did. A photo, document or link helps the team approve it faster.</p>
+      <label for="report">Your report *<span> (what you did, where, with whom)</span></label>
+      <textarea id="report" rows="6" maxlength="3000" required></textarea>
+      <label for="link">Link <span>(optional, for example a Google Drive or Instagram post)</span></label>
+      <input id="link" type="url" maxlength="500" placeholder="https://">
+      <label>Photo or document <span>(optional, PDF, Word or photo, up to 3 MB)</span></label>
+      <div class="drop" id="drop" tabindex="0" role="button"><b id="dropName">Choose a file or drag it here</b><span>PDF, Word, JPG or PNG</span></div>
+      <input type="file" id="file" class="hidden" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic,image/*">
+      <button class="btn" id="send">Send my work</button>
+      <p class="msg" id="msg"></p>
+    </form>
+  </div>
+</main>
+
+<seacare-footer></seacare-footer>
+
+<script type="module">
+  import { SDK, getSeacareApp } from "./firebase-config.js?v=3";
+  const { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+  const db = getFirestore(await getSeacareApp());
+  const $ = id => document.getElementById(id);
+  const token = (location.hash.match(/t=([a-z0-9]{10,40})/) || [])[1];
+  const fmt = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const STATUS = { sent: "Waiting for your work", submitted: "Sent, being reviewed", approved: "Approved", returned: "Returned for changes" };
+  let it = null, file = null;
+
+  function fail(t) { $("err").textContent = t; $("err").classList.remove("hidden"); $("aHello").textContent = ""; }
+  async function show() {
+    if (!token) return fail("This link is not complete. Please open the full link SEACARE sent you.");
+    let snap;
+    try { snap = await getDoc(doc(db, "inbox", token)); } catch { return fail("We could not load your assignment. Check your internet connection and try again."); }
+    if (!snap.exists()) return fail("This assignment link is not valid or has been removed. Please contact info@seacare.or.tz.");
+    it = snap.data();
+    document.title = `${it.title} | SEACARE assignment`;
+    $("aTitle").textContent = it.title;
+    $("aHello").textContent = `Hello ${String(it.name || "").split(" ")[0]}, here is your assignment from SEACARE.`;
+    $("sName").textContent = it.name || ""; $("sNo").textContent = it.memberNo || "-";
+    $("sDue").textContent = it.due ? fmt(it.due) : "No deadline"; $("sStatus").textContent = STATUS[it.status] || it.status;
+    $("strip").classList.remove("hidden"); $("view").classList.remove("hidden");
+    $("aDetails").textContent = it.details || "Your coordinator will share the details with you.";
+    if (it.status === "returned") { $("returned").textContent = "SEACARE asked for changes: " + (it.returnNote || "Please update your report and send it again."); $("returned").classList.remove("hidden"); }
+    if (it.status === "sent" || it.status === "returned") { $("form").classList.remove("hidden"); if (it.report) $("report").value = it.report; if (it.link) $("link").value = it.link; }
+    else {
+      $("doneBox").innerHTML = it.status === "approved"
+        ? "<h2>Approved. Thank you!</h2><p style='margin:0'>SEACARE has approved your work and counted it towards your membership tasks.</p>"
+        : "<h2>Work received</h2><p style='margin:0'>Thank you. The SEACARE team is reviewing your work. You will hear from us if anything is needed.</p>";
+      $("doneBox").classList.remove("hidden");
+    }
+  }
+
+  const drop = $("drop");
+  drop.onclick = () => $("file").click();
+  drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+  ["dragover", "dragenter"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("on"); }));
+  ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("on"); }));
+  drop.addEventListener("drop", e => pick(e.dataTransfer.files[0]));
+  $("file").onchange = e => pick(e.target.files[0]);
+  function pick(f) {
+    $("msg").className = "msg"; $("msg").textContent = "";
+    if (!f) return;
+    if (f.size > 3145728) { file = null; $("dropName").textContent = "Choose a file or drag it here"; $("msg").className = "msg err"; $("msg").textContent = "That file is larger than 3 MB. Please choose a smaller one or share a link instead."; return; }
+    file = f; $("dropName").textContent = f.name;
+  }
+  const toB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const report = $("report").value.trim(), link = $("link").value.trim(), btn = $("send"), msg = $("msg");
+    msg.className = "msg";
+    if (!report) { msg.className = "msg err"; msg.textContent = "Please write a short report of what you did."; return; }
+    btn.disabled = true; msg.textContent = "Sending...";
+    try {
+      const upd = { report: report.slice(0, 3000), status: "submitted", submittedAt: serverTimestamp() };
+      if (link) upd.link = link.slice(0, 500);
+      if (file) {
+        const b64 = await toB64(file), size = 700000, n = Math.ceil(b64.length / size), prefix = String(Date.now());
+        for (let i = 0; i < n; i++) { msg.textContent = `Uploading file ${i + 1} of ${n}...`; await setDoc(doc(db, "inbox", token, "chunks", `${prefix}_${i}`), { data: b64.slice(i * size, (i + 1) * size) }); }
+        Object.assign(upd, { fileName: file.name.slice(0, 150), fileType: (file.type || "").slice(0, 100), fileSize: file.size, fileChunks: n, filePrefix: prefix });
+      }
+      await updateDoc(doc(db, "inbox", token), upd);
+      fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: "0189cdd7-3348-4838-bc03-927c0145bf0f", subject: `Assignment work received: ${it.title} (${it.name})`, from_name: "SEACARE website",
+          "Member": `${it.name} (${it.memberNo || ""})`, "Assignment": it.title, "Report": report, "Link": link || "", "File": file ? file.name : "None",
+          "Review and approve": `https://seacare.or.tz/admin#asg=${it.aid}` }) }).catch(() => {});
+      $("form").classList.add("hidden"); $("returned").classList.add("hidden");
+      $("sStatus").textContent = STATUS.submitted;
+      $("doneBox").innerHTML = "<h2>Thank you, your work was sent</h2><p style='margin:0'>The SEACARE team will review it. Once approved, it counts towards your 5 membership tasks.</p>";
+      $("doneBox").classList.remove("hidden"); $("doneBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      msg.className = "msg err";
+      msg.textContent = err.code === "permission-denied" ? "This assignment can no longer be changed. If you think this is a mistake, write to info@seacare.or.tz." : "Sending failed. Check your connection and try again.";
+      btn.disabled = false;
+    }
+  });
+  show();
+</script>
+</body>
+</html>

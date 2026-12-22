@@ -466,6 +466,28 @@
   }
   .editgrid{margin-top:18px!important;padding-top:4px}
   .editgrid label{font:700 14px/1.2 var(--hd);letter-spacing:.03em;color:#0b2545;display:block;margin-bottom:5px}
+  /* assignments */
+  textarea{width:100%;padding:10px 12px;border:1px solid #ccc;border-radius:0;font:inherit;resize:vertical}
+  #asgList{padding-left:0!important;padding-right:0!important}
+  @media(max-width:1250px){#asgList{padding-left:24px!important;padding-right:24px!important}}
+  @media(max-width:900px){#asgList{padding-left:14px!important;padding-right:14px!important}}
+  .asg{border-top:1px solid #dfe3e8;max-width:1200px}
+  .asg-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0;cursor:pointer}
+  .asg-top .name{font:700 22px/1.15 var(--hd);color:#0b2545}
+  .asg-top:hover .name{color:#0672b8}
+  .asg-prog{display:flex;gap:18px;font-size:14px;color:#555}
+  .asg-prog b{font:700 24px/1 var(--hd);color:#0b2545;margin-right:4px}
+  .asg-body{display:none;padding:0 0 20px}
+  .asg.open .asg-body{display:block}
+  .asg-det{white-space:pre-line;background:#f3f7fa;border-left:3px solid #058ceb;padding:10px 14px;margin:0 0 14px;font-size:15px}
+  .rcp{border-bottom:1px solid #eef1f5}
+  .rrow{display:grid;grid-template-columns:1.6fr 1fr 2.4fr;gap:12px;align-items:center;padding:11px 18px}
+  .racts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .racts .btn{min-height:34px;padding:6px 12px;font-size:14px}
+  .work{background:#fbfcfe;border-top:1px solid #eef1f5;padding:6px 18px 16px}
+  .wtabs button{min-width:96px;padding:0 14px;font-size:22px}
+  @media(max-width:1180px){.wtabs button{font-size:19px;min-width:0;padding:0 11px}.wbrand small{display:none}}
+  @media(max-width:900px){.bnav{grid-template-columns:repeat(5,1fr)}.rrow{grid-template-columns:1fr auto}.racts{grid-column:1/-1;justify-content:flex-start}.asg-prog{gap:12px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -475,6 +497,7 @@
   <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4.1a4 4 0 0 1 0 7.8M22 21c0-3.2-2-5.9-5-6.8"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7 1.4 0 2.7.4 3.8 1.1"/><path d="M19 14v7M15.5 17.5h7"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
@@ -511,6 +534,7 @@
         <button data-view="overview">Overview</button>
         <button data-view="applications">Applications<span class="badge hidden" data-badge></span></button>
         <button data-view="members">Members</button>
+        <button data-view="assign">Assignments<span class="badge hidden" data-badge2></span></button>
         <button data-view="add">Add</button>
       </nav>
     </div>
@@ -566,6 +590,27 @@
         <p class="err" id="appErr"></p>
       </section>
 
+      <!-- ASSIGNMENTS -->
+      <section data-page="assign" class="hidden">
+        <div class="phead"><div><h1>Assignments</h1><p>Send SEACARE tasks to members, collect their work and approve it. Approved work counts towards each member's 5 tasks.</p></div></div>
+        <div class="card" id="asgForm">
+          <h3>Send a new assignment</h3>
+          <p class="cs">Each member gets a private link to read the assignment and send back a short report, with a photo, document or link if they like.</p>
+          <div class="addgrid">
+            <div style="grid-column:span 2"><label for="aTitle">Assignment title *</label><input id="aTitle" placeholder="e.g. Beach clean-up at Coco Beach"></div>
+            <div><label for="aDue">Due date <span>(optional)</span></label><input id="aDue" type="date"></div>
+            <div style="grid-column:1/-1"><label for="aDetails">Instructions</label><textarea id="aDetails" rows="4" placeholder="What should members do, where, and what should they send back?"></textarea></div>
+            <div><label for="aTo">Send to</label><select id="aTo"><option value="all">All approved members</option><option value="category">One membership category</option><option value="member">One member</option></select></div>
+            <div id="aCatBox" class="hidden"><label for="aCat">Category</label><select id="aCat"><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select></div>
+            <div id="aMemBox" class="hidden"><label for="aMem">Member</label><select id="aMem"></select></div>
+            <div><label>&nbsp;</label><label class="chk"><input type="checkbox" id="aSkipExempt" checked> Skip members who need no tasks</label></div>
+          </div>
+          <div class="addrow"><button class="btn primary" id="aSend">Send assignment</button><span class="sub" id="aCount"></span></div>
+          <p class="okmsg" id="aMsg"></p>
+        </div>
+        <div id="asgList"></div>
+      </section>
+
       <!-- ADD MEMBERS -->
       <section data-page="add" class="hidden">
         <div class="phead"><div><h1>Add members</h1><p>For people who were already SEACARE members before online registration</p></div></div>
@@ -608,6 +653,7 @@
     <button data-view="overview"><svg><use href="#i-home"/></svg>Overview</button>
     <button data-view="applications"><svg><use href="#i-inbox"/></svg>Applications<span class="badge hidden" data-badge></span></button>
     <button data-view="members"><svg><use href="#i-users"/></svg>Members</button>
+    <button data-view="assign"><svg><use href="#i-task"/></svg>Tasks<span class="badge hidden" data-badge2></span></button>
     <button data-view="add"><svg><use href="#i-plus"/></svg>Add</button>
   </nav>
 </div>
@@ -627,7 +673,7 @@
 <script type="module">
   import { SDK, getSeacareApp } from "./firebase-config.js?v=3"; /* v4 */
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
-  const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+  const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);
 
   const app = await getSeacareApp();
   const auth = getAuth(app);
@@ -664,6 +710,7 @@
     try {
       const snap = await getDocs(query(collection(db, "applications"), orderBy("createdAt", "desc")));
       apps = snap.docs.map(d => ({ id: d.id, ...d.data(), date: d.data().createdAt?.toDate?.() || null }));
+      await loadAssignments();
       render();
       syncStats().catch(() => {});
     } catch (e) {
@@ -682,6 +729,8 @@
 
   // Link from the notification email: admin.html#app=<id> opens that application ready to approve
   function openFromLink() {
+    const ag = location.hash.match(/asg=([A-Za-z0-9]+)/);
+    if (ag) { history.replaceState(null, "", location.pathname); go("assign"); const blk = document.querySelector(`.asg[data-aid="${ag[1]}"]`); if (blk) { blk.classList.add("open"); blk.scrollIntoView({ behavior: "smooth" }); } return; }
     const m = location.hash.match(/app=([A-Za-z0-9]+)/); if (!m) return;
     history.replaceState(null, "", location.pathname);
     if (!apps.some(x => x.id === m[1])) { go("applications"); $("appErr").textContent = "That application was not found. It may have been deleted."; return; }
@@ -707,6 +756,7 @@
     if (e.target.closest("[data-reload]")) return load();
     const k = e.target.closest("[data-kpi]"); if (k) { const [v, t, low] = k.dataset.kpi.split(":"); go(v, t); if (low) { $("lowOnly").checked = true; render(); } }
     const o = e.target.closest("[data-open]"); if (o) openApp(o.dataset.open);
+    const ga = e.target.closest("[data-goasg]"); if (ga) { go("assign"); const blk = document.querySelector(`.asg[data-aid="${ga.dataset.goasg}"]`); if (blk) { blk.classList.add("open"); blk.scrollIntoView({ behavior: "smooth" }); } }
   });
   function openApp(id) {
     const a = apps.find(x => x.id === id); if (!a) return;
@@ -727,6 +777,10 @@
     document.querySelector('[data-page="overview"]').classList.toggle("hidden", view !== "overview");
     document.querySelector('[data-page="list"]').classList.toggle("hidden", !VIEW_TABS[view]);
     document.querySelector('[data-page="add"]').classList.toggle("hidden", view !== "add");
+    document.querySelector('[data-page="assign"]').classList.toggle("hidden", view !== "assign");
+    const toRev = inbox.filter(i => i.status === "submitted").length;
+    document.querySelectorAll("[data-badge2]").forEach(b => { b.textContent = toRev; b.classList.toggle("hidden", !toRev); });
+    if (view === "assign") renderAssign();
     if (view === "overview") renderOverview();
     if (VIEW_TABS[view]) renderList();
   }
@@ -749,9 +803,11 @@
   function drawAttention() {
     const pend = apps.filter(a => a.status === "pending").slice(0, 5);
     const low = apps.filter(needsTasks).sort((a, b) => nTasks(a) - nTasks(b)).slice(0, 5);
-    if (!pend.length && !low.length) { $("attention").innerHTML = `<div class="allclear"><svg width="22" height="22"><use href="#i-check"/></svg>All clear. No applications waiting and every member is on track.</div>`; return; }
+    const work = inbox.filter(i => i.status === "submitted").slice(0, 5);
+    if (!pend.length && !low.length && !work.length) { $("attention").innerHTML = `<div class="allclear"><svg width="22" height="22"><use href="#i-check"/></svg>All clear. No applications waiting and every member is on track.</div>`; return; }
     const ini = n => esc((n || "?").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase());
     $("attention").innerHTML = `<ul class="att">` +
+      work.map(i => `<li><span class="ic p">✓</span><span class="tx"><b>${esc(i.name)}</b><span>Sent work for: ${esc(i.title)}</span></span><button class="btn sec" data-goasg="${esc(i.aid)}">Review</button></li>`).join("") +
       pend.map(a => `<li><span class="ic p">${ini(a.fullName)}</span><span class="tx"><b>${esc(a.fullName)}</b><span>New application · ${esc(a.membershipType)} · ${fmtDate(a.date)}</span></span><button class="btn sec" data-open="${esc(a.id)}">Review</button></li>`).join("") +
       low.map(a => `<li><span class="ic t">${nTasks(a)}/5</span><span class="tx"><b>${esc(a.fullName)}</b><span>${esc(a.memberNo || "")} · ${TASKS_NEEDED - nTasks(a)} more task${TASKS_NEEDED - nTasks(a) === 1 ? "" : "s"} needed</span></span><button class="btn sec" data-open="${esc(a.id)}">Record task</button></li>`).join("") + `</ul>`;
   }
@@ -1077,6 +1133,161 @@
           </div>
         </div>
       </div>`).join("") : `<div class="empty">${$("search").value || $("fType").value || $("lowOnly").checked ? "No one matches these filters." : "Nothing here yet."}</div>`;
+  }
+
+  // ================= ASSIGNMENTS =================
+  // assignments/{aid}: what was sent. inbox/{token}: one per member, opened with the private link.
+  let asg = [], inbox = [], asgErr = "";
+  const ASG_LINK = t => `https://seacare.or.tz/assignment#t=${t}`;
+  const newToken = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return [...a].map(b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join(""); };
+  async function loadAssignments() {
+    asgErr = "";
+    try {
+      const [s1, s2] = await Promise.all([getDocs(collection(db, "assignments")), getDocs(collection(db, "inbox"))]);
+      asg = s1.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      inbox = s2.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) { asg = []; inbox = []; asgErr = e.code === "permission-denied" ? "Assignments are not switched on in the database rules yet." : e.message; }
+  }
+  const STATUS_LABEL = { sent: "Waiting", submitted: "To review", approved: "Approved", returned: "Returned" };
+  const STATUS_CLS = { sent: "uploading", submitted: "pending", approved: "approved", returned: "rejected" };
+  const waNumber = p => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "255" + d.slice(1); return d.length >= 9 ? d : ""; };
+  function shareText(it, a) {
+    return `Hello ${String(it.name || "").split(" ")[0]},\n\nSEACARE has a new assignment for you: ${a.title}.` +
+      (a.due ? `\nPlease complete it by ${new Date(a.due + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.` : "") +
+      `\n\nOpen your private link to read the instructions and send your report:\n${ASG_LINK(it.id)}\n\nThank you,\nSEACARE`;
+  }
+  function recipientsFor() {
+    const to = $("aTo").value, skip = $("aSkipExempt").checked;
+    let list = approved();
+    if (to === "category") list = list.filter(a => a.membershipType === $("aCat").value);
+    if (to === "member") list = list.filter(a => a.id === $("aMem").value);
+    else if (skip) list = list.filter(a => !exempt(a));
+    return list;
+  }
+  function renderAssign() {
+    // form
+    const mem = approved().slice().sort((a, b) => (a.memberNo || "").localeCompare(b.memberNo || ""));
+    const keep = $("aMem").value;
+    $("aMem").innerHTML = mem.map(a => `<option value="${esc(a.id)}">${esc(a.memberNo || "")} · ${esc(a.fullName)}</option>`).join("");
+    if (keep) $("aMem").value = keep;
+    $("aCatBox").classList.toggle("hidden", $("aTo").value !== "category");
+    $("aMemBox").classList.toggle("hidden", $("aTo").value !== "member");
+    $("aSkipExempt").closest("div").classList.toggle("hidden", $("aTo").value === "member");
+    const n = recipientsFor().length;
+    $("aCount").textContent = n ? `Will be sent to ${plural(n, "member")}.` : "No members match. Untick 'Skip members who need no tasks' to include founders and advisors.";
+    // list
+    const box = $("asgList");
+    if (asgErr) { box.innerHTML = `<p class="err">${esc(asgErr)}</p>`; return; }
+    if (!asg.length) { box.innerHTML = `<div class="card"><h3>Sent assignments</h3><p class="cs">Nothing sent yet. Assignments you send will appear here with each member's progress.</p></div>`; return; }
+    box.innerHTML = `<div class="card" style="padding-bottom:0!important"><h3>Sent assignments</h3><p class="cs">Open an assignment to share links, review work and approve it.</p></div>` + asg.map(a => {
+      const items = inbox.filter(i => i.aid === a.id).sort((x, y) => (x.memberNo || "").localeCompare(y.memberNo || ""));
+      const c = k => items.filter(i => i.status === k).length;
+      const due = a.due ? new Date(a.due + "T12:00") : null, late = due && due < new Date() && c("sent") + c("returned");
+      return `<div class="asg" data-aid="${esc(a.id)}">
+        <div class="asg-top">
+          <div><div class="name">${esc(a.title)}</div><div class="sub">Sent ${a.createdAt?.toDate ? fmtDate(a.createdAt.toDate()) : ""} to ${esc(a.targetLabel || plural(items.length, "member"))}${due ? ` · due ${fmtDate(due)}` : ""}${late ? ` · <b style="color:var(--red)">past due</b>` : ""}</div></div>
+          <div class="asg-prog"><span><b>${c("submitted")}</b> to review</span><span><b>${c("approved")}</b> approved</span><span><b>${c("sent") + c("returned")}</b> waiting</span></div>
+        </div>
+        <div class="asg-body">
+          ${a.details ? `<p class="asg-det">${esc(a.details)}</p>` : ""}
+          <div class="lhead" style="grid-template-columns:1.6fr 1fr 2.4fr"><div>Member</div><div>Status</div><div style="text-align:right">Actions</div></div>
+          ${items.map(it => `<div class="rcp" data-tok="${esc(it.id)}">
+            <div class="rrow">
+              <div><b>${esc(it.name)}</b><div class="sub">${esc(it.memberNo || "")}</div></div>
+              <div><span class="pill ${STATUS_CLS[it.status] || ""}">${STATUS_LABEL[it.status] || esc(it.status)}</span>${it.submittedAt?.toDate ? `<div class="sub">${fmtDate(it.submittedAt.toDate())}</div>` : ""}</div>
+              <div class="racts">
+                ${it.status === "submitted" ? `<button class="btn ok" data-ra="review">Review work</button>` : ""}
+                ${it.status === "approved" ? `<button class="btn ghost" data-ra="review">View work</button>` : ""}
+                ${it.email ? `<a class="btn sec" href="mailto:${encodeURIComponent(it.email)}?subject=${encodeURIComponent("SEACARE assignment: " + a.title)}&body=${encodeURIComponent(shareText(it, a))}">Email</a>` : ""}
+                <a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${waNumber(it.phone)}?text=${encodeURIComponent(shareText(it, a))}">WhatsApp</a>
+                <button class="btn ghost" data-ra="copy">Copy link</button>
+              </div>
+            </div>
+            <div class="rwork hidden"></div>
+          </div>`).join("")}
+          <div class="actions"><button class="btn ghost" data-ra="delasg">Delete assignment</button></div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+  ["aTo", "aCat", "aMem", "aSkipExempt"].forEach(id => $(id).addEventListener("change", renderAssign));
+  $("aSend").onclick = async () => {
+    const btn = $("aSend"), msg = $("aMsg"); msg.style.color = ""; msg.textContent = "";
+    const title = $("aTitle").value.trim(); if (!title) { msg.style.color = "var(--red)"; msg.textContent = "Please give the assignment a title."; return; }
+    const list = recipientsFor(); if (!list.length) { msg.style.color = "var(--red)"; msg.textContent = "No members to send to."; return; }
+    const to = $("aTo").value;
+    const targetLabel = to === "all" ? "all approved members" : to === "category" ? `all ${$("aCat").value}s` : list[0].fullName;
+    btn.disabled = true;
+    try {
+      const aRef = doc(collection(db, "assignments")), batch = writeBatch(db);
+      batch.set(aRef, { title: clip(title, 160), details: clip($("aDetails").value, 3000), due: $("aDue").value || "", target: to, targetLabel,
+                        createdAt: serverTimestamp(), createdBy: auth.currentUser.email });
+      list.forEach(m => batch.set(doc(db, "inbox", newToken()), { aid: aRef.id, title: clip(title, 160), details: clip($("aDetails").value, 3000), due: $("aDue").value || "",
+        appId: m.id, name: m.fullName || "", memberNo: m.memberNo || "", email: m.email || "", phone: m.phone || "", status: "sent", sentAt: serverTimestamp() }));
+      await batch.commit();
+      ["aTitle", "aDetails", "aDue"].forEach(id => $(id).value = "");
+      await loadAssignments(); renderAssign();
+      msg.textContent = `Sent to ${plural(list.length, "member")}. Now share each member's link below by email, WhatsApp or copy.`;
+      document.querySelector(`.asg[data-aid="${aRef.id}"]`)?.classList.add("open");
+    } catch (e) { msg.style.color = "var(--red)"; msg.textContent = "Could not send: " + e.message; }
+    btn.disabled = false;
+  };
+  $("asgList").addEventListener("click", async e => {
+    const blk = e.target.closest(".asg"); if (!blk) return;
+    if (e.target.closest(".asg-top")) { blk.classList.toggle("open"); return; }
+    const b = e.target.closest("[data-ra]"); if (!b) return;
+    const a = asg.find(x => x.id === blk.dataset.aid), row = b.closest(".rcp"), it = row && inbox.find(x => x.id === row.dataset.tok);
+    const act = b.dataset.ra;
+    try {
+      if (act === "copy") { await navigator.clipboard.writeText(ASG_LINK(it.id)).catch(() => prompt("Copy this link:", ASG_LINK(it.id))); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy link", 2000); return; }
+      if (act === "review") { const w = row.querySelector(".rwork"); w.classList.toggle("hidden"); if (!w.classList.contains("hidden")) showWork(it, a, w); return; }
+      if (act === "dlfile") return downloadWork(it, b);
+      if (act === "approve") {
+        b.disabled = true;
+        await runTransaction(db, async tx => {
+          const mRef = doc(db, "applications", it.appId), mSnap = await tx.get(mRef);
+          tx.update(doc(db, "inbox", it.id), { status: "approved", reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email });
+          if (mSnap.exists()) tx.update(mRef, { tasks: [...(mSnap.data().tasks || []), { t: a.title.slice(0, 160), d: new Date().toISOString().slice(0, 10), by: auth.currentUser.email, aid: a.id }] });
+        });
+        await load(); go("assign"); document.querySelector(`.asg[data-aid="${a.id}"]`)?.classList.add("open"); return;
+      }
+      if (act === "return") {
+        const note = prompt(`Send ${it.name}'s work back for changes?\n\nWrite what they should improve (they will see this on their link):`, "");
+        if (note === null) return;
+        await updateDoc(doc(db, "inbox", it.id), { status: "returned", returnNote: clip(note, 600), reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email });
+        await load(); go("assign"); document.querySelector(`.asg[data-aid="${a.id}"]`)?.classList.add("open"); return;
+      }
+      if (act === "delasg") {
+        if (!confirm(`Delete the assignment "${a.title}" and every member's link and submitted work?\n\nTasks already approved stay on members' records.`)) return;
+        for (const it2 of inbox.filter(x => x.aid === a.id)) {
+          const ch = await getDocs(collection(db, "inbox", it2.id, "chunks")); await Promise.all(ch.docs.map(c => deleteDoc(c.ref)));
+          await deleteDoc(doc(db, "inbox", it2.id));
+        }
+        await deleteDoc(doc(db, "assignments", a.id)); await load(); go("assign"); return;
+      }
+    } catch (err) { alert("Action failed: " + err.message); b.disabled = false; }
+  });
+  function showWork(it, a, w) {
+    w.innerHTML = `<div class="work">
+      <div class="dgrid" style="grid-template-columns:1fr">
+        <div><b>Report from ${esc(it.name)}</b>${esc(it.report || "-").replace(/\n/g, "<br>")}</div>
+        ${it.link ? `<div><b>Link</b><a href="${esc(/^https?:\/\//i.test(it.link) ? it.link : "https://" + it.link)}" target="_blank" rel="noopener">${esc(it.link)}</a></div>` : ""}
+        ${it.fileName ? `<div><b>Attachment</b><button class="btn sec" data-ra="dlfile">Download ${esc(it.fileName)} (${((it.fileSize || 0) / 1048576).toFixed(1)} MB)</button></div>` : ""}
+        ${it.returnNote ? `<div><b>Your earlier note</b>${esc(it.returnNote)}</div>` : ""}
+      </div>
+      ${it.status === "submitted" ? `<div class="actions"><button class="btn ok" data-ra="approve">Approve (counts as a task)</button><button class="btn danger" data-ra="return">Return for changes</button></div>` : ""}
+    </div>`;
+  }
+  async function downloadWork(it, btn) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "Downloading...";
+    try {
+      const snap = await getDocs(collection(db, "inbox", it.id, "chunks"));
+      const parts = snap.docs.filter(d => d.id.startsWith(it.filePrefix + "_")).sort((x, y) => Number(x.id.split("_")[1]) - Number(y.id.split("_")[1])).map(d => d.data().data).join("");
+      const bin = atob(parts), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: it.fileType || "application/octet-stream" }));
+      const l = document.createElement("a"); l.href = url; l.download = `${it.name} - ${it.fileName}`.replace(/[\\/:*?"<>|]/g, "_"); l.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (e) { alert("Download failed: " + e.message); }
+    btn.disabled = false; btn.textContent = label;
   }
 
   function mailto(a) {
