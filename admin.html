@@ -501,6 +501,17 @@
   .flist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .fchip{display:inline-flex;align-items:center;gap:6px;background:#e8f1fa;color:#0b2545;padding:5px 6px 5px 10px;font-size:14px}
   .fchip small{color:#666}.fchip button{border:0;background:none;color:#c0392b;font-size:18px;cursor:pointer;line-height:1}
+  /* ---------- fit every screen ---------- */
+  .wtabs button{font-size:clamp(16px,1.55vw,23px)!important;padding:0 clamp(8px,1.05vw,18px)!important;min-width:0!important;white-space:nowrap}
+  .wbrand b{font-size:clamp(30px,2.9vw,42px)}
+  .wbrand img{width:clamp(52px,5vw,70px);height:clamp(52px,5vw,70px)}
+  @media(max-width:1360px){.wbrand small{display:none}}
+  input[type=file]{max-width:100%!important;min-width:0}
+  #csvIn{width:100%}
+  .bnav button{min-width:0;overflow:hidden}
+  @media(max-width:900px){.addgrid>div{grid-column:1/-1!important}.pickbar input{min-width:0;flex-basis:100%}}
+  @media(max-width:380px){.bnav button{font-size:11px!important;letter-spacing:0!important}.bnav button svg{width:20px;height:20px}
+    .wbrand b{font-size:26px}.wlink{padding:0 9px;font-size:11px}.racts .btn{padding:6px 9px;font-size:13px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -671,8 +682,8 @@
 
   <footer class="wfoot"><span><b>SEACARE</b><br>Sustainable Ecosystems and Coastal Action, Research, Empowerment</span><span><a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a> · <a href="/" target="_blank" rel="noopener">seacare.or.tz</a></span></footer>
   <nav class="bnav" id="bottomNav">
-    <button data-view="overview"><svg><use href="#i-home"/></svg>Overview</button>
-    <button data-view="applications"><svg><use href="#i-inbox"/></svg>Applications<span class="badge hidden" data-badge></span></button>
+    <button data-view="overview"><svg><use href="#i-home"/></svg>Home</button>
+    <button data-view="applications"><svg><use href="#i-inbox"/></svg>Pending<span class="badge hidden" data-badge></span></button>
     <button data-view="members"><svg><use href="#i-users"/></svg>Members</button>
     <button data-view="assign"><svg><use href="#i-task"/></svg>Tasks<span class="badge hidden" data-badge2></span></button>
     <button data-view="add"><svg><use href="#i-plus"/></svg>Add</button>
@@ -855,7 +866,8 @@
         t.replaceChildren(h("b", null, value)); const s = h("span");
         if (color) { const k = h("i", "k"); k.style.background = color; s.appendChild(k); }
         s.appendChild(document.createTextNode(label)); t.appendChild(s);
-        t.style.left = x + "px"; t.style.top = y + "px"; t.style.opacity = 1;
+        t.style.opacity = 1; const bw = box.clientWidth, tw = t.offsetWidth;
+        t.style.left = Math.min(Math.max(x, tw / 2 + 2), bw - tw / 2 - 2) + "px"; t.style.top = y + "px";
       },
       hide() { t.style.opacity = 0; }
     };
