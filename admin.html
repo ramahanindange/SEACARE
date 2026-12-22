@@ -147,6 +147,7 @@
           <div><label>Member number <span>(optional)</span></label><input id="mNo" placeholder="Empty = next number"></div>
           <div><label>Role in SEACARE <span>(optional)</span></label><input id="mRole" placeholder="e.g. Treasurer"></div>
           <div><label class="chk"><input type="checkbox" id="mFounder"> Founding member</label></div>
+          <div><label class="chk"><input type="checkbox" id="mExempt"> No tasks needed (advisor, honorary)</label></div>
         </div>
         <div class="addrow">
           <button class="ok" id="addSaveBtn">Add member</button>
@@ -191,7 +192,8 @@
   const TABS = [["pending", "Pending"], ["approved", "Approved members"], ["rejected", "Rejected"], ["disqualified", "Disqualified"], ["uploading", "Incomplete"], ["all", "All"]];
   const TASKS_NEEDED = 5;
   const nTasks = (a) => (a.tasks || []).length;
-  const needsTasks = (a) => a.status === "approved" && !a.founder && nTasks(a) < TASKS_NEEDED;
+  const exempt = (a) => !!(a.founder || a.taskExempt);
+  const needsTasks = (a) => a.status === "approved" && !exempt(a) && nTasks(a) < TASKS_NEEDED;
 
   $("loginBtn").onclick = async () => {
     $("loginErr").textContent = "";
@@ -265,7 +267,7 @@
           <div class="hm">${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
           <div class="hm sub">${a.date ? a.date.toLocaleDateString("en-GB") : ""}</div>
           <div class="hm">${a.memberNo ? `<b>${esc(a.memberNo)}</b>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
-          <div>${a.founder ? `<span class="pill founder">Founder</span> ` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span> ` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span>${a.source === "existing" ? ` <span class="pill existing">existing</span>` : ""}</div>
+          <div>${a.founder ? `<span class="pill founder">Founder</span> ` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span> ` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span> ` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span>${a.source === "existing" ? ` <span class="pill existing">existing</span>` : ""}</div>
         </div>
         <div class="detail">
           <div class="dgrid">
@@ -288,6 +290,7 @@
             ${a.status === "disqualified" ? `<button class="ok" data-act="reinstate">Reinstate member</button>`
               : a.status !== "approved" ? `<button class="ok" data-act="approve">Approve</button>` : ""}
             ${a.status === "approved" ? `<button class="dq" data-act="disqualify">Disqualify</button>` : ""}
+            ${a.status === "approved" && !a.founder ? `<button class="light" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
             ${a.status === "pending" ? `<button class="no" data-act="reject">Reject</button>` : ""}
             <button class="ghost" data-act="delete">Delete application</button>
             <a href="${mailto(a)}">Email applicant</a>
@@ -323,7 +326,7 @@
     try {
       if (act === "approve") await approve(a);
       if (act === "disqualify") {
-        const left = a.founder ? 0 : TASKS_NEEDED - nTasks(a);
+        const left = exempt(a) ? 0 : TASKS_NEEDED - nTasks(a);
         const reason = prompt(`Disqualify ${a.fullName}${a.memberNo ? " (" + a.memberNo + ")" : ""}?\n\n` +
           (a.founder ? `${a.fullName} is a founding member of SEACARE.` : left > 0 ? `They have completed ${nTasks(a)} of the ${TASKS_NEEDED} required SEACARE tasks.` : `They have completed all ${TASKS_NEEDED} required tasks.`) +
           `\nThey will be removed from the member count on the website. You can reinstate them later.\n\nReason (optional):`,
@@ -337,6 +340,13 @@
       if (act === "reinstate" && confirm(`Reinstate ${a.fullName}? They keep their member number ${a.memberNo || ""} and are counted again on the website.`)) {
         await updateDoc(doc(db, "applications", a.id), { status: "approved", reinstatedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
         await syncStats();
+      }
+      if (act === "exempt") {
+        const on = !a.taskExempt;
+        if (confirm(on ? `${a.fullName} will not need to complete the 5 SEACARE tasks.` : `${a.fullName} will again need to complete 5 SEACARE tasks.`)) {
+          await updateDoc(doc(db, "applications", a.id), { taskExempt: on });
+          await load(); reopen(a.id); return;
+        } else { e.target.disabled = false; return; }
       }
       if (act === "addtask") {
         const box = e.target.closest(".tasks"), title = box.querySelector("[data-tname]").value.trim(), d = box.querySelector("[data-tdate]").value;
@@ -359,10 +369,10 @@
 
   // SEACARE-authorised tasks: every member must complete 5 or can be disqualified
   function taskBox(a) {
-    const n = nTasks(a), pct = Math.min(100, n / TASKS_NEEDED * 100), low = n < TASKS_NEEDED && !a.founder;
+    const n = nTasks(a), pct = Math.min(100, n / TASKS_NEEDED * 100), low = n < TASKS_NEEDED && !exempt(a);
     return `<div class="tasks">
       <h4>SEACARE tasks completed: ${n} of ${TASKS_NEEDED} <span class="tbar ${low ? "low" : ""}"><i style="width:${pct}%"></i></span>
-        <span class="sub" style="font-weight:400">${a.founder ? "Founders are exempt from the 5-task rule" : low ? `${TASKS_NEEDED - n} more needed` : "Requirement met"}</span></h4>
+        <span class="sub" style="font-weight:400">${a.founder ? "Founders are exempt from the 5-task rule" : a.taskExempt ? "Exempt from the 5-task rule" : low ? `${TASKS_NEEDED - n} more needed` : "Requirement met"}</span></h4>
       ${n ? `<ol>${a.tasks.map((t, i) => `<li>${esc(t.t)} <span class="sub">(${esc(t.d)})</span><button data-act="deltask" data-i="${i}" title="Remove">&times;</button></li>`).join("")}</ol>`
           : `<p class="sub" style="margin:0 0 10px">No tasks recorded yet.</p>`}
       ${a.status === "approved" ? `<div class="tadd"><input data-tname placeholder="Task completed, e.g. Beach clean-up at Coco Beach"><input data-tdate type="date"><button class="ok" data-act="addtask">Add task</button></div>` : ""}
@@ -472,7 +482,7 @@
         fullName: clip(m.name, 120), email, phone: clip(m.phone, 30), region: clip(m.region, 60),
         profession: clip(m.profession, 120), institution: clip(m.institution, 160), membershipType: m.type,
         isStudent: m.type === "Student & Youth Member", consent: true, labels: [], source: m.founder ? "founder" : "existing",
-        founder: !!m.founder, role: clip(m.role, 80),
+        founder: !!m.founder, taskExempt: !!m.exempt, role: clip(m.role, 80),
         status: "approved", memberNo: "SC-" + String(no).padStart(4, "0"),
         createdAt: joined || serverTimestamp(), decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email
       });
@@ -487,12 +497,12 @@
     const btn = $("addSaveBtn"); $("addMsg").style.color = ""; $("addMsg").textContent = "";
     const m = { name: $("mName").value, type: $("mType").value, email: $("mEmail").value, phone: $("mPhone").value,
       region: $("mRegion").value, profession: $("mProf").value, institution: $("mInst").value, date: $("mDate").value, no: $("mNo").value.trim(),
-      role: $("mRole").value, founder: $("mFounder").checked };
+      role: $("mRole").value, founder: $("mFounder").checked, exempt: $("mExempt").checked };
     if (!m.name.trim()) { $("addMsg").style.color = "var(--red)"; $("addMsg").textContent = "Please type the member's full name."; return; }
     btn.disabled = true;
     try {
       await addExisting(m);
-      ["mName", "mEmail", "mPhone", "mRegion", "mProf", "mInst", "mDate", "mNo", "mRole"].forEach(id => $(id).value = ""); $("mFounder").checked = false;
+      ["mName", "mEmail", "mPhone", "mRegion", "mProf", "mInst", "mDate", "mNo", "mRole"].forEach(id => $(id).value = ""); $("mFounder").checked = false; $("mExempt").checked = false;
       await load(); await syncStats();
       $("addMsg").textContent = `${m.name.trim()} was added to Approved members.`;
       $("mName").focus();
@@ -560,10 +570,10 @@
   };
 
   $("csvBtn").onclick = () => {
-    const cols = ["Status", "Member No", "Applied", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Student", "Area of interest", "Why join", "Attachments", "Tasks completed", "Tasks", "Founder", "Role"];
+    const cols = ["Status", "Member No", "Applied", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Student", "Area of interest", "Why join", "Attachments", "Tasks completed", "Tasks", "Founder", "Role", "Task rule"];
     const lines = filtered().map(a => [a.status === "uploading" ? "incomplete" : a.status, a.memberNo || "", a.date ? a.date.toISOString().slice(0, 10) : "",
       a.fullName, a.email, a.phone, a.region, a.profession, a.institution || "", a.membershipType, a.isStudent ? "Yes" : "No",
-      a.interest || "", a.reason || "", (a.labels || []).join("; "), nTasks(a), (a.tasks || []).map(t => `${t.t} (${t.d})`).join("; "), a.founder ? "Yes" : "", a.role || ""]);
+      a.interest || "", a.reason || "", (a.labels || []).join("; "), nTasks(a), (a.tasks || []).map(t => `${t.t} (${t.d})`).join("; "), a.founder ? "Yes" : "", a.role || "", exempt(a) ? "No tasks needed" : ""]);
     const csv = "\uFEFF" + [cols, ...lines].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
