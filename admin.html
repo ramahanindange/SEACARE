@@ -488,6 +488,19 @@
   .wtabs button{min-width:96px;padding:0 14px;font-size:22px}
   @media(max-width:1180px){.wtabs button{font-size:19px;min-width:0;padding:0 11px}.wbrand small{display:none}}
   @media(max-width:900px){.bnav{grid-template-columns:repeat(5,1fr)}.rrow{grid-template-columns:1fr auto}.racts{grid-column:1/-1;justify-content:flex-start}.asg-prog{gap:12px}}
+  .pickbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .pickbar input{flex:1;min-width:220px}
+  .picklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;max-height:300px;overflow:auto;border:1px solid #dfe3e8;padding:8px;background:#fafcfe}
+  .pk{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid transparent;cursor:pointer;background:#fff}
+  .pk:hover{border-color:#cfe0f1}.pk.on{border-color:#0672b8;background:#f2f8fd}
+  .pk input{width:17px;height:17px;min-height:0;margin:2px 0 0}
+  .pk b{display:block;font-weight:700;color:#0b2545;font-size:15px}.pk small{color:#666;font-size:12.5px}
+  .drop{border:2px dashed #b8c6d4;padding:18px;text-align:center;cursor:pointer;background:#fafcfe}
+  .drop:hover,.drop.on{border-color:#058ceb;background:#f2f8fd}
+  .drop b{display:block;font:700 17px/1.2 var(--hd);text-transform:uppercase;color:#0b2545}.drop span{font-size:13.5px;color:#666}
+  .flist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .fchip{display:inline-flex;align-items:center;gap:6px;background:#e8f1fa;color:#0b2545;padding:5px 6px 5px 10px;font-size:14px}
+  .fchip small{color:#666}.fchip button{border:0;background:none;color:#c0392b;font-size:18px;cursor:pointer;line-height:1}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -600,10 +613,18 @@
             <div style="grid-column:span 2"><label for="aTitle">Assignment title *</label><input id="aTitle" placeholder="e.g. Beach clean-up at Coco Beach"></div>
             <div><label for="aDue">Due date <span>(optional)</span></label><input id="aDue" type="date"></div>
             <div style="grid-column:1/-1"><label for="aDetails">Instructions</label><textarea id="aDetails" rows="4" placeholder="What should members do, where, and what should they send back?"></textarea></div>
-            <div><label for="aTo">Send to</label><select id="aTo"><option value="all">All approved members</option><option value="category">One membership category</option><option value="member">One member</option></select></div>
+            <div><label for="aTo">Send to</label><select id="aTo"><option value="all">All approved members</option><option value="pick">Choose members</option><option value="category">One membership category</option><option value="member">One member</option></select></div>
             <div id="aCatBox" class="hidden"><label for="aCat">Category</label><select id="aCat"><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select></div>
             <div id="aMemBox" class="hidden"><label for="aMem">Member</label><select id="aMem"></select></div>
             <div><label>&nbsp;</label><label class="chk"><input type="checkbox" id="aSkipExempt" checked> Skip members who need no tasks</label></div>
+            <div id="aPickBox" class="hidden" style="grid-column:1/-1">
+              <div class="pickbar"><input id="aPickQ" placeholder="Search by name, member number or category"><button class="btn sec" type="button" id="aPickAll">Select all</button><button class="btn ghost" type="button" id="aPickNone">Clear</button><span class="sub" id="aPickN"></span></div>
+              <div class="picklist" id="aPick"></div>
+            </div>
+            <div style="grid-column:1/-1"><label>Attachments for members <span>(optional, up to 3 files, 3 MB each: PDF, Word, Excel, PowerPoint, photos)</span></label>
+              <div class="drop" id="aDrop" tabindex="0" role="button"><b>Choose files or drag them here</b><span>Members can download these from their assignment link</span></div>
+              <input type="file" id="aFiles" multiple class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.heic,image/*">
+              <div id="aFileList" class="flist"></div></div>
           </div>
           <div class="addrow"><button class="btn primary" id="aSend">Send assignment</button><span class="sub" id="aCount"></span></div>
           <p class="okmsg" id="aMsg"></p>
@@ -672,6 +693,7 @@
 </script>
 <script type="module">
   import { SDK, getSeacareApp } from "./firebase-config.js?v=3"; /* v4 */
+  const sz = b => (b || 0) >= 1048576 ? ((b || 0) / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import(`${SDK}/firebase-auth.js`);
   const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);
 
@@ -1161,6 +1183,7 @@
     let list = approved();
     if (to === "category") list = list.filter(a => a.membershipType === $("aCat").value);
     if (to === "member") list = list.filter(a => a.id === $("aMem").value);
+    else if (to === "pick") list = list.filter(a => picked.has(a.id));
     else if (skip) list = list.filter(a => !exempt(a));
     return list;
   }
@@ -1172,7 +1195,10 @@
     if (keep) $("aMem").value = keep;
     $("aCatBox").classList.toggle("hidden", $("aTo").value !== "category");
     $("aMemBox").classList.toggle("hidden", $("aTo").value !== "member");
-    $("aSkipExempt").closest("div").classList.toggle("hidden", $("aTo").value === "member");
+    $("aSkipExempt").closest("div").classList.toggle("hidden", $("aTo").value === "member" || $("aTo").value === "pick");
+    $("aPickBox").classList.toggle("hidden", $("aTo").value !== "pick");
+    if ($("aTo").value === "pick") renderPick();
+    renderAFiles();
     const n = recipientsFor().length;
     $("aCount").textContent = n ? `Will be sent to ${plural(n, "member")}.` : "No members match. Untick 'Skip members who need no tasks' to include founders and advisors.";
     // list
@@ -1190,6 +1216,7 @@
         </div>
         <div class="asg-body">
           ${a.details ? `<p class="asg-det">${esc(a.details)}</p>` : ""}
+          ${(a.files || []).length ? `<div class="files" style="margin:0 0 14px">${a.files.map(f => `<button data-ra="dlafile" data-fid="${esc(f.id)}">&#128206; ${esc(f.name)} (${sz(f.size)})</button>`).join("")}</div>` : ""}
           <div class="lhead" style="grid-template-columns:1.6fr 1fr 2.4fr"><div>Member</div><div>Status</div><div style="text-align:right">Actions</div></div>
           ${items.map(it => `<div class="rcp" data-tok="${esc(it.id)}">
             <div class="rrow">
@@ -1211,21 +1238,65 @@
     }).join("");
   }
   ["aTo", "aCat", "aMem", "aSkipExempt"].forEach(id => $(id).addEventListener("change", renderAssign));
+  // ---- choose members ----
+  const picked = new Set();
+  function pickable() { const q = $("aPickQ").value.toLowerCase(); return approved().slice().sort((a, b) => (a.memberNo || "").localeCompare(b.memberNo || ""))
+    .filter(a => !q || [a.fullName, a.memberNo, a.membershipType, a.role, a.region].join(" ").toLowerCase().includes(q)); }
+  function renderPick() {
+    $("aPick").innerHTML = pickable().map(a => `<label class="pk${picked.has(a.id) ? " on" : ""}"><input type="checkbox" data-pk="${esc(a.id)}"${picked.has(a.id) ? " checked" : ""}><span><b>${esc(a.fullName)}</b><small>${esc(a.memberNo || "")} · ${esc(a.membershipType)}${exempt(a) ? " · no tasks needed" : ""}</small></span></label>`).join("") || `<p class="sub">No members match.</p>`;
+    $("aPickN").textContent = `${picked.size} selected`;
+    const n = recipientsFor().length; $("aCount").textContent = n ? `Will be sent to ${plural(n, "member")}.` : "Tick the members who should get this assignment.";
+  }
+  $("aPick").addEventListener("change", e => { const c = e.target.closest("[data-pk]"); if (!c) return; c.checked ? picked.add(c.dataset.pk) : picked.delete(c.dataset.pk); renderPick(); });
+  $("aPickQ").addEventListener("input", renderPick);
+  $("aPickAll").onclick = () => { pickable().forEach(a => picked.add(a.id)); renderPick(); };
+  $("aPickNone").onclick = () => { picked.clear(); renderPick(); };
+  // ---- attachments sent with the assignment ----
+  let aFiles = [];
+  const MAXF = 3, MAXB = 3145728;
+  function addAFiles(list) {
+    const msg = $("aMsg"); msg.textContent = ""; msg.style.color = "";
+    for (const f of list) {
+      if (aFiles.length >= MAXF) { msg.style.color = "var(--red)"; msg.textContent = `You can attach up to ${MAXF} files.`; break; }
+      if (f.size > MAXB) { msg.style.color = "var(--red)"; msg.textContent = `${f.name} is larger than 3 MB.`; continue; }
+      aFiles.push(f);
+    }
+    renderAFiles();
+  }
+  function renderAFiles() { $("aFileList").innerHTML = aFiles.map((f, i) => `<span class="fchip">${esc(f.name)} <small>${sz(f.size)}</small><button type="button" data-rmf="${i}" aria-label="Remove">&times;</button></span>`).join(""); }
+  $("aDrop").onclick = () => $("aFiles").click();
+  $("aDrop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("aFiles").click(); } };
+  ["dragover", "dragenter"].forEach(t => $("aDrop").addEventListener(t, e => { e.preventDefault(); $("aDrop").classList.add("on"); }));
+  ["dragleave", "drop"].forEach(t => $("aDrop").addEventListener(t, e => { e.preventDefault(); $("aDrop").classList.remove("on"); }));
+  $("aDrop").addEventListener("drop", e => addAFiles([...e.dataTransfer.files]));
+  $("aFiles").onchange = e => { addAFiles([...e.target.files]); e.target.value = ""; };
+  $("aFileList").addEventListener("click", e => { const b = e.target.closest("[data-rmf]"); if (b) { aFiles.splice(+b.dataset.rmf, 1); renderAFiles(); } });
+  const toB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+  async function uploadAFile(f, aid, msg, k, n) {
+    const id = newToken(), b64 = await toB64(f), size = 700000, chunks = Math.ceil(b64.length / size);
+    for (let i = 0; i < chunks; i++) { msg.textContent = `Uploading file ${k} of ${n}...`; await setDoc(doc(db, "assignmentFiles", id, "chunks", String(i)), { data: b64.slice(i * size, (i + 1) * size) }); }
+    const meta = { id, name: f.name.slice(0, 150), type: (f.type || "").slice(0, 100), size: f.size, chunks };
+    await setDoc(doc(db, "assignmentFiles", id), { ...meta, aid });
+    return meta;
+  }
   $("aSend").onclick = async () => {
     const btn = $("aSend"), msg = $("aMsg"); msg.style.color = ""; msg.textContent = "";
     const title = $("aTitle").value.trim(); if (!title) { msg.style.color = "var(--red)"; msg.textContent = "Please give the assignment a title."; return; }
     const list = recipientsFor(); if (!list.length) { msg.style.color = "var(--red)"; msg.textContent = "No members to send to."; return; }
     const to = $("aTo").value;
-    const targetLabel = to === "all" ? "all approved members" : to === "category" ? `all ${$("aCat").value}s` : list[0].fullName;
+    const targetLabel = to === "all" ? "all approved members" : to === "category" ? `all ${$("aCat").value}s` : to === "pick" ? plural(list.length, "chosen member") : list[0].fullName;
     btn.disabled = true;
     try {
-      const aRef = doc(collection(db, "assignments")), batch = writeBatch(db);
-      batch.set(aRef, { title: clip(title, 160), details: clip($("aDetails").value, 3000), due: $("aDue").value || "", target: to, targetLabel,
+      const aRef = doc(collection(db, "assignments")), files = [];
+      for (const [k, f] of aFiles.entries()) files.push(await uploadAFile(f, aRef.id, msg, k + 1, aFiles.length));
+      msg.textContent = "Sending...";
+      const batch = writeBatch(db);
+      batch.set(aRef, { title: clip(title, 160), details: clip($("aDetails").value, 3000), due: $("aDue").value || "", target: to, targetLabel, files,
                         createdAt: serverTimestamp(), createdBy: auth.currentUser.email });
       list.forEach(m => batch.set(doc(db, "inbox", newToken()), { aid: aRef.id, title: clip(title, 160), details: clip($("aDetails").value, 3000), due: $("aDue").value || "",
-        appId: m.id, name: m.fullName || "", memberNo: m.memberNo || "", email: m.email || "", phone: m.phone || "", status: "sent", sentAt: serverTimestamp() }));
+        appId: m.id, name: m.fullName || "", memberNo: m.memberNo || "", email: m.email || "", phone: m.phone || "", files, status: "sent", sentAt: serverTimestamp() }));
       await batch.commit();
-      ["aTitle", "aDetails", "aDue"].forEach(id => $(id).value = "");
+      ["aTitle", "aDetails", "aDue"].forEach(id => $(id).value = ""); aFiles = []; picked.clear();
       await loadAssignments(); renderAssign();
       msg.textContent = `Sent to ${plural(list.length, "member")}. Now share each member's link below by email, WhatsApp or copy.`;
       document.querySelector(`.asg[data-aid="${aRef.id}"]`)?.classList.add("open");
@@ -1241,7 +1312,8 @@
     try {
       if (act === "copy") { await navigator.clipboard.writeText(ASG_LINK(it.id)).catch(() => prompt("Copy this link:", ASG_LINK(it.id))); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy link", 2000); return; }
       if (act === "review") { const w = row.querySelector(".rwork"); w.classList.toggle("hidden"); if (!w.classList.contains("hidden")) showWork(it, a, w); return; }
-      if (act === "dlfile") return downloadWork(it, b);
+      if (act === "dlfile") return downloadWork(it, b, +b.dataset.fi);
+      if (act === "dlafile") { const f = a.files.find(x => x.id === b.dataset.fid); return dlChunks(collection(db, "assignmentFiles", f.id, "chunks"), () => true, f, f.name, b); }
       if (act === "approve") {
         b.disabled = true;
         await runTransaction(db, async tx => {
@@ -1263,6 +1335,7 @@
           const ch = await getDocs(collection(db, "inbox", it2.id, "chunks")); await Promise.all(ch.docs.map(c => deleteDoc(c.ref)));
           await deleteDoc(doc(db, "inbox", it2.id));
         }
+        for (const f of a.files || []) { const ch = await getDocs(collection(db, "assignmentFiles", f.id, "chunks")); await Promise.all(ch.docs.map(c => deleteDoc(c.ref))); await deleteDoc(doc(db, "assignmentFiles", f.id)); }
         await deleteDoc(doc(db, "assignments", a.id)); await load(); go("assign"); return;
       }
     } catch (err) { alert("Action failed: " + err.message); b.disabled = false; }
@@ -1272,24 +1345,28 @@
       <div class="dgrid" style="grid-template-columns:1fr">
         <div><b>Report from ${esc(it.name)}</b>${esc(it.report || "-").replace(/\n/g, "<br>")}</div>
         ${it.link ? `<div><b>Link</b><a href="${esc(/^https?:\/\//i.test(it.link) ? it.link : "https://" + it.link)}" target="_blank" rel="noopener">${esc(it.link)}</a></div>` : ""}
-        ${it.fileName ? `<div><b>Attachment</b><button class="btn sec" data-ra="dlfile">Download ${esc(it.fileName)} (${((it.fileSize || 0) / 1048576).toFixed(1)} MB)</button></div>` : ""}
+        ${workFiles(it).length ? `<div><b>Attachments</b><div class="files" style="margin:4px 0 0">${workFiles(it).map((f, i) => `<button data-ra="dlfile" data-fi="${i}">&#128206; ${esc(f.name)} (${sz(f.size || 0)})</button>`).join("")}</div></div>` : ""}
         ${it.returnNote ? `<div><b>Your earlier note</b>${esc(it.returnNote)}</div>` : ""}
       </div>
       ${it.status === "submitted" ? `<div class="actions"><button class="btn ok" data-ra="approve">Approve (counts as a task)</button><button class="btn danger" data-ra="return">Return for changes</button></div>` : ""}
     </div>`;
   }
-  async function downloadWork(it, btn) {
-    const label = btn.textContent; btn.disabled = true; btn.textContent = "Downloading...";
-    try {
-      const snap = await getDocs(collection(db, "inbox", it.id, "chunks"));
-      const parts = snap.docs.filter(d => d.id.startsWith(it.filePrefix + "_")).sort((x, y) => Number(x.id.split("_")[1]) - Number(y.id.split("_")[1])).map(d => d.data().data).join("");
-      const bin = atob(parts), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: it.fileType || "application/octet-stream" }));
-      const l = document.createElement("a"); l.href = url; l.download = `${it.name} - ${it.fileName}`.replace(/[\\/:*?"<>|]/g, "_"); l.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
-    } catch (e) { alert("Download failed: " + e.message); }
-    btn.disabled = false; btn.textContent = label;
+  const workFiles = it => (it.upFiles || []).length ? it.upFiles : it.fileName ? [{ name: it.fileName, type: it.fileType, size: it.fileSize, prefix: it.filePrefix }] : [];
+  async function downloadWork(it, btn, fi) {
+    const f = workFiles(it)[fi || 0];
+    return dlChunks(collection(db, "inbox", it.id, "chunks"), id => id.startsWith(f.prefix + "_"), f, `${it.name} - ${f.name}`, btn);
   }
-
+  async function dlChunks(col, keep, f, fname, btn) {
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Downloading...";
+    try {
+      const snap = await getDocs(col);
+      const parts = snap.docs.filter(d => keep(d.id)).sort((x, y) => Number(x.id.split("_").pop()) - Number(y.id.split("_").pop())).map(d => d.data().data).join("");
+      const bin = atob(parts), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: f.type || "application/octet-stream" }));
+      const l = document.createElement("a"); l.href = url; l.download = fname.replace(/[\\/:*?"<>|]/g, "_"); l.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (e) { alert("Download failed: " + e.message); }
+    btn.disabled = false; btn.innerHTML = label;
+  }
   function mailto(a) {
     const first = (a.fullName || "").split(" ")[0];
     let subject = "Your SEACARE membership application", body = `Dear ${first},\n\nThank you for applying to join SEACARE.\n\n`;
@@ -1423,7 +1500,7 @@
       const snap = await getDocs(collection(db, "applications", a.id, "files"));
       a._files = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       box.innerHTML = a._files.length
-        ? a._files.map(f => `<button data-file="${esc(f.id)}">&#128206; ${esc(f.label)}: ${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB)</button>`).join("")
+        ? a._files.map(f => `<button data-file="${esc(f.id)}">&#128206; ${esc(f.label)}: ${esc(f.name)} (${sz(f.size)})</button>`).join("")
         : `<span class="sub">No attachments.</span>`;
     } catch (err) { box.innerHTML = `<span class="err">Could not load attachments: ${esc(err.message)}</span>`; }
   }
