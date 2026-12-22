@@ -309,15 +309,15 @@
   @media (min-width:2000px){.hero.hero{background-image:image-set(url('img/membership-diver-2880.webp') type('image/webp') 1x,url('img/membership-diver-3840.webp') type('image/webp') 2x,url('img/membership-diver-2880.jpg') type('image/jpeg') 1x,url('img/membership-diver-3840.jpg') type('image/jpeg') 2x)}}
   @media (max-width:900px){.hero.hero{background-image:url('img/membership-diver-1280.jpg');
     background-image:image-set(url('img/membership-diver-1280.webp') type('image/webp') 1x,url('img/membership-diver-2880.webp') type('image/webp') 2x,url('img/membership-diver-1280.jpg') type('image/jpeg') 1x,url('img/membership-diver-2880.jpg') type('image/jpeg') 2x)}}
+  seacare-header,seacare-footer{display:block;position:relative;z-index:7}
+  seacare-header:not(:defined){min-height:145px;background:#fff}
+  @media(max-width:900px){seacare-header:not(:defined){min-height:110px}}
 </style>
 </head>
 <body>
 
 <video class="bgv" id="bgv" muted loop playsinline preload="none" aria-hidden="true" poster="img/bg/give.jpg?v=12"></video>
-<header class="bar">
-  <a class="brand" href="index.html"><img src="img/seacare-logo.png" alt=""><span>SEACARE</span></a>
-  <a class="back" href="index.html#join">Back to the website</a>
-</header>
+<seacare-header></seacare-header>
 
 <section class="hero">
   <div class="inner">
@@ -502,11 +502,9 @@
 </main>
 </div>
 
-<footer>
-  <span>SEACARE, Tanzania. Healthy seas, thriving coasts.</span>
-  <span><a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a> &nbsp;|&nbsp; +255 765 183 217</span>
-</footer>
+<seacare-footer></seacare-footer>
 
+<script src="site-chrome.js?v=1"></script>
 <script type="module" src="member-counter.js?v=3"></script>
 <script type="module">
   import { SDK, getSeacareApp } from "./firebase-config.js?v=3";
