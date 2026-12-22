@@ -512,6 +512,17 @@
   @media(max-width:900px){.addgrid>div{grid-column:1/-1!important}.pickbar input{min-width:0;flex-basis:100%}}
   @media(max-width:380px){.bnav button{font-size:11px!important;letter-spacing:0!important}.bnav button svg{width:20px;height:20px}
     .wbrand b{font-size:26px}.wlink{padding:0 9px;font-size:11px}.racts .btn{padding:6px 9px;font-size:13px}}
+  /* ---------- consistent side margins (cards that sit directly in a page) ---------- */
+  .page>section>.card{padding-left:24px!important;padding-right:24px!important}
+  .page>section>.grid2{padding-left:24px!important;padding-right:24px!important}
+  @media(max-width:900px){
+    .page>section>.card,.page>section>.grid2,.page>section>.panel,#asgList{padding-left:16px!important;padding-right:16px!important}
+    .page>section>.panel{margin-left:16px!important;margin-right:16px!important;padding:0!important}
+    .phead{padding-left:16px!important;padding-right:16px!important}
+    .phead .acts{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+    .phead .acts .btn{flex:1 1 40%;padding:12px 10px!important;font-size:15px!important}
+    .phead .acts .btn.primary{flex-basis:100%}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
