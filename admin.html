@@ -552,14 +552,116 @@
   @media (prefers-reduced-motion:reduce){.herofull .hv{display:none}}
   /* Membership Coordinator: only Assignments and Members (email) */
   body.coord nav [data-view="overview"],body.coord nav [data-view="applications"],body.coord nav [data-view="add"],
-  body.coord #listAdd,body.coord .detail .actions .btn:not([data-act="disqualify"]):not([data-act="reinstate"]):not([data-act="exempt"]),body.coord .files,body.coord #csvBtn{display:none!important}
+  body.coord #listAdd,body.coord .detail .actions .btn:not(.co),body.coord .files{display:none!important}
   body.coord .bnav{grid-template-columns:repeat(2,1fr)!important}
+  body.coord [data-act="edit"]{display:none!important}
   /* Membership Reviewer: only Overview (statistics) and Applications (approve / reject) */
   body.reviewer nav [data-view="members"],body.reviewer nav [data-view="assign"],body.reviewer nav [data-view="add"],
   body.reviewer .detail .actions .btn:not([data-act="approve"]):not([data-act="reject"]),body.reviewer #listAdd{display:none!important}
   body.reviewer .kpi.click{pointer-events:none}
   body.reviewer .bnav{grid-template-columns:repeat(2,1fr)!important}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ================= advanced member tools ================= */
+  .nmcell{display:flex;gap:12px;align-items:flex-start;min-width:0}.nmcell>div{min-width:0}
+  .sel{display:flex;align-items:center;padding:3px 0;cursor:pointer}
+  .sel input,.selall input{width:18px;height:18px;min-height:0;margin:0;accent-color:#0672b8;cursor:pointer}
+  .bulk{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px 18px;background:#fff;border-bottom:1px solid #dfe3e8}
+  .selall{display:inline-flex;align-items:center;gap:9px;font:700 15px/1 var(--hd);text-transform:uppercase;letter-spacing:.03em;color:#0b2545;cursor:pointer}
+  .bacts{display:flex;gap:6px;flex-wrap:wrap}.bacts .btn{min-height:36px;padding:7px 12px;font-size:14px}
+  .bulk.on{background:#f2f8fd}
+  .flag{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid #dfe3e8;font-size:15px}
+  .flag.red{background:#fbeceb;border-left:4px solid #c0392b}.flag.amb{background:#fdf3e1;border-left:4px solid #d8820c}
+  .flag b{font:700 18px/1.1 var(--hd);color:#0b2545;text-transform:uppercase;letter-spacing:.02em}
+  .flag span{flex:1;min-width:200px;color:#414141}
+  .flag .btn{min-height:36px;padding:7px 12px;font-size:14px}
+  .pill.warn{background:#fdf3e1;color:#a86500}.pill.miss{background:#c0392b;color:#fff}
+  .tools select{flex:1 1 200px}.tools .search{flex:2 1 260px}
+  #fReset{flex:none}
+  /* profile */
+  .phead.pslim{min-height:clamp(230px,30vh,300px)!important}
+  .phead .pmeta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .phead .pmeta .pill{font-size:14px;padding:5px 9px}
+  .pstrip{display:flex;flex-wrap:wrap;background:#0672b8;color:#fff;max-width:none!important;padding:0!important}
+  .pstrip div{flex:1 1 0;min-width:150px;padding:22px 22px;border-left:1px solid rgba(255,255,255,.25)}
+  .pstrip div:first-child{border-left:0;padding-left:max(24px,calc((100vw - 1200px)/2 + 24px))}
+  .pstrip div:last-child{padding-right:max(24px,calc((100vw - 1200px)/2 + 24px))}
+  .pstrip b{display:block;font:700 42px/1 var(--hd);margin:4px 0 2px}
+  .pstrip span{font:600 15px/1.15 var(--hd);text-transform:uppercase;letter-spacing:.03em}
+  .pstrip small{display:block;color:#d6eaf8;font-size:13px}
+  .pacts{display:flex;gap:8px;flex-wrap:wrap;padding-top:22px!important;padding-bottom:4px!important}
+  .tl{list-style:none;margin:0;padding:0;border-left:2px solid #dfe3e8;margin-left:6px}
+  .tl li{position:relative;padding:0 0 16px 20px;font-size:15px}
+  .tl li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;background:#fff;border:2px solid #0672b8}
+  .tl li.k-warn::before{border-color:#d8820c}.tl li.k-dq::before{border-color:#c0392b;background:#c0392b}.tl li.k-ok::before{border-color:#0a8a1e;background:#0a8a1e}
+  .tl li.k-mail::before{border-color:#058ceb}
+  .tl time{display:block;font:700 14px/1.2 var(--hd);letter-spacing:.04em;text-transform:uppercase;color:#7a8594}
+  .tl b{color:#0b2545}.tl em{font-style:normal;color:#555}
+  .ptable{width:100%;border-collapse:collapse;font-size:15px}
+  .ptable th{text-align:left;font:700 14px/1 var(--hd);text-transform:uppercase;letter-spacing:.05em;color:#0b2545;border-bottom:2px solid #0672b8;padding:8px 8px}
+  .ptable td{padding:9px 8px;border-bottom:1px solid #eef1f5;vertical-align:top}
+  .pwrap{overflow-x:auto}
+  .notes textarea{min-height:110px}
+  .score{display:inline-block;font:700 15px/1 var(--hd);color:#0b2545;background:#ffe09a;padding:3px 7px;letter-spacing:.03em}
+  /* reminders & progress */
+  .rem{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) 150px 260px;gap:10px 16px;align-items:center;padding:11px 0;border-top:1px solid #eef1f5}
+  .rem .when{font:700 16px/1.1 var(--hd);text-transform:uppercase;letter-spacing:.03em}
+  .rem .when.late{color:#c0392b}.rem .when.soon{color:#a86500}
+  .rem .racts .btn{min-height:34px;padding:6px 12px;font-size:14px}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr) 130px 140px;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid #eef1f5;cursor:pointer}
+  .prow:hover .nm{color:#0672b8}
+  .prow .nm{font-weight:700;color:#0b2545;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow .tbar{display:block;max-width:none;min-width:0;width:100%;height:8px}
+  .prow .pf{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .plist{max-height:430px;overflow:auto}
+  .rank{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #eef1f5;cursor:pointer}
+  .rank i{font:700 22px/1 var(--hd);font-style:normal;color:#058ceb;text-align:center}
+  .rank b{color:#0b2545}.rank .v{font:700 26px/1 var(--hd);color:#0b2545;text-align:right}.rank .v small{display:block;font:400 12px Lato,sans-serif;color:#777}
+  .tplrow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0}
+  .tplrow select{flex:1 1 260px}
+  .grade{display:grid;grid-template-columns:200px 1fr;gap:12px 16px;margin-top:14px}
+  .grade label{font:700 15px/1.2 var(--hd);letter-spacing:.03em;color:#0b2545;display:block;margin-bottom:5px}
+  .grade select{width:100%}
+  .fbk{margin-top:8px;background:#fffbea;border-left:3px solid #ffc93c;padding:8px 12px;font-size:14.5px}
+  /* email composer */
+  #mailDlg{width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-top:4px solid #f26a1b;box-shadow:0 20px 60px rgba(0,0,0,.3);color:#414141}
+  #mailDlg::backdrop{background:rgba(11,37,69,.6)}
+  .md-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid #dfe3e8;position:sticky;top:0;background:#fff;z-index:2}
+  .md-head h2{font:700 28px/1 var(--hd);text-transform:uppercase;color:#0b2545}
+  .md-tabs{display:flex;gap:2px;margin-right:auto}
+  .md-tabs button{border:0;background:#eef3f8;padding:8px 14px;font:700 16px/1 var(--hd);text-transform:uppercase;letter-spacing:.03em;color:#0b2545;cursor:pointer}
+  .md-tabs button.on{background:#0672b8;color:#fff}
+  .md-x{border:0;background:none;font-size:30px;line-height:1;color:#555;cursor:pointer;padding:0 4px}
+  .md-body{padding:18px 22px 22px}
+  .md-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  .md-grid label{display:block;font:700 15px/1.2 var(--hd);letter-spacing:.03em;color:#0b2545;margin-bottom:5px}
+  .md-grid select,.md-grid input{width:100%}
+  .md-wide{grid-column:1/-1}
+  .md-who{margin:6px 0 0;font-size:13.5px;color:#555}
+  .md-tplb{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.md-tplb .btn{min-height:32px;padding:5px 8px;font-size:13.5px}
+  .md-ph{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13.5px;color:#555}
+  .md-ph button{border:1px solid #cfe0f1;background:#f2f8fd;color:#0672b8;padding:4px 9px;font:700 13px/1 Lato,sans-serif;cursor:pointer}
+  .md-prev{background:#f3f7fa;border-left:3px solid #058ceb;padding:12px 14px}
+  .md-prev b{display:block;font:700 14px/1 var(--hd);text-transform:uppercase;letter-spacing:.05em;color:#0672b8;margin-bottom:8px}
+  #mdPrev{white-space:pre-line;font-size:14.5px;max-height:220px;overflow:auto}
+  #mdPrev strong{display:block;margin-bottom:6px;color:#0b2545}
+  .md-send{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid #dfe3e8}
+  .q-head{margin:18px 0 8px;font:700 20px/1.1 var(--hd);text-transform:uppercase;color:#0b2545}
+  .qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:9px 0;border-top:1px solid #eef1f5}
+  .qrow.done{opacity:.6}.qrow.done b::after{content:"  \2713 opened";color:#0a8a1e;font:700 13px Lato,sans-serif}
+  .qrow .racts .btn{min-height:34px;padding:6px 12px;font-size:14px}
+  .lg{padding:12px 0;border-top:1px solid #eef1f5;font-size:14.5px}
+  .lg b{color:#0b2545}.lg time{display:block;font:700 14px/1.2 var(--hd);letter-spacing:.04em;text-transform:uppercase;color:#7a8594}
+  @media(max-width:900px){
+    .rem{grid-template-columns:1fr;gap:4px}.rem .racts{justify-content:flex-start}
+    .md-grid,.grade{grid-template-columns:1fr}.md-head{padding:12px 14px}.md-body{padding:14px}
+    .pstrip div{flex:1 1 45%;padding:16px 14px!important;border-top:1px solid rgba(255,255,255,.2)}
+    .pstrip b{font-size:34px}
+    .bulk{padding:10px 14px}.flag{padding:12px 14px}
+    .tools select{flex:1 1 calc(50% - 4px)!important;min-width:0!important;font-size:15px;padding-left:8px;padding-right:4px}
+    .mem-only.tools .btn{flex:1 1 calc(50% - 4px)}.mailnote{flex-basis:100%}
+    .prow{grid-template-columns:minmax(0,1fr) 100px}.prow .pf{grid-column:1/-1;justify-content:flex-start}.prow .pf:empty{display:none}
+  }
 </style>
 </head>
 <body>
@@ -643,6 +745,7 @@
           <div class="acts">
             <button class="btn sec" data-reload><svg><use href="#i-refresh"/></svg>Refresh</button>
             <button class="btn sec" id="csvBtn"><svg><use href="#i-down"/></svg>Export to Excel</button>
+            <button class="btn sec mem-only" id="pdfBtn">Print register (PDF)</button>
             <button class="btn primary" data-go="add" id="listAdd"><svg><use href="#i-plus"/></svg>Add member</button>
           </div>
         </div>
@@ -652,12 +755,31 @@
             <div class="tools">
               <label class="search"><svg><use href="#i-search"/></svg><input id="search" placeholder="Search name, email, phone, member number..." aria-label="Search"></label>
               <select id="fType" aria-label="Membership category"><option value="">All categories</option><option>Ordinary Member</option><option>Student &amp; Youth Member</option><option>Institutional Member</option><option>Volunteer</option></select>
-              <label class="lowonly mem-only"><input type="checkbox" id="lowOnly"> Fewer than 5 tasks</label>
+              <select id="fCountry" class="mem-only" aria-label="Country"><option value="">All countries</option></select>
+            </div>
+            <div class="tools mem-only">
+              <select id="fProg" aria-label="Task progress"><option value="">Any task progress</option><option value="low">Below 5 tasks</option><option value="met">5 tasks done</option><option value="exempt">No tasks needed</option><option value="warned">Warned, deadline not passed</option><option value="missed">Missed the deadline</option><option value="ready">Below 5, not warned yet</option></select>
+              <select id="fJoined" aria-label="Joined"><option value="">Joined any time</option><option value="30">Joined in the last 30 days</option><option value="90">Joined in the last 3 months</option><option value="year">Joined this year</option><option value="older">Joined before this year</option></select>
+              <select id="fSort" aria-label="Sort"><option value="no">Sort by member number</option><option value="name">Sort by name (A to Z)</option><option value="new">Newest members first</option><option value="old">Longest-serving first</option><option value="most">Most tasks first</option><option value="fewest">Fewest tasks first</option></select>
+              <button class="btn ghost" type="button" id="fReset">Clear filters</button>
             </div>
             <div class="tools mem-only">
               <button class="btn ok" id="mailAllBtn"><svg><use href="#i-mail"/></svg>Email members</button>
-              <button class="btn sec" id="copyAllBtn"><svg><use href="#i-copy"/></svg>Copy member emails</button>
-              <p class="mailnote">Writes to all approved members, or one category if you pick it above. Addresses go in BCC, so members cannot see each other's emails.</p>
+              <button class="btn sec" id="copyAllBtn"><svg><use href="#i-copy"/></svg>Copy emails shown</button>
+              <button class="btn sec" id="logBtn">Sent emails</button>
+              <p class="mailnote">Choose who gets it, pick a template and send one email to everyone in BCC, or a personal email to each member.</p>
+            </div>
+          </div>
+          <div id="flags" class="mem-only"></div>
+          <div class="bulk mem-only" id="bulk">
+            <label class="selall"><input type="checkbox" id="selAll"> <span id="selN">Select all shown</span></label>
+            <div class="bacts hidden" id="bActs">
+              <button class="btn ok" data-bulk="mail"><svg><use href="#i-mail"/></svg>Email</button>
+              <button class="btn sec" data-bulk="assign">Send assignment</button>
+              <button class="btn sec" data-bulk="warn">Send warning</button>
+              <button class="btn sec" data-bulk="csv">Export to Excel</button>
+              <button class="btn sec" data-bulk="pdf">Print / PDF</button>
+              <button class="btn ghost" data-bulk="clear">Clear</button>
             </div>
           </div>
           <div class="lhead"><div>Name</div><div>Category &amp; role</div><div>Date</div><div>Member no.</div><div style="text-align:right">Status</div></div>
@@ -666,12 +788,26 @@
         <p class="err" id="appErr"></p>
       </section>
 
+      <!-- MEMBER PROFILE -->
+      <section data-page="profile" class="hidden">
+        <div class="phead pslim" id="profHead"></div>
+        <div class="pstrip" id="profStrip"></div>
+        <div id="profBody"></div>
+      </section>
+
       <!-- ASSIGNMENTS -->
       <section data-page="assign" class="hidden">
         <div class="phead"><div><h1>Assignments</h1><p>Send SEACARE tasks to members, collect their work and approve it. Approved work counts towards each member's 5 tasks.</p></div></div>
+        <div class="card" id="remCard"></div>
+        <div class="grid2" id="progGrid">
+          <div class="card" id="progCard"></div>
+          <div class="card" id="topCard"></div>
+        </div>
         <div class="card" id="asgForm">
           <h3>Send a new assignment</h3>
           <p class="cs">Each member gets a private link to read the assignment and send back a short report, with a photo, document or link if they like.</p>
+          <div class="tplrow"><select id="aTpl" aria-label="Saved assignment templates"><option value="">Start from a saved assignment</option></select>
+            <button class="btn sec" type="button" id="aTplSave">Save as template</button><button class="btn ghost hidden" type="button" id="aTplDel">Delete this template</button></div>
           <div class="addgrid">
             <div style="grid-column:span 2"><label for="aTitle">Assignment title *</label><input id="aTitle" placeholder="e.g. Beach clean-up at Coco Beach"></div>
             <div><label for="aDue">Due date <span>(optional)</span></label><input id="aDue" type="date"></div>
@@ -733,6 +869,28 @@
   </div>
 
   <footer class="wfoot"><span><b>SEACARE</b><br>Sustainable Ecosystems and Coastal Action, Research, Empowerment</span><span><a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a> · <a href="/" target="_blank" rel="noopener">seacare.or.tz</a></span></footer>
+  <dialog id="mailDlg" aria-labelledby="mdTitle">
+    <div class="md-head"><h2 id="mdTitle">Email members</h2><div class="md-tabs"><button data-mt="write" class="on">Write</button><button data-mt="log">Sent emails</button></div><button class="md-x" id="mdClose" aria-label="Close">&times;</button></div>
+    <div class="md-body" data-mp="write">
+      <div class="md-grid">
+        <div><label for="mdGroup">Send to</label><select id="mdGroup"></select><p class="md-who" id="mdWho"></p></div>
+        <div><label for="mdTpl">Template</label><select id="mdTpl"></select>
+          <div class="md-tplb"><button class="btn ghost" type="button" id="mdTplSave">Save as my template</button><button class="btn ghost hidden" type="button" id="mdTplUpd">Update template</button><button class="btn ghost hidden" type="button" id="mdTplDel">Delete template</button></div></div>
+        <div class="md-wide"><label for="mdSubj">Subject</label><input id="mdSubj"></div>
+        <div class="md-wide"><label for="mdBody">Message</label><textarea id="mdBody" rows="9"></textarea>
+          <div class="md-ph">Add personal details: <button type="button" data-ph="{first}">First name</button><button type="button" data-ph="{name}">Full name</button><button type="button" data-ph="{no}">Member no.</button><button type="button" data-ph="{category}">Category</button><button type="button" data-ph="{tasks}">Tasks done</button><button type="button" data-ph="{left}">Tasks left</button><button type="button" data-ph="{deadline}">Deadline</button></div></div>
+        <div class="md-wide md-prev"><b id="mdPrevH">Preview</b><div id="mdPrev"></div></div>
+      </div>
+      <div class="md-send">
+        <button class="btn ok" id="mdOne">Personal email to each member</button>
+        <button class="btn sec" id="mdBcc">One email to all (BCC)</button>
+        <span class="sub" id="mdNote"></span>
+      </div>
+      <div id="mdQueue" class="hidden"></div>
+    </div>
+    <div class="md-body hidden" data-mp="log"><div id="mdLog"></div></div>
+  </dialog>
+
   <nav class="bnav" id="bottomNav">
     <button data-view="overview"><svg><use href="#i-home"/></svg>Home</button>
     <button data-view="applications"><svg><use href="#i-inbox"/></svg>Pending<span class="badge hidden" data-badge></span></button>
@@ -758,7 +916,7 @@
   import { SDK, getSeacareApp } from "./firebase-config.js?v=3"; /* v4 */
   const sz = b => (b || 0) >= 1048576 ? ((b || 0) / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } = await import(`${SDK}/firebase-auth.js`);
-  const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);
+  const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, addDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);
 
   const app = await getSeacareApp();
   const auth = getAuth(app);
@@ -775,6 +933,18 @@
   const isTZ = r => /tanzania|zanzibar|unguja|pemba/i.test(r) && !/outside/i.test(r) || TZ_REGIONS.some(x => x.toLowerCase() === r.toLowerCase());
   const countryOf = a => { const r = (a.region || "").trim(); if (!r) return ""; return isTZ(r) ? "Tanzania" : r; };
   const needsTasks = (a) => a.status === "approved" && !exempt(a) && nTasks(a) < TASKS_NEEDED;
+  // deadlines & warnings
+  const dOf = s => s ? new Date(s + "T12:00") : null;
+  const startToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const daysTo = s => Math.round((dOf(s) - startToday()) / 864e5 - .5);
+  const missed = a => needsTasks(a) && !!a.warnUntil && dOf(a.warnUntil) < startToday();
+  const warnedOpen = a => needsTasks(a) && !!a.warnUntil && !missed(a);
+  const readyToWarn = a => needsTasks(a) && !a.warnUntil;
+  const fmtD = s => s ? dOf(s).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const logEntry = (act, note) => ({ at: new Date().toISOString(), by: auth.currentUser.email, act, note: String(note || "").trim().slice(0, 300) });
+  const withLog = (a, act, note) => [...(a.log || []), logEntry(act, note)].slice(-80);
+  const scoreOf = it => typeof it.score === "number" ? it.score : null;
 
   $("loginBtn").onclick = async () => {
     $("loginErr").textContent = "";
@@ -819,6 +989,7 @@
       apps = snap.docs.map(d => ({ id: d.id, ...d.data(), date: d.data().createdAt?.toDate?.() || null }))
         .sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
       await loadAssignments();
+      await loadExtras();
       render();
       syncStats().catch(() => {});
     } catch (e) {
@@ -828,12 +999,38 @@
   }
 
   const count = (st) => apps.filter(a => a.status === st).length;
-  function filtered() {
-    const q = $("search").value.toLowerCase(), t = $("fType").value;
-    return apps.filter(a => (tab === "all" ? a.status !== "approved" && a.status !== "disqualified" : a.status === tab) && (!t || a.membershipType === t) &&
-      (!q || [a.fullName, a.email, a.phone, a.institution, a.profession, a.memberNo].join(" ").toLowerCase().includes(q)) &&
-      (!$("lowOnly").checked || needsTasks(a)));
+  function progOk(a, p) {
+    if (!p) return true;
+    if (p === "low") return needsTasks(a);
+    if (p === "met") return !exempt(a) && nTasks(a) >= TASKS_NEEDED;
+    if (p === "exempt") return exempt(a);
+    if (p === "warned") return warnedOpen(a);
+    if (p === "missed") return missed(a);
+    if (p === "ready") return readyToWarn(a);
+    return true;
   }
+  function joinedOk(a, j) {
+    if (!j) return true; if (!a.date) return false;
+    const y = new Date().getFullYear();
+    if (j === "year") return a.date.getFullYear() === y;
+    if (j === "older") return a.date.getFullYear() < y;
+    return (Date.now() - a.date.getTime()) / 864e5 <= +j;
+  }
+  const byNo = (a, b) => (a.memberNo || "~").localeCompare(b.memberNo || "~");
+  const SORTS = { no: byNo, name: (a, b) => (a.fullName || "").localeCompare(b.fullName || ""),
+    new: (a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0), old: (a, b) => (a.date?.getTime() || 0) - (b.date?.getTime() || 0),
+    most: (a, b) => nTasks(b) - nTasks(a) || byNo(a, b), fewest: (a, b) => (exempt(a) - exempt(b)) || nTasks(a) - nTasks(b) || byNo(a, b) };
+  function filtered() {
+    const q = $("search").value.toLowerCase(), t = $("fType").value, isMem = view === "members";
+    let r = apps.filter(a => (tab === "all" ? a.status !== "approved" && a.status !== "disqualified" : a.status === tab) && (!t || a.membershipType === t) &&
+      (!q || [a.fullName, a.email, a.phone, a.institution, a.profession, a.memberNo, a.region, a.role].join(" ").toLowerCase().includes(q)));
+    if (isMem) {
+      const c = $("fCountry").value;
+      r = r.filter(a => (!c || countryOf(a) === c) && progOk(a, $("fProg").value) && joinedOk(a, $("fJoined").value)).sort(SORTS[$("fSort").value] || byNo);
+    }
+    return r;
+  }
+  const filtersOn = () => !!($("search").value || $("fType").value || (view === "members" && ($("fCountry").value || $("fProg").value || $("fJoined").value)));
 
   // Link from the notification email: admin.html#app=<id> opens that application ready to approve
   function openFromLink() {
@@ -847,25 +1044,29 @@
   }
 
   // ---------- views & navigation ----------
-  let view = "overview";
+  let view = "overview", profId = null;
+  const sel = new Set();
   const VIEW_TABS = {
     applications: [["pending", "Pending"], ["rejected", "Rejected"], ["uploading", "Incomplete"], ["all", "All"]],
     members: [["approved", "Approved"], ["disqualified", "Disqualified"]]
   };
   function go(v, t) {
-    if (ROLE === "coord" && !["assign", "members"].includes(v)) v = "assign";
+    if (ROLE === "coord" && !["assign", "members", "profile"].includes(v)) v = "assign";
     if (ROLE === "reviewer" && !["overview", "applications"].includes(v)) v = "overview";
+    if (v === "profile") { profId = t; view = v; render(); scrollTo({ top: 0 }); return; }
+    if (view !== v) sel.clear();
     view = v;
     if (VIEW_TABS[v]) tab = t || (VIEW_TABS[v].some(([k]) => k === tab) ? tab : VIEW_TABS[v][0][0]);
-    if (v !== "members") $("lowOnly").checked = false;
+    if (v !== "members") $("fProg").value = "";
     render(); scrollTo({ top: 0 });
   }
   document.addEventListener("click", e => {
     const nb = e.target.closest("[data-view]"); if (nb) return go(nb.dataset.view);
     const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
     if (e.target.closest("[data-reload]")) return load();
-    const k = e.target.closest("[data-kpi]"); if (k) { const [v, t, low] = k.dataset.kpi.split(":"); go(v, t); if (low) { $("lowOnly").checked = true; render(); } }
+    const k = e.target.closest("[data-kpi]"); if (k) { const [v, t, low] = k.dataset.kpi.split(":"); go(v, t); if (low) { $("fProg").value = "low"; render(); } }
     const o = e.target.closest("[data-open]"); if (o) openApp(o.dataset.open);
+    const pf = e.target.closest("[data-prof]"); if (pf) return go("profile", pf.dataset.prof);
     const ga = e.target.closest("[data-goasg]"); if (ga) { go("assign"); const blk = document.querySelector(`.asg[data-aid="${ga.dataset.goasg}"]`); if (blk) { blk.classList.add("open"); blk.scrollIntoView({ behavior: "smooth" }); } }
   });
   function openApp(id) {
@@ -889,6 +1090,8 @@
     document.querySelector('[data-page="list"]').classList.toggle("hidden", !VIEW_TABS[view]);
     document.querySelector('[data-page="add"]').classList.toggle("hidden", view !== "add");
     document.querySelector('[data-page="assign"]').classList.toggle("hidden", view !== "assign");
+    document.querySelector('[data-page="profile"]').classList.toggle("hidden", view !== "profile");
+    if (view === "profile") { document.querySelectorAll('[data-view="members"]').forEach(b => b.classList.add("on")); renderProfile(); }
     const toRev = inbox.filter(i => i.status === "submitted").length;
     document.querySelectorAll("[data-badge2]").forEach(b => { b.textContent = toRev; b.classList.toggle("hidden", !toRev); });
     if (view === "assign") renderAssign();
@@ -1204,14 +1407,25 @@
     $("tabs").innerHTML = VIEW_TABS[view].map(([k, l]) =>
       `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${l}<span class="c">${k === "all" ? apps.filter(a => a.status !== "approved" && a.status !== "disqualified").length : count(k)}</span></button>`).join("");
     const rows = filtered();
+    if (isMem) {
+      const keep = $("fCountry").value, cs = [...new Set(apps.filter(a => a.status === "approved" || a.status === "disqualified").map(countryOf).filter(Boolean))].sort();
+      $("fCountry").innerHTML = `<option value="">All countries</option>` + cs.map(c => `<option${c === keep ? " selected" : ""}>${esc(c)}</option>`).join("");
+      renderFlags();
+      const shown = new Set(rows.map(a => a.id)); [...sel].forEach(id => { if (!apps.some(a => a.id === id)) sel.delete(id); });
+      const nShown = rows.filter(a => sel.has(a.id)).length;
+      $("selAll").checked = rows.length > 0 && nShown === rows.length; $("selAll").indeterminate = nShown > 0 && nShown < rows.length;
+      $("selN").textContent = sel.size ? `${sel.size} selected` : `Select all ${rows.length} shown`;
+      $("bActs").classList.toggle("hidden", !sel.size); $("bulk").classList.toggle("on", sel.size > 0);
+      document.querySelector('[data-bulk="warn"]').classList.toggle("hidden", ![...sel].some(id => needsTasks(apps.find(a => a.id === id) || {})));
+    }
     $("list").innerHTML = rows.length ? rows.map(a => `
       <div class="app" data-id="${esc(a.id)}">
         <div class="top">
-          <div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email || a.phone || "")}</div></div>
+          <div class="nmcell">${isMem ? `<label class="sel" title="Select"><input type="checkbox" data-sel="${esc(a.id)}"${sel.has(a.id) ? " checked" : ""} aria-label="Select ${esc(a.fullName)}"></label>` : ""}<div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email || a.phone || "")}</div></div></div>
           <div>${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
           <div class="sub">${fmtDate(a.date)}</div>
           <div>${a.memberNo ? `<span class="no">${esc(a.memberNo)}</span>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
-          <div class="pills">${a.founder ? `<span class="pill founder">Founder</span>` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span>` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span>` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span></div>
+          <div class="pills">${a.founder ? `<span class="pill founder">Founder</span>` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span>` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span>` : ""}${missed(a) ? `<span class="pill miss">Deadline passed</span>` : warnedOpen(a) ? `<span class="pill warn">Warned · ${esc(dOf(a.warnUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</span>` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span></div>
         </div>
         <div class="detail">
           <div class="dgrid">
@@ -1230,21 +1444,24 @@
             ${a.decidedAt ? `<div><b>Decided</b>${a.decidedAt.toDate().toLocaleString("en-GB")} by ${esc(a.decidedBy || "")}</div>` : ""}
             ${a.reason ? `<div class="wide"><b>Why do you want to join?</b>${esc(a.reason)}</div>` : ""}
           </div>
+          ${warnedOpen(a) || missed(a) ? `<div class="dqnote" style="border-left-color:${missed(a) ? "#c0392b" : "#d8820c"}"><b>Warning sent</b>${a.warnedAt?.toDate ? " on " + a.warnedAt.toDate().toLocaleDateString("en-GB") : ""}. Deadline to reach ${TASKS_NEEDED} tasks: <b>${fmtD(a.warnUntil)}</b>${missed(a) ? " (passed)" : ` (${daysTo(a.warnUntil)} days left)`}.${a.warnNote ? " " + esc(a.warnNote) : ""}</div>` : ""}
           ${a.status === "disqualified" ? `<div class="dqnote"><b>Disqualified</b> ${a.disqualifiedAt ? "on " + a.disqualifiedAt.toDate().toLocaleDateString("en-GB") : ""}${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}. Tasks completed: ${nTasks(a)} of ${TASKS_NEEDED}.</div>` : ""}
           ${a.status === "approved" || a.status === "disqualified" ? taskBox(a) : ""}
           <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
           <div class="actions">
-            ${a.status === "disqualified" ? `<button class="btn ok" data-act="reinstate">Reinstate member</button>`
+            ${a.status === "approved" || a.status === "disqualified" ? `<button class="btn primary co" data-act="profile">Open profile</button>` : ""}
+            ${a.status === "disqualified" ? `<button class="btn ok co" data-act="reinstate">Reinstate member</button>`
               : a.status !== "approved" && (ROLE !== "reviewer" || a.status === "pending") ? `<button class="btn ok" data-act="approve">Approve</button>` : ""}
             ${a.status === "pending" ? `<button class="btn danger" data-act="reject">Reject</button>` : ""}
-            ${a.status === "approved" && !a.founder ? `<button class="btn sec" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
-            ${a.status === "approved" ? `<button class="btn dark" data-act="disqualify">Disqualify</button>` : ""}
+            ${needsTasks(a) ? `<button class="btn sec co" data-act="warn">${a.warnUntil ? "Change deadline" : "Send warning"}</button>` : ""}
+            ${a.status === "approved" && !a.founder ? `<button class="btn sec co" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
+            ${a.status === "approved" ? `<button class="btn dark co" data-act="disqualify">Disqualify</button>` : ""}
             <button class="btn sec" data-act="edit">Edit details</button>
             <button class="btn ghost" data-act="delete">Delete</button>
-            ${a.email ? `<a href="${mailto(a)}">Email ${a.status === "pending" ? "applicant" : "member"}</a>` : ""}
+            ${a.status === "approved" || a.status === "disqualified" ? `<button class="btn sec co" data-act="mail">Email member</button>` : a.email ? `<a href="${mailto(a)}">Email applicant</a>` : ""}
           </div>
         </div>
-      </div>`).join("") : `<div class="empty">${$("search").value || $("fType").value || $("lowOnly").checked ? "No one matches these filters." : "Nothing here yet."}</div>`;
+      </div>`).join("") : `<div class="empty">${filtersOn() ? "No one matches these filters." : "Nothing here yet."}</div>`;
   }
 
   // ================= ASSIGNMENTS =================
@@ -1278,6 +1495,7 @@
     return list;
   }
   function renderAssign() {
+    renderReminders(); renderProgress(); renderTplSelect();
     // form
     const mem = approved().slice().sort((a, b) => (a.memberNo || "").localeCompare(b.memberNo || ""));
     const keep = $("aMem").value;
@@ -1311,7 +1529,7 @@
           ${items.map(it => `<div class="rcp" data-tok="${esc(it.id)}">
             <div class="rrow">
               <div><b>${esc(it.name)}</b><div class="sub">${esc(it.memberNo || "")}</div></div>
-              <div><span class="pill ${STATUS_CLS[it.status] || ""}">${STATUS_LABEL[it.status] || esc(it.status)}</span>${it.submittedAt?.toDate ? `<div class="sub">${fmtDate(it.submittedAt.toDate())}</div>` : ""}</div>
+              <div><span class="pill ${STATUS_CLS[it.status] || ""}">${STATUS_LABEL[it.status] || esc(it.status)}</span>${scoreOf(it) !== null ? ` <span class="score">${it.score}/5</span>` : ""}${it.submittedAt?.toDate ? `<div class="sub">${fmtDate(it.submittedAt.toDate())}</div>` : ""}</div>
               <div class="racts">
                 ${it.status === "submitted" ? `<button class="btn ok" data-ra="review">Review work</button>` : ""}
                 ${it.status === "approved" ? `<button class="btn ghost" data-ra="review">View work</button>` : ""}
@@ -1406,17 +1624,22 @@
       if (act === "dlafile") { const f = a.files.find(x => x.id === b.dataset.fid); return dlChunks(collection(db, "assignmentFiles", f.id, "chunks"), () => true, f, f.name, b); }
       if (act === "approve") {
         b.disabled = true;
+        const sc = row.querySelector("[data-score]")?.value || "", fb = clip(row.querySelector("[data-fb]")?.value, 1000);
+        const upd = { status: "approved", reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email, feedback: fb };
+        const task = { t: a.title.slice(0, 160), d: new Date().toISOString().slice(0, 10), by: auth.currentUser.email, aid: a.id };
+        if (sc) { upd.score = +sc; task.s = +sc; }
         await runTransaction(db, async tx => {
           const mRef = doc(db, "applications", it.appId), mSnap = await tx.get(mRef);
-          tx.update(doc(db, "inbox", it.id), { status: "approved", reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email });
-          if (mSnap.exists()) tx.update(mRef, { tasks: [...(mSnap.data().tasks || []), { t: a.title.slice(0, 160), d: new Date().toISOString().slice(0, 10), by: auth.currentUser.email, aid: a.id }] });
+          tx.update(doc(db, "inbox", it.id), upd);
+          if (mSnap.exists()) tx.update(mRef, { tasks: [...(mSnap.data().tasks || []), task] });
         });
         await load(); go("assign"); document.querySelector(`.asg[data-aid="${a.id}"]`)?.classList.add("open"); return;
       }
       if (act === "return") {
-        const note = prompt(`Send ${it.name}'s work back for changes?\n\nWrite what they should improve (they will see this on their link):`, "");
-        if (note === null) return;
-        await updateDoc(doc(db, "inbox", it.id), { status: "returned", returnNote: clip(note, 600), reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email });
+        let note = clip(row.querySelector("[data-fb]")?.value, 600);
+        if (!note) { note = prompt(`Send ${it.name}'s work back for changes?\n\nWrite what they should improve (they will see this on their link):`, ""); if (note === null) return; note = clip(note, 600); }
+        const sc = row.querySelector("[data-score]")?.value || "";
+        await updateDoc(doc(db, "inbox", it.id), { status: "returned", returnNote: note, feedback: note, ...(sc ? { score: +sc } : {}), reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.email });
         await load(); go("assign"); document.querySelector(`.asg[data-aid="${a.id}"]`)?.classList.add("open"); return;
       }
       if (act === "delasg") {
@@ -1436,11 +1659,15 @@
         <div><b>Report from ${esc(it.name)}</b>${esc(it.report || "-").replace(/\n/g, "<br>")}</div>
         ${it.link ? `<div><b>Link</b><a href="${esc(/^https?:\/\//i.test(it.link) ? it.link : "https://" + it.link)}" target="_blank" rel="noopener">${esc(it.link)}</a></div>` : ""}
         ${workFiles(it).length ? `<div><b>Attachments</b><div class="files" style="margin:4px 0 0">${workFiles(it).map((f, i) => `<button data-ra="dlfile" data-fi="${i}">&#128206; ${esc(f.name)} (${sz(f.size || 0)})</button>`).join("")}</div></div>` : ""}
-        ${it.returnNote ? `<div><b>Your earlier note</b>${esc(it.returnNote)}</div>` : ""}
+        ${it.returnNote && it.status !== "approved" ? `<div><b>Your earlier note</b>${esc(it.returnNote)}</div>` : ""}
+        ${it.status === "approved" && (scoreOf(it) !== null || it.feedback) ? `<div><b>Your review</b>${scoreOf(it) !== null ? `<span class="score">${it.score}/5 · ${esc(SCORE_LABEL[it.score])}</span>` : ""}${it.feedback ? `<div class="fbk">${esc(it.feedback)}</div>` : ""}</div>` : ""}
       </div>
-      ${it.status === "submitted" ? `<div class="actions"><button class="btn ok" data-ra="approve">Approve (counts as a task)</button><button class="btn danger" data-ra="return">Return for changes</button></div>` : ""}
+      ${it.status === "submitted" ? `<div class="grade"><div><label>Score <span style="font:400 13px Lato,sans-serif">(optional)</span></label><select data-score><option value="">No score</option>${[5, 4, 3, 2, 1].map(v => `<option value="${v}">${v} · ${SCORE_LABEL[v]}</option>`).join("")}</select></div>
+          <div><label>Feedback for ${esc(String(it.name || "").split(" ")[0])} <span style="font:400 13px Lato,sans-serif">(they see this on their link)</span></label><textarea data-fb rows="3" placeholder="What went well, and what to improve. Required if you return the work."></textarea></div></div>
+        <div class="actions"><button class="btn ok" data-ra="approve">Approve (counts as a task)</button><button class="btn danger" data-ra="return">Return for changes</button></div>` : ""}
     </div>`;
   }
+  const SCORE_LABEL = { 5: "Excellent", 4: "Good", 3: "Satisfactory", 2: "Needs improvement", 1: "Poor" };
   const workFiles = it => (it.upFiles || []).length ? it.upFiles : it.fileName ? [{ name: it.fileName, type: it.fileType, size: it.fileSize, prefix: it.filePrefix }] : [];
   async function downloadWork(it, btn, fi) {
     const f = workFiles(it)[fi || 0];
@@ -1469,64 +1696,100 @@
   $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; render(); } });
   ["search", "fType"].forEach(id => $(id).addEventListener("input", render));
 
+  $("list").addEventListener("change", e => {
+    const c = e.target.closest("[data-sel]"); if (!c) return;
+    c.checked ? sel.add(c.dataset.sel) : sel.delete(c.dataset.sel); renderList();
+  });
+  $("selAll").addEventListener("change", e => { const rows = filtered(); rows.forEach(a => e.target.checked ? sel.add(a.id) : sel.delete(a.id)); renderList(); });
   $("list").addEventListener("click", async (e) => {
-    const card = e.target.closest(".app"); if (!card) return;
+    const card = e.target.closest(".app"); if (!card || e.target.closest(".sel")) return;
     const a = apps.find(x => x.id === card.dataset.id);
     if (e.target.closest(".top")) {
       card.classList.toggle("open");
       if (card.classList.contains("open") && ROLE !== "coord") loadFiles(a, card.querySelector("[data-files]"));
       return;
     }
-    const act = e.target.dataset.act, fileId = e.target.dataset.file;
+    const fileId = e.target.dataset.file;
     if (fileId) return download(a, fileId, e.target);
-    if (!act) return;
-    e.target.disabled = true;
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    await doAct(b.dataset.act, a, b, card);
+  });
+  async function refresh(id) { await load(); if (view !== "profile") reopen(id); }
+  async function doAct(act, a, el, card) {
+    el.disabled = true;
+    const done = () => { el.disabled = false; };
     try {
+      if (act === "profile") { done(); return go("profile", a.id); }
+      if (act === "mail") { done(); return openComposer({ ids: [a.id], tpl: "blank" }); }
       if (act === "approve") await approve(a);
+      if (act === "warn") {
+        const left = TASKS_NEEDED - nTasks(a);
+        const days = prompt(`Send ${a.fullName} a formal warning?\n\nThey have completed ${nTasks(a)} of ${TASKS_NEEDED} tasks (${left} more needed).\nHow many days should they get to complete them?`, a.warnUntil ? String(Math.max(daysTo(a.warnUntil), 7)) : "30");
+        if (days === null) return done();
+        const n = parseInt(days, 10); if (!(n > 0 && n <= 365)) { alert("Type a number of days between 1 and 365."); return done(); }
+        const until = plusDays(n);
+        await updateDoc(doc(db, "applications", a.id), { warnedAt: serverTimestamp(), warnUntil: until, warnNote: "",
+          log: withLog(a, "warn", `${a.warnUntil ? "Deadline changed to" : "Warning sent, deadline"} ${fmtD(until)} (${nTasks(a)}/${TASKS_NEEDED} tasks)`) });
+        await refresh(a.id);
+        if (a.email || a.phone) openComposer({ ids: [a.id], tpl: "warning" });
+        return;
+      }
       if (act === "disqualify") {
         const left = exempt(a) ? 0 : TASKS_NEEDED - nTasks(a);
         const reason = prompt(`Disqualify ${a.fullName}${a.memberNo ? " (" + a.memberNo + ")" : ""}?\n\n` +
           (a.founder ? `${a.fullName} is a founding member of SEACARE.` : left > 0 ? `They have completed ${nTasks(a)} of the ${TASKS_NEEDED} required SEACARE tasks.` : `They have completed all ${TASKS_NEEDED} required tasks.`) +
-          `\nThey will be removed from the member count on the website. You can reinstate them later.\n\nReason (optional):`,
+          (a.warnUntil ? `\nThey were warned, with a deadline of ${fmtD(a.warnUntil)}.` : left > 0 ? "\nThey have not been sent a warning yet." : "") +
+          `\nThey will be removed from the member count on the website. You can reinstate them later.\n\nReason (kept in their history):`,
           left > 0 ? `Did not complete ${TASKS_NEEDED} SEACARE-authorised tasks` : "");
-        if (reason !== null) {
-          await updateDoc(doc(db, "applications", a.id), { status: "disqualified", disqualifyReason: reason.trim().slice(0, 300),
-            disqualifiedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
-          await syncStats();
-        } else { e.target.disabled = false; return; }
+        if (reason === null) return done();
+        await updateDoc(doc(db, "applications", a.id), { status: "disqualified", disqualifyReason: reason.trim().slice(0, 300),
+          disqualifiedAt: serverTimestamp(), decidedBy: auth.currentUser.email, log: withLog(a, "disqualify", reason) });
+        await syncStats(); await refresh(a.id);
+        if ((a.email || a.phone) && confirm(`${a.fullName} is now disqualified.\n\nOpen an email to let them know?`)) openComposer({ ids: [a.id], tpl: "disqualified" });
+        return;
       }
-      if (act === "reinstate" && confirm(`Reinstate ${a.fullName}? They keep their member number ${a.memberNo || ""} and are counted again on the website.`)) {
-        await updateDoc(doc(db, "applications", a.id), { status: "approved", reinstatedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
-        await syncStats();
+      if (act === "reinstate") {
+        const why = prompt(`Reinstate ${a.fullName}? They keep member number ${a.memberNo || ""} and are counted again on the website.\n\nReason (kept in their history):`, "");
+        if (why === null) return done();
+        await updateDoc(doc(db, "applications", a.id), { status: "approved", reinstatedAt: serverTimestamp(), decidedBy: auth.currentUser.email,
+          warnUntil: "", warnNote: "", log: withLog(a, "reinstate", why) });
+        await syncStats(); await refresh(a.id);
+        if ((a.email || a.phone) && confirm(`${a.fullName} is a member again.\n\nOpen an email to let them know?`)) openComposer({ ids: [a.id], tpl: "reinstated" });
+        return;
       }
       if (act === "exempt") {
         const on = !a.taskExempt;
-        if (confirm(on ? `${a.fullName} will not need to complete the 5 SEACARE tasks.` : `${a.fullName} will again need to complete 5 SEACARE tasks.`)) {
-          await updateDoc(doc(db, "applications", a.id), { taskExempt: on });
-          await load(); reopen(a.id); return;
-        } else { e.target.disabled = false; return; }
+        if (!confirm(on ? `${a.fullName} will not need to complete the 5 SEACARE tasks.` : `${a.fullName} will again need to complete 5 SEACARE tasks.`)) return done();
+        await updateDoc(doc(db, "applications", a.id), { taskExempt: on, log: withLog(a, "exempt", on ? "Marked as not needing tasks" : "5 tasks required again") });
+        return refresh(a.id);
       }
-      if (act === "edit") { openEditor(a, card); e.target.disabled = false; return; }
-      if (act === "canceledit") { await load(); reopen(a.id); return; }
-      if (act === "saveedit") { await saveEditor(a, card); await load(); reopen(a.id); return; }
+      if (act === "edit") { openEditor(a, card); return done(); }
+      if (act === "canceledit") return refresh(a.id);
+      if (act === "saveedit") { await saveEditor(a, card); return refresh(a.id); }
       if (act === "addtask") {
-        const box = e.target.closest(".tasks"), title = box.querySelector("[data-tname]").value.trim(), d = box.querySelector("[data-tdate]").value;
-        if (!title) { alert("Type what task the member completed."); e.target.disabled = false; return; }
+        const box = el.closest(".tasks"), title = box.querySelector("[data-tname]").value.trim(), d = box.querySelector("[data-tdate]").value;
+        if (!title) { alert("Type what task the member completed."); return done(); }
         const tasks = [...(a.tasks || []), { t: title.slice(0, 160), d: d || new Date().toISOString().slice(0, 10), by: auth.currentUser.email }];
         await updateDoc(doc(db, "applications", a.id), { tasks });
-        await load(); reopen(a.id); return;
+        return refresh(a.id);
       }
       if (act === "deltask") {
-        const i = +e.target.dataset.i, t = (a.tasks || [])[i];
-        if (!t || !confirm(`Remove the task "${t.t}" from ${a.fullName}?`)) { e.target.disabled = false; return; }
-        await updateDoc(doc(db, "applications", a.id), { tasks: a.tasks.filter((_, k) => k !== i) });
-        await load(); reopen(a.id); return;
+        const i = +el.dataset.i, t = (a.tasks || [])[i];
+        if (!t || !confirm(`Remove the task "${t.t}" from ${a.fullName}?`)) return done();
+        await updateDoc(doc(db, "applications", a.id), { tasks: a.tasks.filter((_, k) => k !== i), log: withLog(a, "task", `Task removed: ${t.t}`) });
+        return refresh(a.id);
       }
+      if (act === "savenotes") {
+        const v = String(el.closest(".notes").querySelector("textarea").value || "").slice(0, 3000);
+        await updateDoc(doc(db, "applications", a.id), { notes: v });
+        a.notes = v; el.textContent = "Saved"; setTimeout(() => { el.textContent = "Save notes"; done(); }, 1600); return;
+      }
+      if (act === "assignone") { done(); picked.clear(); picked.add(a.id); go("assign"); $("aTo").value = "pick"; renderAssign(); $("asgForm").scrollIntoView({ behavior: "smooth" }); return; }
       if (act === "reject" && confirm(`Reject the application from ${a.fullName}?`)) await setStatus(a, "rejected");
-      if (act === "delete" && confirm(`Delete ${a.fullName}'s application and attachments permanently?${a.status === "approved" ? " The public member count will go down by 1." : ""}\n\nThis also lets this email address apply again.`)) await remove(a);
+      if (act === "delete" && confirm(`Delete ${a.fullName}'s application and attachments permanently?${a.status === "approved" ? " The public member count will go down by 1." : ""}\n\nThis also lets this email address apply again.`)) { await remove(a); if (view === "profile") view = "members"; }
       await load();
-    } catch (err) { $("appErr").textContent = "Action failed: " + err.message; e.target.disabled = false; }
-  });
+    } catch (err) { (view === "profile" ? alert : (m => $("appErr").textContent = m))("Action failed: " + err.message); done(); }
+  }
 
   // SEACARE-authorised tasks: every member must complete 5 or can be disqualified
   function taskBox(a) {
@@ -1582,7 +1845,8 @@
     const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
     card.classList.add("open"); if (ROLE !== "coord") loadFiles(apps.find(x => x.id === id), card.querySelector("[data-files]"));
   }
-  $("lowOnly").onchange = () => { if ($("lowOnly").checked) { view = "members"; tab = "approved"; } render(); };
+  ["fCountry", "fProg", "fJoined", "fSort"].forEach(id => $(id).addEventListener("change", () => { if (id === "fProg" && $("fProg").value && tab !== "approved") tab = "approved"; render(); }));
+  $("fReset").onclick = () => { ["search", "fType", "fCountry", "fProg", "fJoined"].forEach(id => $(id).value = ""); $("fSort").value = "no"; render(); };
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-tname]")) e.target.closest(".tasks").querySelector('[data-act="addtask"]').click(); });
 
   async function loadFiles(a, box) {
@@ -1745,42 +2009,406 @@
     btn.disabled = false; $("csvIn").value = "";
   };
 
-  // Email every approved member at once (BCC keeps addresses private)
-  function memberEmails() {
-    const t = $("fType").value;
-    return [...new Set(apps.filter(a => a.status === "approved" && (!t || a.membershipType === t)).map(a => a.email))];
-  }
-  $("mailAllBtn").onclick = async () => {
-    const list = memberEmails(), t = $("fType").value;
-    if (!list.length) return alert(t ? `There are no approved ${t}s yet.` : "There are no approved members yet.");
-    const url = `mailto:info@seacare.or.tz?bcc=${list.map(encodeURIComponent).join(",")}&subject=${encodeURIComponent("Message to SEACARE members")}&body=${encodeURIComponent("Dear SEACARE member,\n\n\n\nKind regards,\nSEACARE")}`;
-    if (url.length > 1900) {
-      await navigator.clipboard.writeText(list.join(", ")).catch(() => {});
-      alert(`${list.length} member emails have been copied.\n\nThe list is too long to open in one email link, so open your SEACARE mailbox, start a new message, and paste them into the BCC field.`);
-      return;
-    }
-    location.href = url;
+  // Email members: opens the composer for everyone shown (or all approved members)
+  function memberEmails() { return [...new Set(filtered().map(a => a.email).filter(Boolean))]; }
+  $("mailAllBtn").onclick = () => {
+    if (filtersOn() || tab === "disqualified") { const l = filtered(); return openComposer({ ids: l.map(a => a.id), label: plural(l.length, "member") + " shown in the list" }); }
+    openComposer();
   };
   $("copyAllBtn").onclick = async () => {
     const list = memberEmails();
-    if (!list.length) return alert("There are no approved members to copy yet.");
+    if (!list.length) return alert("No one shown in the list has an email address.");
     const b = $("copyAllBtn"), orig = b.innerHTML;
     try { await navigator.clipboard.writeText(list.join(", ")); b.textContent = `Copied ${list.length} emails`; }
     catch { prompt("Copy these emails:", list.join(", ")); }
     setTimeout(() => b.innerHTML = orig, 2500);
   };
 
-  $("csvBtn").onclick = () => {
-    const cols = ["Status", "Member No", "Applied", "Full name", "Email", "Phone", "Region", "Profession", "Institution", "Membership type", "Student", "Area of interest", "Why join", "Attachments", "Tasks completed", "Tasks", "Founder", "Role", "Task rule"];
-    const lines = filtered().map(a => [a.status === "uploading" ? "incomplete" : a.status, a.memberNo || "", a.date ? a.date.toISOString().slice(0, 10) : "",
-      a.fullName, a.email, a.phone, a.region, a.profession, a.institution || "", a.membershipType, a.isStudent ? "Yes" : "No",
-      a.interest || "", a.reason || "", (a.labels || []).join("; "), nTasks(a), (a.tasks || []).map(t => `${t.t} (${t.d})`).join("; "), a.founder ? "Yes" : "", a.role || "", exempt(a) ? "No tasks needed" : ""]);
+
+  // ================= ADVANCED MEMBER TOOLS =================
+  let tpls = [], mailLog = [];
+  async function loadExtras() {
+    if (ROLE === "reviewer") return;
+    try {
+      const [t, m] = await Promise.all([getDocs(collection(db, "templates")), getDocs(collection(db, "emailLog"))]);
+      tpls = t.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => (x.name || "").localeCompare(y.name || ""));
+      mailLog = m.docs.map(d => ({ id: d.id, ...d.data(), at: d.data().at?.toDate?.() || null })).sort((x, y) => (y.at?.getTime() || 0) - (x.at?.getTime() || 0));
+    } catch { tpls = []; mailLog = []; }
+  }
+  const byId = id => apps.find(a => a.id === id);
+  const first = a => String(a.fullName || "").trim().split(/\s+/)[0] || "member";
+  const avgScore = id => { const v = inbox.filter(i => i.appId === id).map(scoreOf).filter(x => x !== null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  const tsDate = v => v?.toDate ? v.toDate() : v instanceof Date ? v : v ? new Date(v) : null;
+  const fmtDT = d => d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+
+  // ---------- auto-flags on the members list ----------
+  function renderFlags() {
+    const box = $("flags");
+    if (tab !== "approved") { box.innerHTML = ""; return; }
+    const m = apps.filter(missed), r = apps.filter(readyToWarn);
+    const names = l => l.slice(0, 3).map(a => esc(a.fullName)).join(", ") + (l.length > 3 ? ` and ${l.length - 3} more` : "");
+    box.innerHTML =
+      (m.length ? `<div class="flag red"><b>${plural(m.length, "member")} missed the deadline</b><span>${names(m)} did not reach ${TASKS_NEEDED} tasks by the date in ${m.length === 1 ? "their" : "their"} warning.</span>
+        <button class="btn sec" data-flag="missed">Show ${m.length === 1 ? "them" : "them"}</button><button class="btn dark" data-flag="dqall">Disqualify ${m.length === 1 ? "now" : "all " + m.length}</button></div>` : "") +
+      (r.length ? `<div class="flag amb"><b>${plural(r.length, "member")} below ${TASKS_NEEDED} tasks, not warned</b><span>Send a formal warning with a deadline before anyone is disqualified.</span>
+        <button class="btn sec" data-flag="ready">Show them</button><button class="btn primary" data-flag="warnall">Warn ${r.length === 1 ? "them" : "all " + r.length}</button></div>` : "");
+  }
+  $("flags").addEventListener("click", async e => {
+    const b = e.target.closest("[data-flag]"); if (!b) return;
+    const f = b.dataset.flag;
+    if (f === "missed" || f === "ready") { $("fProg").value = f; tab = "approved"; return render(); }
+    if (f === "warnall") return bulkWarn(apps.filter(readyToWarn));
+    if (f === "dqall") return bulkDisqualify(apps.filter(missed));
+  });
+  async function bulkWarn(list) {
+    list = list.filter(needsTasks); if (!list.length) return alert("None of these members need a warning.");
+    const days = prompt(`Send a formal warning to ${plural(list.length, "member")}?\n\nHow many days should they get to reach ${TASKS_NEEDED} tasks?`, "30");
+    if (days === null) return;
+    const n = parseInt(days, 10); if (!(n > 0 && n <= 365)) return alert("Type a number of days between 1 and 365.");
+    const until = plusDays(n), batch = writeBatch(db);
+    list.forEach(a => batch.update(doc(db, "applications", a.id), { warnedAt: serverTimestamp(), warnUntil: until, warnNote: "",
+      log: withLog(a, "warn", `Warning sent, deadline ${fmtD(until)} (${nTasks(a)}/${TASKS_NEEDED} tasks)`) }));
+    try { await batch.commit(); } catch (e) { return alert("Could not save the warnings: " + e.message); }
+    const ids = list.map(a => a.id); sel.clear(); await load();
+    openComposer({ ids, tpl: "warning", label: plural(ids.length, "warned member") });
+  }
+  async function bulkDisqualify(list) {
+    if (!list.length) return;
+    const reason = prompt(`Disqualify ${plural(list.length, "member")} who missed their deadline?\n\n${list.map(a => `${a.fullName} (${nTasks(a)}/${TASKS_NEEDED} tasks, deadline ${fmtD(a.warnUntil)})`).join("\n")}\n\nThey will be removed from the member count on the website. Reason (kept in their history):`, `Did not complete ${TASKS_NEEDED} SEACARE-authorised tasks by the deadline`);
+    if (reason === null) return;
+    const batch = writeBatch(db);
+    list.forEach(a => batch.update(doc(db, "applications", a.id), { status: "disqualified", disqualifyReason: reason.trim().slice(0, 300),
+      disqualifiedAt: serverTimestamp(), decidedBy: auth.currentUser.email, log: withLog(a, "disqualify", reason) }));
+    try { await batch.commit(); await syncStats(); } catch (e) { return alert("Could not disqualify: " + e.message); }
+    const ids = list.map(a => a.id); await load();
+    if (confirm(`${plural(ids.length, "member")} disqualified.\n\nOpen emails to let them know?`)) openComposer({ ids, tpl: "disqualified", label: plural(ids.length, "disqualified member") });
+  }
+
+  // ---------- bulk actions ----------
+  $("bulk").addEventListener("click", e => {
+    const b = e.target.closest("[data-bulk]"); if (!b) return;
+    const list = [...sel].map(byId).filter(Boolean);
+    const k = b.dataset.bulk;
+    if (k === "clear") { sel.clear(); return renderList(); }
+    if (k === "mail") return openComposer({ ids: list.map(a => a.id), label: plural(list.length, "selected member") });
+    if (k === "assign") { picked.clear(); list.filter(a => a.status === "approved").forEach(a => picked.add(a.id)); go("assign"); $("aTo").value = "pick"; renderAssign(); $("asgForm").scrollIntoView({ behavior: "smooth" }); return; }
+    if (k === "warn") return bulkWarn(list);
+    if (k === "csv") return csvOf(list, "selected");
+    if (k === "pdf") return printRegister(list, `${plural(list.length, "selected member")}`);
+  });
+
+  // ---------- export ----------
+  function csvOf(list, name) {
+    const cols = ["Status", "Member No", "Joined / applied", "Full name", "Email", "Phone", "Country", "Region", "Profession", "Institution", "Membership type", "Student", "Role", "Founder",
+      "Tasks completed", "Task rule", "Warning deadline", "Average score", "Tasks", "Area of interest", "Why join"];
+    const lines = list.map(a => { const av = avgScore(a.id); return [a.status === "uploading" ? "incomplete" : a.status, a.memberNo || "", a.date ? a.date.toISOString().slice(0, 10) : "",
+      a.fullName, a.email, a.phone, countryOf(a), a.region, a.profession, a.institution || "", a.membershipType, a.isStudent ? "Yes" : "No", a.role || "", a.founder ? "Yes" : "",
+      nTasks(a), exempt(a) ? "No tasks needed" : nTasks(a) >= TASKS_NEEDED ? "Met" : `${TASKS_NEEDED - nTasks(a)} more needed`, a.warnUntil || "", av === null ? "" : av.toFixed(1),
+      (a.tasks || []).map(t => `${t.t} (${t.d})`).join("; "), a.interest || "", a.reason || ""]; });
     const csv = "\uFEFF" + [cols, ...lines].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    link.download = `SEACARE-${view}-${tab}-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `SEACARE-${name}-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
+  }
+  function filterSummary() {
+    const p = []; const o = id => $(id).selectedOptions[0]?.textContent;
+    if ($("fType").value) p.push($("fType").value); if ($("fCountry").value) p.push($("fCountry").value);
+    if ($("fProg").value) p.push(o("fProg")); if ($("fJoined").value) p.push(o("fJoined")); if ($("search").value) p.push(`"${$("search").value}"`);
+    return p.join(", ");
+  }
+  function printRegister(list, what) {
+    const w = window.open("", "_blank");
+    if (!w) return alert("Your browser blocked the print window. Allow pop-ups for this site and try again.");
+    const rows = list.map((a, i) => `<tr><td>${i + 1}</td><td><b>${esc(a.memberNo || "")}</b></td><td>${esc(a.fullName)}${a.role ? `<br><small>${esc(a.role)}</small>` : ""}</td><td>${esc(a.membershipType || "")}</td><td>${esc(countryOf(a))}${a.region && a.region !== countryOf(a) ? `<br><small>${esc(a.region)}</small>` : ""}</td>
+      <td>${esc(a.phone || "")}<br><small>${esc(a.email || "")}</small></td><td>${a.date ? a.date.toLocaleDateString("en-GB") : ""}</td><td>${exempt(a) ? "Exempt" : nTasks(a) + "/" + TASKS_NEEDED}</td><td>${a.status === "disqualified" ? "Disqualified" : missed(a) ? "Deadline passed" : warnedOpen(a) ? "Warned" : "Active"}</td></tr>`).join("");
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>SEACARE member register</title><style>
+      body{font:12px/1.4 Arial,Helvetica,sans-serif;color:#222;margin:22px}.h{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0672b8;padding-bottom:10px;margin-bottom:12px}
+      img{width:58px;height:58px;border-radius:50%}h1{font:700 22px Arial;margin:0;color:#0b2545;text-transform:uppercase;letter-spacing:.5px}.m{color:#555;margin-top:3px}
+      table{width:100%;border-collapse:collapse}th{background:#0672b8;color:#fff;text-align:left;padding:6px 7px;font-size:11px;text-transform:uppercase}td{padding:6px 7px;border-bottom:1px solid #dde3ea;vertical-align:top}
+      tr:nth-child(even) td{background:#f4f8fb}small{color:#666}.f{margin-top:14px;color:#777;font-size:11px}@page{size:A4 landscape;margin:12mm}
+      </style></head><body><div class="h"><img src="${location.origin}/img/seacare-logo.png" alt=""><div><h1>SEACARE member register</h1>
+      <div class="m">${esc(what)}${filterSummary() ? " · " + esc(filterSummary()) : ""} · printed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</div></div></div>
+      <table><thead><tr><th>#</th><th>No.</th><th>Name</th><th>Category</th><th>Country</th><th>Contact</th><th>Joined</th><th>Tasks</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="f">SEACARE · Sustainable Ecosystems and Coastal Action, Research, Empowerment · info@seacare.or.tz · seacare.or.tz</div>
+      <script>onload=function(){setTimeout(function(){print()},400)}<\/script></body></html>`);
+    w.document.close();
+  }
+  $("csvBtn").onclick = () => csvOf(filtered(), `${view}-${tab}`);
+  $("pdfBtn").onclick = () => printRegister(filtered(), `${plural(filtered().length, tab === "disqualified" ? "disqualified member" : "member")}`);
+
+  // ---------- member profile ----------
+  const LOG_LABEL = { warn: ["k-warn", "Warning"], disqualify: ["k-dq", "Disqualified"], reinstate: ["k-ok", "Reinstated"], exempt: ["", "Task rule changed"], task: ["", "Tasks changed"] };
+  function memberFor(d) { const y = Math.floor((Date.now() - d) / 31557600000), m = Math.floor((Date.now() - d) / 2629800000); return y >= 1 ? plural(y, "year") : m >= 1 ? plural(m, "month") : "New"; }
+  function renderProfile() {
+    const a = byId(profId);
+    if (!a || !(a.status === "approved" || a.status === "disqualified")) {
+      $("profHead").innerHTML = `<div><h1>Member not found</h1><p>This member may have been deleted.</p></div><div class="acts"><button class="btn sec" data-view="members">Back to members</button></div>`;
+      $("profStrip").innerHTML = ""; $("profBody").innerHTML = ""; return;
+    }
+    const its = inbox.filter(i => i.appId === a.id).sort((x, y) => (tsDate(y.sentAt)?.getTime() || 0) - (tsDate(x.sentAt)?.getTime() || 0));
+    const sc = its.map(scoreOf).filter(v => v !== null), avg = sc.length ? sc.reduce((x, y) => x + y, 0) / sc.length : null;
+    const mails = mailLog.filter(m => (m.ids || []).includes(a.id)), n = nTasks(a);
+    const pills = `<span class="pill ${a.status}">${a.status}</span>${a.founder ? `<span class="pill founder">Founder</span>` : ""}${missed(a) ? `<span class="pill miss">Deadline passed</span>` : warnedOpen(a) ? `<span class="pill warn">Warned until ${esc(fmtD(a.warnUntil))}</span>` : ""}`;
+    $("profHead").innerHTML = `<div><h1>${esc(a.fullName)}</h1><p>${esc([a.memberNo, a.membershipType, a.role].filter(Boolean).join(" · "))}</p><div class="pmeta">${pills}</div></div>
+      <div class="acts"><button class="btn sec" data-view="members">Back to members</button></div>`;
+    const ok = c => its.filter(i => i.status === c).length;
+    $("profStrip").innerHTML = `
+      <div><span>Tasks completed</span><b>${n}${exempt(a) ? "" : "/" + TASKS_NEEDED}</b><small>${exempt(a) ? "No tasks needed" : n >= TASKS_NEEDED ? "Requirement met" : `${TASKS_NEEDED - n} more needed`}</small></div>
+      <div><span>Assignments</span><b>${its.length}</b><small>${ok("approved")} approved · ${ok("sent") + ok("returned")} waiting</small></div>
+      <div><span>Average score</span><b>${avg === null ? "–" : avg.toFixed(1)}</b><small>${sc.length ? `out of 5, from ${plural(sc.length, "graded task")}` : "No graded work yet"}</small></div>
+      <div><span>Member for</span><b>${a.date ? memberFor(a.date) : "–"}</b><small>${a.date ? "since " + fmtDT(a.date) : "Join date not recorded"}</small></div>
+      <div><span>Emails</span><b>${mails.length}</b><small>${mails.length ? "last on " + fmtDT(mails[0].at) : "None recorded yet"}</small></div>`;
+    const d = (l, v) => `<div><b>${l}</b>${esc(v || "-")}</div>`;
+    $("profBody").innerHTML = `
+      <div class="pacts">
+        <button class="btn ok" data-act="mail">Email ${esc(first(a))}</button>
+        ${a.status === "approved" ? `<button class="btn sec" data-act="assignone">Send an assignment</button>` : ""}
+        ${needsTasks(a) ? `<button class="btn sec" data-act="warn">${a.warnUntil ? "Change deadline" : "Send warning"}</button>` : ""}
+        ${a.status === "approved" && !a.founder ? `<button class="btn sec" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
+        ${a.status === "approved" ? `<button class="btn dark" data-act="disqualify">Disqualify</button>` : `<button class="btn ok" data-act="reinstate">Reinstate member</button>`}
+        ${a.phone ? `<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${waNumber(a.phone)}">WhatsApp</a>` : ""}
+        <button class="btn ghost" data-act="edit">Edit details</button>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Details</h3>
+          <div class="dgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            ${d("Email", a.email)}${d("Phone", a.phone)}${d("Country", countryOf(a))}${d("Region", a.region)}${d("Profession", a.profession)}${d("Institution", a.institution)}
+            ${d("Area of interest", a.interest)}${d("Category", a.membershipType)}
+            ${a.reason ? `<div class="wide"><b>Why they joined</b>${esc(a.reason)}</div>` : ""}
+          </div>
+          ${a.status === "disqualified" ? `<div class="dqnote"><b>Disqualified</b> ${a.disqualifiedAt ? "on " + a.disqualifiedAt.toDate().toLocaleDateString("en-GB") : ""}${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}.</div>` : ""}
+          ${warnedOpen(a) || missed(a) ? `<div class="dqnote" style="border-left-color:${missed(a) ? "#c0392b" : "#d8820c"}"><b>Warning:</b> reach ${TASKS_NEEDED} tasks by ${fmtD(a.warnUntil)}${missed(a) ? " (deadline passed)" : ` (${daysTo(a.warnUntil)} days left)`}.</div>` : ""}
+          <div class="notes" style="margin-top:22px"><h4 style="font:700 18px/1.2 var(--hd);text-transform:uppercase;color:#0b2545;margin:0 0 8px">Coordinator notes</h4>
+            <textarea placeholder="Private notes for SEACARE staff, e.g. availability, skills, follow-ups. Members never see these.">${esc(a.notes || "")}</textarea>
+            <div class="addrow" style="margin-top:8px"><button class="btn sec" data-act="savenotes">Save notes</button></div></div>
+        </div>
+        <div class="card">${taskBox(a)}</div>
+      </div>
+      <div class="card"><h3>Assignments</h3><p class="cs">Everything sent to ${esc(first(a))}, with scores and feedback.</p>
+        ${its.length ? `<div class="pwrap"><table class="ptable"><thead><tr><th>Assignment</th><th>Sent</th><th>Due</th><th>Status</th><th>Score</th><th>Feedback</th></tr></thead><tbody>
+          ${its.map(i => `<tr><td><b>${esc(i.title)}</b></td><td>${fmtDT(tsDate(i.sentAt))}</td><td>${i.due ? fmtDT(dOf(i.due)) : "-"}</td>
+            <td><span class="pill ${STATUS_CLS[i.status] || ""}">${STATUS_LABEL[i.status] || esc(i.status)}</span>${(i.status === "sent" || i.status === "returned") && i.due && daysTo(i.due) < 0 ? `<div class="sub" style="color:#c0392b">Overdue</div>` : ""}</td>
+            <td>${scoreOf(i) === null ? "-" : `<span class="score">${i.score}/5</span>`}</td><td>${esc(i.feedback || i.returnNote || "")}</td></tr>`).join("")}</tbody></table></div>`
+          : `<p class="sub">No assignments sent yet.</p>`}
+      </div>
+      <div class="card"><h3>History</h3><p class="cs">Membership, tasks, warnings and emails, newest first.</p>${timeline(a, its, mails)}</div>`;
+  }
+  function timeline(a, its, mails) {
+    const ev = [], add = (t, k, h) => { if (t && !isNaN(t)) ev.push({ t, k, h }); };
+    add(a.date, "", a.source === "existing" || a.founder ? `<b>Joined SEACARE</b>${a.founder ? " as a founding member" : ""}` : `<b>Applied for membership</b> as ${esc(a.membershipType)}`);
+    if (a.decidedAt && a.source !== "existing" && !a.founder) add(tsDate(a.decidedAt), "k-ok", `<b>Approved</b> as member ${esc(a.memberNo || "")} <em>by ${esc(a.decidedBy || "")}</em>`);
+    (a.tasks || []).forEach(t => add(dOf(t.d), "k-ok", `<b>Task completed:</b> ${esc(t.t)}${typeof t.s === "number" ? ` <span class="score">${t.s}/5</span>` : ""}`));
+    its.forEach(i => {
+      add(tsDate(i.sentAt), "", `<b>Assignment sent:</b> ${esc(i.title)}`);
+      add(tsDate(i.remindedAt), "k-mail", `<b>Reminder sent</b> for ${esc(i.title)}`);
+      add(tsDate(i.submittedAt), "", `<b>Sent work</b> for ${esc(i.title)}`);
+      if (i.status === "returned") add(tsDate(i.reviewedAt), "k-warn", `<b>Work returned</b> for ${esc(i.title)}${i.returnNote ? `: <em>${esc(i.returnNote)}</em>` : ""}`);
+    });
+    const logged = new Set((a.log || []).map(l => l.act));
+    (a.log || []).forEach(l => { const [k, lab] = LOG_LABEL[l.act] || ["", l.act]; add(new Date(l.at), k, `<b>${lab}</b>${l.note ? ": " + esc(l.note) : ""} <em>by ${esc(l.by || "")}</em>`); });
+    if (a.disqualifiedAt && !logged.has("disqualify")) add(tsDate(a.disqualifiedAt), "k-dq", `<b>Disqualified</b>${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}`);
+    if (a.reinstatedAt && !logged.has("reinstate")) add(tsDate(a.reinstatedAt), "k-ok", `<b>Reinstated</b>`);
+    mails.forEach(m => add(m.at, "k-mail", `<b>Email:</b> ${esc(m.subject || "")} <em>by ${esc(m.by || "")}</em>`));
+    ev.sort((x, y) => y.t - x.t);
+    return ev.length ? `<ul class="tl">${ev.map(e => `<li class="${e.k}"><time>${fmtDT(e.t)}</time>${e.h}</li>`).join("")}</ul>` : `<p class="sub">Nothing recorded yet.</p>`;
+  }
+  ["profBody", "profHead"].forEach(id => $(id).addEventListener("click", async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = byId(profId); if (!a) return;
+    await doAct(b.dataset.act, a, b, $("profBody"));
+  }));
+
+  // ---------- assignments: reminders, progress, templates ----------
+  const openItems = id => inbox.filter(i => i.appId === id && (i.status === "sent" || i.status === "returned"));
+  function reminderText(it) {
+    const dd = daysTo(it.due);
+    return `Hello ${String(it.name || "").split(" ")[0]},\n\nThis is a reminder about your SEACARE assignment "${it.title}". ` +
+      (dd < 0 ? `It was due on ${fmtD(it.due)}. You can still send your work.` : dd === 0 ? "It is due today." : `It is due on ${fmtD(it.due)}.`) +
+      `\n\nOpen your private link to read the instructions and send your report:\n${ASG_LINK(it.id)}\n\nThank you,\nSEACARE`;
+  }
+  function renderReminders() {
+    const due = inbox.filter(i => (i.status === "sent" || i.status === "returned") && i.due && daysTo(i.due) <= 3 && byId(i.appId)?.status === "approved")
+      .sort((x, y) => x.due.localeCompare(y.due));
+    $("remCard").innerHTML = `<h3>Due soon and overdue</h3><p class="cs">Assignments due within 3 days or already late, where the member has not sent their work. Each reminder opens ready to send, with the member's private link.</p>` +
+      (due.length ? due.map(it => { const dd = daysTo(it.due), subj = `Reminder: SEACARE assignment "${it.title}"`;
+        return `<div class="rem" data-tok="${esc(it.id)}">
+          <div><b style="color:#0b2545">${esc(it.name)}</b><div class="sub">${esc(it.memberNo || "")}</div></div>
+          <div>${esc(it.title)}<div class="sub">${it.status === "returned" ? "Returned for changes" : "No work sent yet"}${it.remindedAt?.toDate ? ` · reminded ${fmtDT(it.remindedAt.toDate())}${it.reminders > 1 ? ` (${it.reminders} times)` : ""}` : ""}</div></div>
+          <div class="when ${dd < 0 ? "late" : "soon"}">${dd < 0 ? `Overdue ${plural(-dd, "day")}` : dd === 0 ? "Due today" : dd === 1 ? "Due tomorrow" : `Due in ${dd} days`}</div>
+          <div class="racts">${it.email ? `<a class="btn sec" data-rem href="mailto:${encodeURIComponent(it.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(reminderText(it))}">Email reminder</a>` : ""}
+            ${waNumber(it.phone) ? `<a class="btn sec" data-rem target="_blank" rel="noopener" href="https://wa.me/${waNumber(it.phone)}?text=${encodeURIComponent(reminderText(it))}">WhatsApp</a>` : ""}
+            ${!it.email && !waNumber(it.phone) ? `<span class="sub">No email or phone</span>` : ""}</div></div>`; }).join("")
+        : `<div class="allclear">Nothing is due in the next 3 days.</div>`);
+  }
+  $("remCard").addEventListener("click", e => {
+    const l = e.target.closest("[data-rem]"); if (!l) return;
+    const it = inbox.find(i => i.id === l.closest(".rem").dataset.tok); if (!it) return;
+    const n = (it.reminders || 0) + 1;
+    updateDoc(doc(db, "inbox", it.id), { remindedAt: serverTimestamp(), reminders: n }).then(() => { it.remindedAt = { toDate: () => new Date() }; it.reminders = n; setTimeout(renderReminders, 400); }).catch(() => {});
+  });
+  function renderProgress() {
+    const need = approved().filter(a => !exempt(a)).sort(SORTS.fewest);
+    const met = need.filter(a => nTasks(a) >= TASKS_NEEDED).length;
+    $("progCard").innerHTML = `<h3>Task progress</h3><p class="cs">${met} of ${plural(need.length, "member")} who need tasks have completed all ${TASKS_NEEDED}. Fewest tasks first. Click a member to open their profile.</p>` +
+      (need.length ? `<div class="plist">${need.map(a => { const n = nTasks(a), op = openItems(a.id), late = op.filter(i => i.due && daysTo(i.due) < 0).length, rev = inbox.filter(i => i.appId === a.id && i.status === "submitted").length;
+        return `<div class="prow" data-prof="${esc(a.id)}"><div style="min-width:0"><div class="nm">${esc(a.fullName)}</div><div class="sub">${esc(a.memberNo || "")}${op.length ? ` · ${op.length} open` : ""}${rev ? ` · ${rev} to review` : ""}</div></div>
+          <div><span class="tbar ${n < TASKS_NEEDED ? "low" : ""}"><i style="width:${Math.min(100, n / TASKS_NEEDED * 100)}%"></i></span><div class="sub">${n} of ${TASKS_NEEDED}</div></div>
+          <div class="pf">${missed(a) ? `<span class="pill miss">Deadline passed</span>` : warnedOpen(a) ? `<span class="pill warn">Warned</span>` : ""}${late ? `<span class="pill rejected">${late} overdue</span>` : ""}${n >= TASKS_NEEDED ? `<span class="pill approved">Done</span>` : ""}</div></div>`; }).join("")}</div>`
+        : `<p class="sub">No members need tasks.</p>`);
+    const top = approved().filter(a => nTasks(a) > 0).sort((a, b) => nTasks(b) - nTasks(a) || (avgScore(b.id) ?? 0) - (avgScore(a.id) ?? 0)).slice(0, 5);
+    $("topCard").innerHTML = `<h3>Most active members</h3><p class="cs">Ranked by approved tasks, then by average score.</p>` +
+      (top.length ? top.map((a, i) => { const av = avgScore(a.id); return `<div class="rank" data-prof="${esc(a.id)}"><i>${i + 1}</i><div><b>${esc(a.fullName)}</b><div class="sub">${esc(a.memberNo || "")} · ${esc(a.membershipType)}</div></div>
+        <div class="v">${nTasks(a)}<small>${av === null ? "tasks" : `tasks · ${av.toFixed(1)}/5`}</small></div></div>`; }).join("")
+        : `<p class="sub">No tasks recorded yet. Approved assignments will appear here.</p>`);
+  }
+  function renderTplSelect() {
+    const t = tpls.filter(x => x.kind === "task"), keep = $("aTpl").value;
+    $("aTpl").innerHTML = `<option value="">${t.length ? "Start from a saved assignment" : "No saved assignments yet"}</option>` + t.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+    if (t.some(x => x.id === keep)) $("aTpl").value = keep;
+    $("aTplDel").classList.toggle("hidden", !$("aTpl").value);
+  }
+  $("aTpl").onchange = () => {
+    const t = tpls.find(x => x.id === $("aTpl").value);
+    if (t) { $("aTitle").value = t.title || ""; $("aDetails").value = t.details || ""; }
+    $("aTplDel").classList.toggle("hidden", !t);
   };
+  $("aTplSave").onclick = async () => {
+    const title = $("aTitle").value.trim(), msg = $("aMsg"); msg.style.color = "";
+    if (!title) { msg.style.color = "var(--red)"; msg.textContent = "Write a title and instructions first, then save them as a template."; return; }
+    const name = prompt("Name for this template:", title); if (name === null || !name.trim()) return;
+    const data = { kind: "task", name: clip(name, 120), title: clip(title, 160), details: clip($("aDetails").value, 3000), updatedAt: serverTimestamp(), by: auth.currentUser.email };
+    try {
+      const ex = tpls.find(x => x.kind === "task" && x.name.toLowerCase() === data.name.toLowerCase());
+      let id; if (ex) { await setDoc(doc(db, "templates", ex.id), data); id = ex.id; } else id = (await addDoc(collection(db, "templates"), data)).id;
+      await loadExtras(); renderTplSelect(); $("aTpl").value = id; $("aTplDel").classList.remove("hidden");
+      msg.textContent = `Saved as the template "${data.name}".`;
+    } catch (e) { msg.style.color = "var(--red)"; msg.textContent = "Could not save the template: " + e.message; }
+  };
+  $("aTplDel").onclick = async () => {
+    const t = tpls.find(x => x.id === $("aTpl").value); if (!t || !confirm(`Delete the template "${t.name}"? Assignments already sent are not affected.`)) return;
+    try { await deleteDoc(doc(db, "templates", t.id)); await loadExtras(); $("aTpl").value = ""; renderTplSelect(); } catch (e) { alert("Could not delete: " + e.message); }
+  };
+
+  // ---------- email composer ----------
+  const BUILTIN = {
+    blank: { name: "Blank message", subject: "Message from SEACARE", body: "Dear {first},\n\n\n\nKind regards,\nSEACARE" },
+    welcome: { name: "Welcome a new member", subject: "Welcome to SEACARE, {first}", body: "Dear {first},\n\nWelcome to SEACARE. Your membership is approved and your member number is {no}.\n\nEvery SEACARE member completes 5 SEACARE-authorised tasks. We will send you assignments by email or WhatsApp, each with a private link where you can send your work.\n\nWe are glad to have you with us.\n\nKind regards,\nSEACARE" },
+    reminder: { name: "Task reminder", subject: "Your SEACARE tasks: {tasks} of 5 done", body: "Dear {first},\n\nThis is a friendly reminder that every SEACARE member completes 5 SEACARE-authorised tasks. You have completed {tasks} so far, so {left} more are needed.\n\nPlease check the assignment links we have sent you, or reply to this email if you need help or would like to suggest an activity.\n\nKind regards,\nSEACARE" },
+    warning: { name: "Formal warning (tasks)", subject: "SEACARE membership: tasks needed by {deadline}", body: "Dear {first},\n\nOur records show that you have completed {tasks} of the 5 SEACARE-authorised tasks required of every member (member number {no}).\n\nPlease complete the remaining {left} by {deadline}. Members who have not met this requirement by then may be disqualified, as set out in the membership terms you agreed to when you joined.\n\nIf something is preventing you from taking part, please reply to this email before the deadline so we can discuss it.\n\nKind regards,\nSEACARE Membership Coordination" },
+    disqualified: { name: "Disqualification notice", subject: "Your SEACARE membership", body: "Dear {first},\n\nWe are writing to let you know that your SEACARE membership ({no}) has been suspended, because the requirement of 5 SEACARE-authorised tasks was not met ({tasks} completed).\n\nYou can be reinstated. Please reply to this email if you would like to return and complete the remaining tasks.\n\nKind regards,\nSEACARE Membership Coordination" },
+    reinstated: { name: "Reinstatement notice", subject: "Your SEACARE membership is active again", body: "Dear {first},\n\nGood news: your SEACARE membership ({no}) is active again, and you are counted as a member.\n\nThank you for your commitment to SEACARE. You have completed {tasks} of the 5 member tasks.\n\nKind regards,\nSEACARE" },
+    event: { name: "Event invitation", subject: "Invitation: [event name]", body: "Dear {first},\n\nYou are invited to [event name] on [date] at [place].\n\n[What will happen and what to bring]\n\nPlease reply to confirm if you can attend.\n\nKind regards,\nSEACARE" }
+  };
+  let mdIds = null, mdLabel = "", mdQueue = [];
+  const PH = /\{(first|name|no|category|tasks|left|deadline)\}/;
+  const fillIn = (s, a) => String(s || "").replace(/\{(first|name|no|category|tasks|left|deadline)\}/g, (_, k) => ({
+    first: first(a), name: a.fullName || "", no: a.memberNo || "", category: a.membershipType || "", tasks: String(nTasks(a)),
+    left: String(exempt(a) ? 0 : Math.max(0, TASKS_NEEDED - nTasks(a))), deadline: a.warnUntil ? fmtD(a.warnUntil) : "the date we agree" }[k]));
+  function mdGroups() {
+    const ap = approved(), cs = [...new Set(ap.map(countryOf).filter(Boolean))].sort();
+    const g = [["all", "All approved members", ap], ["low", "Members below 5 tasks", ap.filter(needsTasks)], ["ready", "Below 5 tasks, not warned yet", ap.filter(readyToWarn)],
+      ["warned", "Warned members (deadline not passed)", ap.filter(warnedOpen)], ["missed", "Members who missed their deadline", ap.filter(missed)],
+      ["done", "Members who completed 5 tasks", ap.filter(a => !exempt(a) && nTasks(a) >= TASKS_NEEDED)],
+      ...TYPES.map(t => ["cat:" + t, `All ${t}s`, ap.filter(a => a.membershipType === t)]),
+      ...cs.map(c => ["c:" + c, `Members in ${c}`, ap.filter(a => countryOf(a) === c)]),
+      ["dq", "Disqualified members", apps.filter(a => a.status === "disqualified")]];
+    if (mdIds) { const l = mdIds.map(byId).filter(Boolean); g.unshift(["chosen", l.length === 1 ? l[0].fullName : (mdLabel || plural(l.length, "chosen member")), l]); }
+    return g;
+  }
+  const mdList = () => (mdGroups().find(g => g[0] === $("mdGroup").value) || [, , []])[2];
+  function mdTplOptions(sel) {
+    const mine = tpls.filter(t => t.kind === "email");
+    $("mdTpl").innerHTML = `<optgroup label="SEACARE templates">${Object.entries(BUILTIN).map(([k, t]) => `<option value="b:${k}">${esc(t.name)}</option>`).join("")}</optgroup>` +
+      (mine.length ? `<optgroup label="Saved templates">${mine.map(t => `<option value="c:${esc(t.id)}">${esc(t.name)}</option>`).join("")}</optgroup>` : "");
+    if (sel) $("mdTpl").value = sel;
+    const custom = $("mdTpl").value.startsWith("c:");
+    $("mdTplUpd").classList.toggle("hidden", !custom); $("mdTplDel").classList.toggle("hidden", !custom);
+  }
+  const mdTplObj = () => { const v = $("mdTpl").value; return v.startsWith("b:") ? BUILTIN[v.slice(2)] : tpls.find(t => "c:" + t.id === v); };
+  function mdApplyTpl() { const t = mdTplObj(); if (!t) return; $("mdSubj").value = t.subject || ""; $("mdBody").value = t.body || ""; mdTplOptions($("mdTpl").value); mdUpdate(); }
+  function mdUpdate() {
+    const l = mdList(), withE = l.filter(a => a.email).length, withW = l.filter(a => !a.email && waNumber(a.phone)).length, none = l.length - withE - withW;
+    $("mdWho").innerHTML = l.length ? `${plural(l.length, "member")}: ${withE} by email${withW ? `, ${withW} by WhatsApp only` : ""}${none ? `, <b style="color:#c0392b">${none} with no email or phone</b>` : ""}.<br>${l.slice(0, 6).map(a => esc(a.fullName)).join(", ")}${l.length > 6 ? ` and ${l.length - 6} more` : ""}`
+      : `<b style="color:#c0392b">No members in this group.</b>`;
+    const pers = PH.test($("mdSubj").value + $("mdBody").value), a = l[0];
+    $("mdPrevH").textContent = a ? `Preview for ${a.fullName}` : "Preview";
+    $("mdPrev").innerHTML = a ? `<strong>${esc(fillIn($("mdSubj").value, a))}</strong>${esc(fillIn($("mdBody").value, a))}` : esc($("mdBody").value);
+    $("mdBcc").disabled = pers || !withE; $("mdOne").disabled = !l.length;
+    $("mdNote").textContent = pers ? "This message uses personal details, so each member gets their own email." : withE ? "No personal details used, so you can also send one email to everyone in BCC." : "";
+  }
+  function openComposer({ ids = null, tpl = "blank", label = "" } = {}) {
+    mdIds = ids && ids.length ? ids : null; mdLabel = label;
+    $("mdGroup").innerHTML = mdGroups().map(([k, l, list]) => `<option value="${esc(k)}">${esc(l)} (${list.length})</option>`).join("");
+    $("mdGroup").value = mdIds ? "chosen" : "all";
+    mdTplOptions(tpl.includes(":") ? tpl : "b:" + tpl); mdApplyTpl();
+    $("mdQueue").classList.add("hidden"); $("mdQueue").innerHTML = ""; mdTab("write");
+    if (!$("mailDlg").open) $("mailDlg").showModal();
+  }
+  function mdTab(t) {
+    document.querySelectorAll("[data-mt]").forEach(b => b.classList.toggle("on", b.dataset.mt === t));
+    document.querySelectorAll("[data-mp]").forEach(p => p.classList.toggle("hidden", p.dataset.mp !== t));
+    if (t === "log") $("mdLog").innerHTML = mailLog.length ? mailLog.map(m => `<div class="lg"><time>${m.at ? m.at.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""} · ${esc(m.by || "")}</time>
+        <b>${esc(m.subject || "(no subject)")}</b><br>${esc(m.group || "")} · ${plural(m.count || 0, "member")} · ${m.mode === "bcc" ? "one email in BCC" : "personal emails"}${m.template ? ` · template: ${esc(m.template)}` : ""}</div>`).join("")
+      : `<p class="sub">No emails recorded yet. Every email you send from this window is listed here.</p>`;
+  }
+  async function mdLogIt(list, mode) {
+    const e = { at: serverTimestamp(), by: auth.currentUser.email, subject: clip($("mdSubj").value, 200), template: clip(mdTplObj()?.name || "", 120),
+      group: clip($("mdGroup").selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, "") || "", 120), count: list.length, ids: list.map(a => a.id).slice(0, 500), mode };
+    try { const r = await addDoc(collection(db, "emailLog"), e); mailLog.unshift({ ...e, id: r.id, at: new Date() }); } catch {}
+  }
+  $("mailDlg").addEventListener("click", e => {
+    if (e.target === $("mailDlg")) return $("mailDlg").close();
+    const t = e.target.closest("[data-mt]"); if (t) return mdTab(t.dataset.mt);
+    const p = e.target.closest("[data-ph]");
+    if (p) { const ta = $("mdBody"), i = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, i) + p.dataset.ph + ta.value.slice(ta.selectionEnd ?? i); ta.focus(); ta.selectionStart = ta.selectionEnd = i + p.dataset.ph.length; return mdUpdate(); }
+    const q = e.target.closest(".qrow a"); if (q) setTimeout(() => q.closest(".qrow").classList.add("done"), 300);
+    if (e.target.id === "mdNext") { const nx = $("mdQueue").querySelector(".qrow:not(.done) [data-q]"); if (nx) nx.click(); else e.target.textContent = "All opened"; }
+  });
+  $("mdClose").onclick = () => $("mailDlg").close();
+  $("mdGroup").onchange = mdUpdate; ["mdSubj", "mdBody"].forEach(id => $(id).addEventListener("input", mdUpdate));
+  $("mdTpl").onchange = mdApplyTpl;
+  $("mdBcc").onclick = async () => {
+    const list = mdList().filter(a => a.email), em = [...new Set(list.map(a => a.email))];
+    if (!em.length) return;
+    const url = `mailto:info@seacare.or.tz?bcc=${em.map(encodeURIComponent).join(",")}&subject=${encodeURIComponent($("mdSubj").value)}&body=${encodeURIComponent($("mdBody").value)}`;
+    await mdLogIt(list, "bcc");
+    if (url.length > 1900) {
+      await navigator.clipboard.writeText(em.join(", ")).catch(() => {});
+      alert(`${em.length} email addresses have been copied.\n\nThe list is too long to open in one email link. Open your SEACARE mailbox, start a new message, paste the addresses into BCC, then copy the subject and message from this window.`);
+      return;
+    }
+    location.href = url;
+  };
+  $("mdOne").onclick = async () => {
+    const list = mdList(); if (!list.length) return;
+    mdQueue = list;
+    $("mdQueue").innerHTML = `<div class="q-head">Send to each member</div><p class="sub" style="margin:0 0 6px">Each button opens a personal email or WhatsApp message, already filled in. Press Send in your email app, then come back for the next one.</p>
+      <div class="addrow" style="margin:6px 0 8px"><button class="btn primary" id="mdNext" type="button">Open the next email</button></div>` +
+      list.map(a => { const subj = fillIn($("mdSubj").value, a), body = fillIn($("mdBody").value, a), wa = waNumber(a.phone);
+        return `<div class="qrow"><div><b>${esc(a.fullName)}</b><div class="sub">${esc(a.email || a.phone || "No email or phone")}</div></div><div class="racts">
+          ${a.email ? `<a class="btn sec" data-q href="mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">Email</a>` : ""}
+          ${wa ? `<a class="btn sec" data-q${a.email ? ' data-wa' : ""} target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(subj + "\n\n" + body)}">WhatsApp</a>` : ""}</div></div>`; }).join("");
+    $("mdQueue").querySelectorAll("[data-wa]").forEach(x => x.removeAttribute("data-q")); // "next" opens email first
+    $("mdQueue").querySelectorAll(".qrow").forEach(r => { if (!r.querySelector("[data-q]")) { const w = r.querySelector("a"); if (w) w.setAttribute("data-q", ""); } });
+    $("mdQueue").classList.remove("hidden"); $("mdQueue").scrollIntoView({ behavior: "smooth" });
+    await mdLogIt(list, "personal");
+  };
+  $("mdTplSave").onclick = async () => {
+    const name = prompt("Name for this email template:", ""); if (name === null || !name.trim()) return;
+    try { const r = await addDoc(collection(db, "templates"), { kind: "email", name: clip(name, 120), subject: clip($("mdSubj").value, 200), body: clip($("mdBody").value, 5000), updatedAt: serverTimestamp(), by: auth.currentUser.email });
+      await loadExtras(); mdTplOptions("c:" + r.id); } catch (e) { alert("Could not save the template: " + e.message); }
+  };
+  $("mdTplUpd").onclick = async () => {
+    const t = mdTplObj(); if (!t?.id) return;
+    try { await updateDoc(doc(db, "templates", t.id), { subject: clip($("mdSubj").value, 200), body: clip($("mdBody").value, 5000), updatedAt: serverTimestamp(), by: auth.currentUser.email });
+      await loadExtras(); mdTplOptions("c:" + t.id); $("mdTplUpd").textContent = "Updated"; setTimeout(() => $("mdTplUpd").textContent = "Update template", 1500); } catch (e) { alert("Could not update: " + e.message); }
+  };
+  $("mdTplDel").onclick = async () => {
+    const t = mdTplObj(); if (!t?.id || !confirm(`Delete the template "${t.name}"?`)) return;
+    try { await deleteDoc(doc(db, "templates", t.id)); await loadExtras(); mdTplOptions("b:blank"); mdApplyTpl(); } catch (e) { alert("Could not delete: " + e.message); }
+  };
+  $("logBtn").onclick = () => { openComposer(); mdTab("log"); };
 </script>
 </body>
 </html>

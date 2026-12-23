@@ -130,7 +130,9 @@
     if (it.status === "sent" || it.status === "returned") { $("form").classList.remove("hidden"); if (it.report) $("report").value = it.report; if (it.link) $("link").value = it.link; }
     else {
       $("doneBox").innerHTML = it.status === "approved"
-        ? "<h2>Approved. Thank you!</h2><p style='margin:0'>SEACARE has approved your work and counted it towards your membership tasks.</p>"
+        ? "<h2>Approved. Thank you!</h2><p style='margin:0'>SEACARE has approved your work and counted it towards your membership tasks.</p>" +
+          (typeof it.score === "number" ? `<p style="margin:12px 0 0"><b>Score:</b> ${it.score} out of 5 (${({ 5: "Excellent", 4: "Good", 3: "Satisfactory", 2: "Needs improvement", 1: "Poor" })[it.score] || ""})</p>` : "") +
+          (it.feedback ? `<p style="margin:8px 0 0"><b>Feedback from SEACARE:</b> ${esc(it.feedback)}</p>` : "")
         : "<h2>Work received</h2><p style='margin:0'>Thank you. The SEACARE team is reviewing your work. You will hear from us if anything is needed.</p>";
       $("doneBox").classList.remove("hidden");
     }
