@@ -557,7 +557,7 @@
   body.coord [data-act="edit"]{display:none!important}
   /* Membership Reviewer: only Overview (statistics) and Applications (approve / reject) */
   body.reviewer nav [data-view="members"],body.reviewer nav [data-view="assign"],body.reviewer nav [data-view="add"],
-  body.reviewer .detail .actions .btn:not([data-act="approve"]):not([data-act="reject"]),body.reviewer #listAdd{display:none!important}
+  body.reviewer .detail .actions .btn:not(.rv),body.reviewer #listAdd{display:none!important}
   body.reviewer .kpi.click{pointer-events:none}
   body.reviewer .bnav{grid-template-columns:repeat(2,1fr)!important}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -662,6 +662,53 @@
     .mem-only.tools .btn{flex:1 1 calc(50% - 4px)}.mailnote{flex-basis:100%}
     .prow{grid-template-columns:minmax(0,1fr) 100px}.prow .pf{grid-column:1/-1;justify-content:flex-start}.prow .pf:empty{display:none}
   }
+  /* ================= statistics & review tools ================= */
+  .perbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding-top:18px!important;padding-bottom:18px!important;border-bottom:1px solid #dfe3e8}
+  .per-l{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+  .per-l>b{font:700 18px/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;color:#0b2545}
+  .perbar .gseg{flex-wrap:wrap}
+  .per-c{display:inline-flex;align-items:center;gap:8px;font-size:14px}.per-c input{min-height:38px;padding:6px 8px}
+  .pstats{display:flex;flex-wrap:wrap;background:#0b2545;color:#fff;max-width:none!important;padding:0!important;margin-bottom:8px}
+  .pstats>div{flex:1 1 0;min-width:150px;padding:20px 22px;border-left:1px solid rgba(255,255,255,.18)}
+  .pstats>div:first-child{border-left:0;padding-left:max(24px,calc((100vw - 1200px)/2 + 24px))}
+  .pstats>div:last-child{padding-right:max(24px,calc((100vw - 1200px)/2 + 24px))}
+  .pstats span{font:600 15px/1.15 var(--hd);text-transform:uppercase;letter-spacing:.03em;color:#ffe09a}
+  .pstats b{display:block;font:700 40px/1 var(--hd);margin:6px 0 3px}
+  .pstats small{display:block;color:#c9d7e6;font-size:13px}
+  .pill.info{background:#e8f1fb;color:#0a5696}.pill.wait3{background:#fdf3e1;color:#a86500}.pill.wait7{background:#c0392b;color:#fff}.pill.dup{background:#6b2f8a;color:#fff}
+  .decide{margin:16px 0 0;padding:16px;border:1px solid #cfe0f1;background:#fff;border-top:3px solid #0672b8}
+  .decide h4,.revbox h4{margin:0 0 10px;font:700 18px/1.2 var(--hd);text-transform:uppercase;letter-spacing:.03em;color:#0b2545}
+  .chk4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-bottom:14px}
+  .chk4 label{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;padding:8px 10px;border:1px solid #e3e7ed;background:#fafcfe}
+  .chk4 label.on{border-color:#0a8a1e;background:#eef8ef}
+  .chk4 input{width:18px;height:18px;min-height:0;margin:2px 0 0;accent-color:#0a8a1e;flex:none}
+  .chk4 small{display:block;color:#666;font-size:13px}
+  .dec-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dec-row .sub{font-size:13.5px}.decide .btn:disabled{cursor:not-allowed;opacity:.45}
+  .decpane{margin-top:14px;padding:14px;background:#f3f7fa;border-left:3px solid #c0392b}
+  .decpane.inf{border-left-color:#058ceb}
+  .decpane label{display:block;font:700 15px/1.2 var(--hd);letter-spacing:.03em;color:#0b2545;margin-bottom:5px}
+  .decpane select,.decpane input,.decpane textarea{width:100%;margin-bottom:10px}
+  .dupbox{margin:16px 0 0;padding:12px 14px;background:#f6eefa;border-left:4px solid #6b2f8a;font-size:15px}
+  .dupbox ul{margin:6px 0 0;padding-left:20px}.dupbox button{border:0;background:none;color:#0672b8;font-weight:700;cursor:pointer;padding:0}
+  .revbox{margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .revbox textarea{min-height:90px}
+  .revbox .tl li{padding-bottom:10px;font-size:14.5px}
+  .files .pv{color:#0b2545;border-color:#b8c6d4;background:#f3f7fa}
+  #prevDlg{width:min(1000px,calc(100vw - 16px));height:min(92vh,1100px);padding:0;border:0;border-top:4px solid #058ceb;box-shadow:0 20px 60px rgba(0,0,0,.3);flex-direction:column}
+  #prevDlg[open]{display:flex}
+  #prevDlg::backdrop{background:rgba(11,37,69,.7)}
+  .pv-acts{display:flex;gap:6px;margin-left:auto}.pv-acts .btn{min-height:36px;padding:7px 12px;font-size:14px}
+  .pv-body{flex:1;min-height:0;background:#525659;display:flex;align-items:center;justify-content:center;overflow:auto}
+  .pv-body iframe{width:100%;height:100%;border:0;background:#fff}
+  .pv-body img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+  .pv-body p{color:#fff;padding:20px;text-align:center}
+  body.reviewer .bm{display:none!important}
+  @media(max-width:900px){
+    .pstats>div{flex:1 1 45%;padding:16px 14px!important;border-top:1px solid rgba(255,255,255,.15)}.pstats b{font-size:32px}
+    .chk4,.revbox{grid-template-columns:1fr}.perbar .btn{width:100%}
+    .pv-acts .btn{padding:6px 8px;font-size:13px}
+  }
 </style>
 </head>
 <body>
@@ -727,13 +774,32 @@
           <button class="btn hbtn" id="toNumbers">See the numbers</button></div>
         </div>
         <div class="kpis" id="stats"></div>
+        <div class="perbar" id="perbar">
+          <div class="per-l"><b>Period</b><div class="gseg" id="perSeg" role="group" aria-label="Period">
+            <button data-per="all" class="on">All time</button><button data-per="month">This month</button><button data-per="3">3 months</button><button data-per="6">6 months</button><button data-per="12">12 months</button><button data-per="year">This year</button><button data-per="custom">Custom</button></div>
+            <span class="per-c hidden" id="perCustom"><input type="date" id="perFrom" aria-label="From"> to <input type="date" id="perTo" aria-label="To"></span></div>
+          <button class="btn primary" id="reportBtn">Print report (PDF)</button>
+        </div>
+        <div class="pstats" id="pstats"></div>
         <div class="grid2">
           <div class="card gcard" id="gGrowth"></div>
           <div class="card"><h3>Needs your attention</h3><p class="cs">Applications to review and members behind on tasks</p><div id="attention"></div></div>
         </div>
         <div class="grid2 even">
+          <div class="card gcard" id="gFunnel"></div>
+          <div class="card gcard" id="gRetention"></div>
+        </div>
+        <div class="grid2 even">
           <div class="card gcard" id="gType"></div>
           <div class="card gcard" id="gTasks"></div>
+        </div>
+        <div class="grid2 even">
+          <div class="card gcard" id="gProf"></div>
+          <div class="card gcard" id="gInst"></div>
+        </div>
+        <div class="grid2 even">
+          <div class="card gcard" id="gTenure"></div>
+          <div class="card gcard" id="gStudents"></div>
         </div>
         <div class="card gcard" id="gRegion"></div>
       </section>
@@ -770,15 +836,17 @@
               <p class="mailnote">Choose who gets it, pick a template and send one email to everyone in BCC, or a personal email to each member.</p>
             </div>
           </div>
-          <div id="flags" class="mem-only"></div>
-          <div class="bulk mem-only" id="bulk">
+          <div id="flags"></div>
+          <div class="bulk" id="bulk">
             <label class="selall"><input type="checkbox" id="selAll"> <span id="selN">Select all shown</span></label>
             <div class="bacts hidden" id="bActs">
-              <button class="btn ok" data-bulk="mail"><svg><use href="#i-mail"/></svg>Email</button>
-              <button class="btn sec" data-bulk="assign">Send assignment</button>
-              <button class="btn sec" data-bulk="warn">Send warning</button>
-              <button class="btn sec" data-bulk="csv">Export to Excel</button>
-              <button class="btn sec" data-bulk="pdf">Print / PDF</button>
+              <button class="btn ok ba" data-bulk="approve">Approve selected</button>
+              <button class="btn danger ba" data-bulk="reject">Reject selected</button>
+              <button class="btn ok bm" data-bulk="mail"><svg><use href="#i-mail"/></svg>Email</button>
+              <button class="btn sec bm" data-bulk="assign">Send assignment</button>
+              <button class="btn sec bm" data-bulk="warn">Send warning</button>
+              <button class="btn sec bm" data-bulk="csv">Export to Excel</button>
+              <button class="btn sec bm" data-bulk="pdf">Print / PDF</button>
               <button class="btn ghost" data-bulk="clear">Clear</button>
             </div>
           </div>
@@ -869,6 +937,10 @@
   </div>
 
   <footer class="wfoot"><span><b>SEACARE</b><br>Sustainable Ecosystems and Coastal Action, Research, Empowerment</span><span><a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a> · <a href="/" target="_blank" rel="noopener">seacare.or.tz</a></span></footer>
+  <dialog id="prevDlg" aria-labelledby="pvTitle">
+    <div class="md-head"><h2 id="pvTitle">Document</h2><div class="pv-acts"><a class="btn sec" id="pvOpen" target="_blank" rel="noopener">Open in new tab</a><a class="btn sec" id="pvDl">Download</a></div><button class="md-x" id="pvClose" aria-label="Close">&times;</button></div>
+    <div class="pv-body" id="pvBody"></div>
+  </dialog>
   <dialog id="mailDlg" aria-labelledby="mdTitle">
     <div class="md-head"><h2 id="mdTitle">Email members</h2><div class="md-tabs"><button data-mt="write" class="on">Write</button><button data-mt="log">Sent emails</button></div><button class="md-x" id="mdClose" aria-label="Close">&times;</button></div>
     <div class="md-body" data-mp="write">
@@ -878,7 +950,7 @@
           <div class="md-tplb"><button class="btn ghost" type="button" id="mdTplSave">Save as my template</button><button class="btn ghost hidden" type="button" id="mdTplUpd">Update template</button><button class="btn ghost hidden" type="button" id="mdTplDel">Delete template</button></div></div>
         <div class="md-wide"><label for="mdSubj">Subject</label><input id="mdSubj"></div>
         <div class="md-wide"><label for="mdBody">Message</label><textarea id="mdBody" rows="9"></textarea>
-          <div class="md-ph">Add personal details: <button type="button" data-ph="{first}">First name</button><button type="button" data-ph="{name}">Full name</button><button type="button" data-ph="{no}">Member no.</button><button type="button" data-ph="{category}">Category</button><button type="button" data-ph="{tasks}">Tasks done</button><button type="button" data-ph="{left}">Tasks left</button><button type="button" data-ph="{deadline}">Deadline</button></div></div>
+          <div class="md-ph">Add personal details: <button type="button" data-ph="{first}">First name</button><button type="button" data-ph="{name}">Full name</button><button type="button" data-ph="{no}">Member no.</button><button type="button" data-ph="{category}">Category</button><button type="button" data-ph="{tasks}">Tasks done</button><button type="button" data-ph="{left}">Tasks left</button><button type="button" data-ph="{deadline}">Deadline</button><button type="button" data-ph="{reason}">Reason</button></div></div>
         <div class="md-wide md-prev"><b id="mdPrevH">Preview</b><div id="mdPrev"></div></div>
       </div>
       <div class="md-send">
@@ -1047,7 +1119,7 @@
   let view = "overview", profId = null;
   const sel = new Set();
   const VIEW_TABS = {
-    applications: [["pending", "Pending"], ["rejected", "Rejected"], ["uploading", "Incomplete"], ["all", "All"]],
+    applications: [["pending", "Pending"], ["info", "More info needed"], ["rejected", "Rejected"], ["uploading", "Incomplete"], ["all", "All"]],
     members: [["approved", "Approved"], ["disqualified", "Disqualified"]]
   };
   function go(v, t) {
@@ -1072,7 +1144,7 @@
   function openApp(id) {
     const a = apps.find(x => x.id === id); if (!a) return;
     if (ROLE === "reviewer" && (a.status === "approved" || a.status === "disqualified")) return;
-    go(a.status === "approved" || a.status === "disqualified" ? "members" : "applications", a.status === "uploading" ? "uploading" : a.status);
+    go(a.status === "approved" || a.status === "disqualified" ? "members" : "applications", a.status);
     $("search").value = ""; $("fType").value = ""; render();
     const card = document.querySelector(`.app[data-id="${id}"]`); if (!card) return;
     card.classList.add("open"); loadFiles(a, card.querySelector("[data-files]"));
@@ -1107,11 +1179,13 @@
     const kp = (v, l, s, k, dot) => `<div class="kpi${k ? " click" : ""}"${k ? ` data-kpi="${k}" role="button" tabindex="0"` : ""}><span class="l">${dot ? `<span class="tag"><i style="background:${dot}"></i>${l}</span>` : l}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
     $("stats").innerHTML =
       `<div class="kpi hero click" data-kpi="members:approved" role="button" tabindex="0"><span class="l">Approved members</span><span class="v">${mem.length.toLocaleString()}</span><span class="s">${thisMonth ? `${thisMonth} joined this month` : "Counted on the website"}</span></div>` +
-      kp(count("pending"), "Waiting for approval", count("pending") ? "Open to review" : "Nothing to review", "applications:pending", count("pending") ? "#a86500" : "") +
+      kp(count("pending"), "Waiting for approval", count("info") ? `${count("info")} waiting for more information` : count("pending") ? "Open to review" : "Nothing to review", "applications:pending", count("pending") ? "#a86500" : "") +
       kp(mem.filter(a => a.founder).length, "Founding members", "Exempt from tasks", "members:approved") +
       kp(apps.filter(needsTasks).length, "Below 5 tasks", "Members who must still complete tasks", "members:approved:low", apps.filter(needsTasks).length ? "#f18a59" : "") +
       kp(count("disqualified"), "Disqualified", count("rejected") + " rejected applications", "members:disqualified");
-    drawGrowth(mem); drawTypes(mem); drawTasks(mem); drawRegions(mem); drawAttention();
+    const pm = mem.filter(a => inPer(a.date));
+    drawGrowth(mem); drawTypes(pm); drawTasks(mem); drawRegions(pm); drawAttention();
+    renderPeriod(); drawFunnel(); drawRetention(); drawProf(pm); drawInst(pm); drawTenure(mem); drawStudents(pm);
   }
 
   function drawAttention() {
@@ -1300,7 +1374,7 @@
         const top = rows.reduce((a, b) => b.n > a.n ? b : a, rows[0]);
         return {
           title: mem.length ? `${top.label} members make up ${top.p}% of SEACARE (${top.n} of ${mem.length})` : "No approved members yet",
-          subtitle: st.mode === "pct" ? "Share of approved members in each membership category." : "Number of approved members in each membership category.",
+          subtitle: (st.mode === "pct" ? "Share of approved members in each membership category." : "Number of approved members in each membership category.") + perSub(),
           head: ["Category", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
           draw: b => hbars(b, rows.map(r => ({ ...r, v: st.mode === "pct" ? r.p : r.n })), "var(--s-blue)", r => st.mode === "pct" ? r.p + "%" : r.n.toLocaleString(), "member")
         };
@@ -1334,8 +1408,8 @@
         const grey = rows.filter(r => greyKeys.includes(r.label)).reduce((x, r) => x + r.n, 0);
         return {
           title,
-          subtitle: st.by === "country" ? `${st.mode === "pct" ? "Share" : "Number"} of approved members by country. Regions of Tanzania, including Zanzibar and Pemba, count as Tanzania.`
-                                         : `${st.mode === "pct" ? "Share" : "Number"} of members in Tanzania by the region they gave.`,
+          subtitle: st.by === "country" ? `${st.mode === "pct" ? "Share" : "Number"} of approved members by country. Regions of Tanzania, including Zanzibar and Pemba, count as Tanzania.` + perSub()
+                                         : `${st.mode === "pct" ? "Share" : "Number"} of members in Tanzania by the region they gave.` + perSub(),
           head: [st.by === "country" ? "Country" : "Region", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
           note: grey ? (st.by === "country" ? `${plural(grey, "member")} ${grey === 1 ? "has" : "have"} no country or region recorded.` : `${plural(grey, "member")} in Tanzania ${grey === 1 ? "has" : "have"} no region recorded. Use Edit details in Members to add it.`) : null,
           draw: b => hbars(b, rows.map(r => ({ ...r, v: st.mode === "pct" ? r.p : r.n })), "var(--s-blue)", r => st.mode === "pct" ? r.p + "%" : r.n.toLocaleString(), "member")
@@ -1401,31 +1475,37 @@
   function renderList() {
     const isMem = view === "members";
     $("listTitle").textContent = isMem ? "Members" : "Applications";
-    $("listSub").textContent = isMem ? `${count("approved")} approved · ${count("disqualified")} disqualified` : `${count("pending")} waiting for approval`;
+    $("listSub").textContent = isMem ? `${count("approved")} approved · ${count("disqualified")} disqualified` : `${count("pending")} waiting for approval${count("info") ? ` · ${count("info")} waiting for more information` : ""}`;
     document.querySelectorAll(".mem-only").forEach(n => n.classList.toggle("hidden", !isMem));
     $("listAdd").classList.toggle("hidden", !isMem);
     $("tabs").innerHTML = VIEW_TABS[view].map(([k, l]) =>
       `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${l}<span class="c">${k === "all" ? apps.filter(a => a.status !== "approved" && a.status !== "disqualified").length : count(k)}</span></button>`).join("");
     const rows = filtered();
+    const selectable = isMem || (view === "applications" && (tab === "pending" || tab === "info"));
+    renderFlags();
+    $("bulk").classList.toggle("hidden", !selectable);
+    document.querySelectorAll("#bulk .ba").forEach(b => b.classList.toggle("hidden", isMem));
+    document.querySelectorAll("#bulk .bm").forEach(b => b.classList.toggle("hidden", !isMem));
     if (isMem) {
       const keep = $("fCountry").value, cs = [...new Set(apps.filter(a => a.status === "approved" || a.status === "disqualified").map(countryOf).filter(Boolean))].sort();
       $("fCountry").innerHTML = `<option value="">All countries</option>` + cs.map(c => `<option${c === keep ? " selected" : ""}>${esc(c)}</option>`).join("");
-      renderFlags();
+    }
+    if (selectable) {
       const shown = new Set(rows.map(a => a.id)); [...sel].forEach(id => { if (!apps.some(a => a.id === id)) sel.delete(id); });
       const nShown = rows.filter(a => sel.has(a.id)).length;
       $("selAll").checked = rows.length > 0 && nShown === rows.length; $("selAll").indeterminate = nShown > 0 && nShown < rows.length;
       $("selN").textContent = sel.size ? `${sel.size} selected` : `Select all ${rows.length} shown`;
       $("bActs").classList.toggle("hidden", !sel.size); $("bulk").classList.toggle("on", sel.size > 0);
-      document.querySelector('[data-bulk="warn"]').classList.toggle("hidden", ![...sel].some(id => needsTasks(apps.find(a => a.id === id) || {})));
+      if (isMem) document.querySelector('[data-bulk="warn"]').classList.toggle("hidden", ![...sel].some(id => needsTasks(apps.find(a => a.id === id) || {})));
     }
     $("list").innerHTML = rows.length ? rows.map(a => `
       <div class="app" data-id="${esc(a.id)}">
         <div class="top">
-          <div class="nmcell">${isMem ? `<label class="sel" title="Select"><input type="checkbox" data-sel="${esc(a.id)}"${sel.has(a.id) ? " checked" : ""} aria-label="Select ${esc(a.fullName)}"></label>` : ""}<div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email || a.phone || "")}</div></div></div>
+          <div class="nmcell">${selectable ? `<label class="sel" title="Select"><input type="checkbox" data-sel="${esc(a.id)}"${sel.has(a.id) ? " checked" : ""} aria-label="Select ${esc(a.fullName)}"></label>` : ""}<div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email || a.phone || "")}</div></div></div>
           <div>${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
           <div class="sub">${fmtDate(a.date)}</div>
           <div>${a.memberNo ? `<span class="no">${esc(a.memberNo)}</span>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
-          <div class="pills">${a.founder ? `<span class="pill founder">Founder</span>` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span>` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span>` : ""}${missed(a) ? `<span class="pill miss">Deadline passed</span>` : warnedOpen(a) ? `<span class="pill warn">Warned · ${esc(dOf(a.warnUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</span>` : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : esc(a.status)}</span></div>
+          <div class="pills">${a.founder ? `<span class="pill founder">Founder</span>` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span>` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span>` : ""}${missed(a) ? `<span class="pill miss">Deadline passed</span>` : warnedOpen(a) ? `<span class="pill warn">Warned · ${esc(dOf(a.warnUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</span>` : ""}${isOpenApp(a) ? waitPill(a) + (dupsOf(a).length ? `<span class="pill dup">Possible duplicate</span>` : "") : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : a.status === "info" ? "more info needed" : esc(a.status)}</span></div>
         </div>
         <div class="detail">
           <div class="dgrid">
@@ -1448,17 +1528,17 @@
           ${a.status === "disqualified" ? `<div class="dqnote"><b>Disqualified</b> ${a.disqualifiedAt ? "on " + a.disqualifiedAt.toDate().toLocaleDateString("en-GB") : ""}${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}. Tasks completed: ${nTasks(a)} of ${TASKS_NEEDED}.</div>` : ""}
           ${a.status === "approved" || a.status === "disqualified" ? taskBox(a) : ""}
           <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
+          ${memberNow(a) ? "" : reviewBlocks(a)}
           <div class="actions">
             ${a.status === "approved" || a.status === "disqualified" ? `<button class="btn primary co" data-act="profile">Open profile</button>` : ""}
             ${a.status === "disqualified" ? `<button class="btn ok co" data-act="reinstate">Reinstate member</button>`
-              : a.status !== "approved" && (ROLE !== "reviewer" || a.status === "pending") ? `<button class="btn ok" data-act="approve">Approve</button>` : ""}
-            ${a.status === "pending" ? `<button class="btn danger" data-act="reject">Reject</button>` : ""}
+              : a.status === "rejected" || a.status === "uploading" ? `<button class="btn ok" data-act="approve">Approve</button>` : ""}
             ${needsTasks(a) ? `<button class="btn sec co" data-act="warn">${a.warnUntil ? "Change deadline" : "Send warning"}</button>` : ""}
             ${a.status === "approved" && !a.founder ? `<button class="btn sec co" data-act="exempt">${a.taskExempt ? "Require 5 tasks" : "No tasks needed"}</button>` : ""}
             ${a.status === "approved" ? `<button class="btn dark co" data-act="disqualify">Disqualify</button>` : ""}
             <button class="btn sec" data-act="edit">Edit details</button>
             <button class="btn ghost" data-act="delete">Delete</button>
-            ${a.status === "approved" || a.status === "disqualified" ? `<button class="btn sec co" data-act="mail">Email member</button>` : a.email ? `<a href="${mailto(a)}">Email applicant</a>` : ""}
+            ${a.status === "approved" || a.status === "disqualified" ? `<button class="btn sec co" data-act="mail">Email member</button>` : a.email ? `<button class="btn sec rv" data-act="mail">Email applicant</button>` : ""}
           </div>
         </div>
       </div>`).join("") : `<div class="empty">${filtersOn() ? "No one matches these filters." : "Nothing here yet."}</div>`;
@@ -1720,7 +1800,8 @@
     const done = () => { el.disabled = false; };
     try {
       if (act === "profile") { done(); return go("profile", a.id); }
-      if (act === "mail") { done(); return openComposer({ ids: [a.id], tpl: "blank" }); }
+      if (act === "mail") { done(); return openComposer({ ids: [a.id], tpl: a.status === "rejected" ? "rejected" : a.status === "info" ? "info" : "blank" }); }
+      if (await reviewAct(act, a, el, card)) { if (act !== "saverev") done(); return; }
       if (act === "approve") await approve(a);
       if (act === "warn") {
         const left = TASKS_NEEDED - nTasks(a);
@@ -1854,7 +1935,7 @@
       const snap = await getDocs(collection(db, "applications", a.id, "files"));
       a._files = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       box.innerHTML = a._files.length
-        ? a._files.map(f => `<button data-file="${esc(f.id)}">&#128206; ${esc(f.label)}: ${esc(f.name)} (${sz(f.size)})</button>`).join("")
+        ? a._files.map(f => (canPreview(f) ? `<button class="pv" data-prev="${esc(f.id)}">&#128065; View ${esc(f.label)}</button>` : "") + `<button data-file="${esc(f.id)}">&#128206; ${esc(f.label)}: ${esc(f.name)} (${sz(f.size)})</button>`).join("")
         : `<span class="sub">No attachments.</span>`;
     } catch (err) { box.innerHTML = `<span class="err">Could not load attachments: ${esc(err.message)}</span>`; }
   }
@@ -1875,7 +1956,7 @@
     btn.disabled = false; btn.innerHTML = label;
   }
 
-  async function approve(a) {
+  async function approve(a, extra = {}) {
     await runTransaction(db, async (tx) => {
       const statsRef = doc(db, "stats", "members"), appRef = doc(db, "applications", a.id);
       const [s, cur] = [await tx.get(statsRef), await tx.get(appRef)];
@@ -1884,7 +1965,7 @@
       const next = last + 1;
       tx.set(statsRef, { lastNo: next, updatedAt: serverTimestamp() }, { merge: true });
       tx.update(appRef, { status: "approved", memberNo: "SC-" + String(next).padStart(4, "0"),
-                          decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email });
+                          decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email, ...extra });
     });
     await syncStats();
   }
@@ -2028,7 +2109,6 @@
   // ================= ADVANCED MEMBER TOOLS =================
   let tpls = [], mailLog = [];
   async function loadExtras() {
-    if (ROLE === "reviewer") return;
     try {
       const [t, m] = await Promise.all([getDocs(collection(db, "templates")), getDocs(collection(db, "emailLog"))]);
       tpls = t.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => (x.name || "").localeCompare(y.name || ""));
@@ -2044,6 +2124,14 @@
   // ---------- auto-flags on the members list ----------
   function renderFlags() {
     const box = $("flags");
+    if (view === "applications") {
+      const p = apps.filter(a => a.status === "pending"), w7 = p.filter(a => waitDays(a) >= 7), w3 = p.filter(a => waitDays(a) >= 3 && waitDays(a) < 7);
+      const oldest = p.slice().sort((x, y) => waitDays(y) - waitDays(x))[0], du = apps.filter(a => isOpenApp(a) && dupsOf(a).length);
+      box.innerHTML = (w7.length ? `<div class="flag red"><b>${plural(w7.length, "application")} waiting over a week</b><span>The oldest, from ${esc(oldest.fullName)}, has waited ${plural(waitDays(oldest), "day")}.</span><button class="btn dark" data-open="${esc(oldest.id)}">Review the oldest</button></div>`
+        : w3.length ? `<div class="flag amb"><b>${plural(w3.length, "application")} waiting 3 days or more</b><span>Try to decide within a week of each application.</span><button class="btn sec" data-open="${esc(oldest.id)}">Review the oldest</button></div>` : "") +
+        (du.length ? `<div class="flag" style="background:#f6eefa;border-left:4px solid #6b2f8a"><b>${plural(du.length, "possible duplicate")}</b><span>${du.slice(0, 3).map(a => esc(a.fullName)).join(", ")} ${du.length === 1 ? "has" : "have"} the same name or phone as another application or member.</span></div>` : "");
+      return;
+    }
     if (tab !== "approved") { box.innerHTML = ""; return; }
     const m = apps.filter(missed), r = apps.filter(readyToWarn);
     const names = l => l.slice(0, 3).map(a => esc(a.fullName)).join(", ") + (l.length > 3 ? ` and ${l.length - 3} more` : "");
@@ -2298,11 +2386,13 @@
     warning: { name: "Formal warning (tasks)", subject: "SEACARE membership: tasks needed by {deadline}", body: "Dear {first},\n\nOur records show that you have completed {tasks} of the 5 SEACARE-authorised tasks required of every member (member number {no}).\n\nPlease complete the remaining {left} by {deadline}. Members who have not met this requirement by then may be disqualified, as set out in the membership terms you agreed to when you joined.\n\nIf something is preventing you from taking part, please reply to this email before the deadline so we can discuss it.\n\nKind regards,\nSEACARE Membership Coordination" },
     disqualified: { name: "Disqualification notice", subject: "Your SEACARE membership", body: "Dear {first},\n\nWe are writing to let you know that your SEACARE membership ({no}) has been suspended, because the requirement of 5 SEACARE-authorised tasks was not met ({tasks} completed).\n\nYou can be reinstated. Please reply to this email if you would like to return and complete the remaining tasks.\n\nKind regards,\nSEACARE Membership Coordination" },
     reinstated: { name: "Reinstatement notice", subject: "Your SEACARE membership is active again", body: "Dear {first},\n\nGood news: your SEACARE membership ({no}) is active again, and you are counted as a member.\n\nThank you for your commitment to SEACARE. You have completed {tasks} of the 5 member tasks.\n\nKind regards,\nSEACARE" },
+    rejected: { name: "Application not approved", subject: "Your SEACARE membership application", body: "Dear {first},\n\nThank you for your interest in joining SEACARE and for the time you took to apply.\n\nAfter reviewing your application, we are unable to approve it at this time. The reason is: {reason}.\n\nYou are welcome to apply again at seacare.or.tz/members once this has been addressed. If you have questions, please reply to this email.\n\nKind regards,\nSEACARE Membership Team" },
+    info: { name: "More information needed", subject: "Your SEACARE application: one more step", body: "Dear {first},\n\nThank you for applying to join SEACARE. Before we can decide on your application, we need the following from you:\n\n{reason}\n\nPlease reply to this email with it attached or written out. We will complete the review as soon as we receive it.\n\nKind regards,\nSEACARE Membership Team" },
     event: { name: "Event invitation", subject: "Invitation: [event name]", body: "Dear {first},\n\nYou are invited to [event name] on [date] at [place].\n\n[What will happen and what to bring]\n\nPlease reply to confirm if you can attend.\n\nKind regards,\nSEACARE" }
   };
   let mdIds = null, mdLabel = "", mdQueue = [];
-  const PH = /\{(first|name|no|category|tasks|left|deadline)\}/;
-  const fillIn = (s, a) => String(s || "").replace(/\{(first|name|no|category|tasks|left|deadline)\}/g, (_, k) => ({
+  const PH = /\{(first|name|no|category|tasks|left|deadline|reason)\}/;
+  const fillIn = (s, a) => String(s || "").replace(/\{(first|name|no|category|tasks|left|deadline|reason)\}/g, (_, k) => ({ reason: a.status === "info" ? a.infoRequest || "" : a.rejectReason || a.infoRequest || "",
     first: first(a), name: a.fullName || "", no: a.memberNo || "", category: a.membershipType || "", tasks: String(nTasks(a)),
     left: String(exempt(a) ? 0 : Math.max(0, TASKS_NEEDED - nTasks(a))), deadline: a.warnUntil ? fmtD(a.warnUntil) : "the date we agree" }[k]));
   function mdGroups() {
@@ -2314,7 +2404,7 @@
       ...cs.map(c => ["c:" + c, `Members in ${c}`, ap.filter(a => countryOf(a) === c)]),
       ["dq", "Disqualified members", apps.filter(a => a.status === "disqualified")]];
     if (mdIds) { const l = mdIds.map(byId).filter(Boolean); g.unshift(["chosen", l.length === 1 ? l[0].fullName : (mdLabel || plural(l.length, "chosen member")), l]); }
-    return g;
+    return ROLE === "reviewer" ? g.filter(x => x[0] === "chosen") : g;
   }
   const mdList = () => (mdGroups().find(g => g[0] === $("mdGroup").value) || [, , []])[2];
   function mdTplOptions(sel) {
@@ -2409,6 +2499,349 @@
     try { await deleteDoc(doc(db, "templates", t.id)); await loadExtras(); mdTplOptions("b:blank"); mdApplyTpl(); } catch (e) { alert("Could not delete: " + e.message); }
   };
   $("logBtn").onclick = () => { openComposer(); mdTab("log"); };
+
+  // ================= STATISTICS: period, funnel, more charts, report =================
+  const per = { k: "all", from: "", to: "" };
+  function perRange() {
+    const now = new Date(); let a = null, b = null;
+    if (per.k === "month") a = new Date(now.getFullYear(), now.getMonth(), 1);
+    else if (["3", "6", "12"].includes(per.k)) { a = new Date(now); a.setMonth(a.getMonth() - +per.k); }
+    else if (per.k === "year") a = new Date(now.getFullYear(), 0, 1);
+    else if (per.k === "custom") { a = per.from ? new Date(per.from + "T00:00") : null; b = per.to ? new Date(per.to + "T23:59:59") : null; }
+    return [a, b];
+  }
+  const inPer = d => { const [a, b] = perRange(); if (!a && !b) return true; return !!d && (!a || d >= a) && (!b || d <= b); };
+  function perLabel() {
+    const [a, b] = perRange(), f = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    return ({ all: "all time", month: "this month", 3: "the last 3 months", 6: "the last 6 months", 12: "the last 12 months", year: "this year" })[per.k]
+      || (a && b ? `${f(a)} to ${f(b)}` : a ? `since ${f(a)}` : b ? `up to ${f(b)}` : "all time");
+  }
+  const perSub = () => per.k === "all" ? "" : ` Members who joined in ${perLabel()}.`;
+  const isApplicant = a => a.source !== "existing" && a.source !== "founder" && !a.founder;
+  const decidedOn = a => tsDate(a.decidedAt);
+  const memberNow = a => a.status === "approved" || a.status === "disqualified";
+  function periodNumbers() {
+    const recv = apps.filter(a => isApplicant(a) && a.status !== "uploading" && inPer(a.date));
+    const dec = apps.filter(a => isApplicant(a) && (memberNow(a) || a.status === "rejected") && decidedOn(a) && inPer(decidedOn(a)));
+    const ok = dec.filter(memberNow).length, no = dec.filter(a => a.status === "rejected").length;
+    const days = dec.filter(a => a.date).map(a => Math.max(0, (decidedOn(a) - a.date) / 864e5));
+    const joined = apps.filter(a => memberNow(a) && inPer(a.date));
+    const waiting = apps.filter(a => a.status === "pending" || a.status === "info");
+    const oldest = waiting.reduce((m, a) => Math.max(m, waitDays(a)), 0);
+    return { recv: recv.length, ok, no, rate: ok + no ? Math.round(ok / (ok + no) * 100) : null, avg: days.length ? days.reduce((x, y) => x + y, 0) / days.length : null,
+      joined: joined.length, waiting: waiting.length, oldest };
+  }
+  const daysTxt = v => v === null ? "–" : v < 1 ? "<1" : v < 10 ? v.toFixed(1).replace(/\.0$/, "") : Math.round(v);
+  function renderPeriod() {
+    document.querySelectorAll("[data-per]").forEach(b => b.classList.toggle("on", b.dataset.per === per.k));
+    $("perCustom").classList.toggle("hidden", per.k !== "custom");
+    const n = periodNumbers();
+    $("pstats").innerHTML = `
+      <div><span>New members</span><b>${n.joined}</b><small>joined in ${esc(perLabel())}</small></div>
+      <div><span>Applications received</span><b>${n.recv}</b><small>with documents, ${esc(perLabel())}</small></div>
+      <div><span>Approved / rejected</span><b>${n.ok} / ${n.no}</b><small>decided in ${esc(perLabel())}</small></div>
+      <div><span>Approval rate</span><b>${n.rate === null ? "–" : n.rate + "%"}</b><small>${n.ok + n.no ? `of ${plural(n.ok + n.no, "decision")}` : "No decisions yet"}</small></div>
+      <div><span>Time to decide</span><b>${daysTxt(n.avg)}${n.avg === null ? "" : " days"}</b><small>average, application to decision</small></div>
+      <div><span>Waiting now</span><b>${n.waiting}</b><small>${n.waiting ? `oldest waiting ${plural(n.oldest, "day")}` : "Nothing waiting"}</small></div>`;
+  }
+  $("perSeg").addEventListener("click", e => { const b = e.target.closest("[data-per]"); if (!b) return; per.k = b.dataset.per;
+    if (per.k === "custom" && !per.from && !per.to) { const d = new Date(); d.setMonth(d.getMonth() - 1); per.from = $("perFrom").value = d.toISOString().slice(0, 10); per.to = $("perTo").value = new Date().toISOString().slice(0, 10); }
+    renderOverview(); });
+  ["perFrom", "perTo"].forEach(id => $(id).addEventListener("change", () => { per.from = $("perFrom").value; per.to = $("perTo").value; renderOverview(); }));
+
+  function funnelRows() {
+    const ap = apps.filter(a => isApplicant(a) && inPer(a.date)), t = ap.length;
+    const r = (label, v, color) => ({ label, v, n: v, p: t ? Math.round(v / t * 100) : 0, color });
+    return { t, rows: [r("Started an application", t, "#c3cad3"), r("Sent documents", ap.filter(a => a.status !== "uploading").length, "var(--s-blue)"),
+      r("Decided", ap.filter(a => memberNow(a) || a.status === "rejected").length, "#0a5696"), r("Approved", ap.filter(memberNow).length, "#0aac23"),
+      r("Rejected", ap.filter(a => a.status === "rejected").length, "#f18a59"), r("Waiting or more info", ap.filter(a => a.status === "pending" || a.status === "info").length, "#d8a200")] };
+  }
+  function drawFunnel() {
+    grapher({ id: "gFunnel", kicker: "Application funnel",
+      build() {
+        const { t, rows } = funnelRows(), ok = rows[3].n, dec = rows[2].n;
+        return { title: !t ? `No online applications in ${perLabel()}` : dec ? `${Math.round(ok / dec * 100)}% of decided applications were approved (${ok} of ${dec})` : `${plural(t, "application")} started, none decided yet`,
+          subtitle: `Online applications started in ${perLabel()}, and how far each one got. Founders and members added by hand are not included.`,
+          head: ["Stage", "Applications", "Share of started (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          note: rows[0].n - rows[1].n > 0 ? `${plural(rows[0].n - rows[1].n, "application")} ${rows[0].n - rows[1].n === 1 ? "was" : "were"} started but never finished uploading documents.` : null,
+          draw: b => t ? hbars(b, rows, "var(--s-blue)", r => `${r.n} (${r.p}%)`, "application") : b.appendChild(h("div", "empty-chart", "No online applications in this period.")) };
+      } });
+  }
+  function drawRetention() {
+    const all = apps.filter(a => memberNow(a) && inPer(a.date)), act = all.filter(a => a.status === "approved").length, dq = all.length - act;
+    grapher({ id: "gRetention", kicker: "Retention",
+      build() {
+        const t = all.length, rows = [{ label: "Active members", v: act, n: act, p: t ? Math.round(act / t * 100) : 0, color: "#0aac23" }, { label: "Disqualified", v: dq, n: dq, p: t ? Math.round(dq / t * 100) : 0, color: "#f18a59" }];
+        return { title: t ? `${rows[0].p}% of members are still active (${act} of ${t})` : "No members yet",
+          subtitle: "Everyone who became a member, split by whether they are active now or were disqualified for missing the 5-task rule." + perSub(),
+          head: ["Status", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          draw: b => hbars(b, rows, "#0aac23", r => `${r.n} (${r.p}%)`, "member") };
+      } });
+  }
+  function topRows(mem, key, k = 8) {
+    const m = new Map(), lab = new Map();
+    mem.forEach(a => { const raw = String(a[key] || "").trim(); const nk = raw.toLowerCase().replace(/\s+/g, " "); if (!nk) return; m.set(nk, (m.get(nk) || 0) + 1); if (!lab.has(nk)) lab.set(nk, raw); });
+    let rows = [...m].sort((x, y) => y[1] - x[1]).map(([nk, v]) => ({ label: lab.get(nk), v }));
+    if (rows.length > k) { const rest = rows.slice(k - 1).reduce((x, r) => x + r.v, 0); rows = [...rows.slice(0, k - 1), { label: "All others", v: rest, color: "#c3cad3" }]; }
+    const none = mem.filter(a => !String(a[key] || "").trim()).length;
+    return { rows: shareRows(rows, mem), none };
+  }
+  function drawTop(id, kicker, mem, key, noun, title) {
+    grapher({ id, kicker, defaults: { mode: "n" }, controls: [{ key: "mode", label: "Show as", opts: [["n", "Number"], ["pct", "Share (%)"]] }],
+      build(st) {
+        const { rows, none } = topRows(mem, key);
+        return { title: rows.length ? title(rows[0], mem.length) : `No ${noun} recorded yet`,
+          subtitle: `${st.mode === "pct" ? "Share" : "Number"} of approved members by the ${noun} they gave. Up to 7 are shown, the rest are grouped.` + perSub(),
+          head: [noun[0].toUpperCase() + noun.slice(1), "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          note: none ? `${plural(none, "member")} gave no ${noun}.` : null,
+          draw: b => hbars(b, rows.map(r => ({ ...r, v: st.mode === "pct" ? r.p : r.n })), "var(--s-blue)", r => st.mode === "pct" ? r.p + "%" : r.n.toLocaleString(), "member") };
+      } });
+  }
+  const drawProf = mem => drawTop("gProf", "Professions", mem, "profession", "profession", (r, t) => `${r.label} is the most common profession (${r.n} of ${t})`);
+  const drawInst = mem => drawTop("gInst", "Institutions", mem, "institution", "institution", (r, t) => `${r.label} has the most members (${r.n} of ${t})`);
+  function drawTenure(mem) {
+    const B = [["Under 3 months", 0, 91], ["3 to 6 months", 91, 182], ["6 to 12 months", 182, 365], ["1 to 2 years", 365, 730], ["Over 2 years", 730, 1e9]];
+    grapher({ id: "gTenure", kicker: "Length of membership",
+      build() {
+        const d = a => (Date.now() - a.date) / 864e5, known = mem.filter(a => a.date);
+        const rows = shareRows(B.map(([label, lo, hi]) => ({ label, v: known.filter(a => d(a) >= lo && d(a) < hi).length })), known);
+        const yr = known.filter(a => d(a) >= 365).length;
+        return { title: known.length ? `${Math.round(yr / known.length * 100)}% of members have been with SEACARE for a year or more` : "No join dates recorded yet",
+          subtitle: "Approved members today, grouped by how long ago they joined. This chart always covers all members.",
+          head: ["Member for", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          draw: b => hbars(b, rows, "#0672b8", r => r.n.toLocaleString(), "member") };
+      } });
+  }
+  function drawStudents(mem) {
+    grapher({ id: "gStudents", kicker: "Students and professionals",
+      build() {
+        const st = mem.filter(a => a.isStudent || a.membershipType === "Student & Youth Member").length, inst = mem.filter(a => a.membershipType === "Institutional Member").length, pro = mem.length - st - inst;
+        const rows = shareRows([{ label: "Students and youth", v: st, color: "#0672b8" }, { label: "Professionals and volunteers", v: pro, color: "#0aac23" }, { label: "Institutions", v: inst, color: "#c3cad3" }], mem);
+        const top = rows.reduce((a, b) => b.n > a.n ? b : a, rows[0]);
+        return { title: mem.length ? `${top.label} are the largest group: ${top.p}% of members` : "No members yet",
+          subtitle: "Approved members who are students or young people, compared with individual professionals and volunteers, and institutions." + perSub(),
+          head: ["Group", "Members", "Share (%)"], rows: rows.map(r => [r.label, r.n, r.p]),
+          draw: b => hbars(b, rows, "#0672b8", r => `${r.n} (${r.p}%)`, "member") };
+      } });
+  }
+
+  // ---- printable report ----
+  $("reportBtn").onclick = () => {
+    const w = window.open("", "_blank");
+    if (!w) return alert("Your browser blocked the report window. Allow pop-ups for this site and try again.");
+    const mem = approved(), pm = mem.filter(a => inPer(a.date)), n = periodNumbers(), { rows: fr } = funnelRows();
+    const tbl = (head, rows) => `<table><thead><tr>${head.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    const bars = rows => `<div class="bars">${rows.map(r => `<div class="br"><span>${esc(r.label)}</span><i><b style="width:${Math.max(r.p, r.n ? 2 : 0)}%"></b></i><em>${r.n} (${r.p}%)</em></div>`).join("")}</div>`;
+    const cat = shareRows(TYPES.map(t => ({ label: t, v: pm.filter(a => a.membershipType === t).length })), pm);
+    const ctry = topRows(pm.map(a => ({ c: countryOf(a) })), "c", 10).rows;
+    const prof = topRows(pm, "profession", 8).rows;
+    const need = mem.filter(a => !exempt(a)), met = need.filter(a => nTasks(a) >= TASKS_NEEDED).length;
+    const growth = $("gGrowth").querySelector("svg")?.outerHTML || "";
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>SEACARE membership report</title><style>
+      :root{--axis:#c2c2c2;--grid:#e7e7e7;--s-blue:#0672b8;--ink:#191f29;--ink-2:#5b6472}
+      body{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#222;margin:26px;max-width:900px}
+      .h{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0672b8;padding-bottom:12px;margin-bottom:16px}
+      .h img{width:62px;height:62px;border-radius:50%}h1{font:700 24px Arial;margin:0;color:#0b2545;text-transform:uppercase}.m{color:#555;margin-top:3px}
+      h2{font:700 15px Arial;text-transform:uppercase;color:#0672b8;border-bottom:1px solid #dde3ea;padding-bottom:4px;margin:22px 0 10px;letter-spacing:.3px}
+      .k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.k div{border:1px solid #dde3ea;border-top:3px solid #0672b8;padding:8px 10px}.k b{display:block;font-size:22px;color:#0b2545}.k span{color:#555;font-size:11.5px}
+      table{width:100%;border-collapse:collapse;margin-bottom:6px}th{background:#f2f7fc;color:#0b2545;text-align:left;padding:5px 7px;font-size:11px;text-transform:uppercase;border-bottom:2px solid #0672b8}td{padding:5px 7px;border-bottom:1px solid #e6ebf0}
+      td:not(:first-child),th:not(:first-child){text-align:right}
+      .bars .br{display:grid;grid-template-columns:200px 1fr 80px;gap:10px;align-items:center;margin:4px 0}.bars i{height:12px;background:#eef2f6;display:block}.bars i b{display:block;height:100%;background:#0672b8}.bars em{font-style:normal;text-align:right}
+      .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.chart svg{width:100%;height:auto}.chart text{font-family:Arial}.tick{font-size:11px;fill:#5b6472}.vlab{font-size:12px;font-weight:700;fill:#191f29}.hit{fill:transparent}
+      .f{margin-top:22px;color:#777;font-size:11px;border-top:1px solid #dde3ea;padding-top:8px}section{break-inside:avoid}@page{size:A4;margin:14mm}
+      </style></head><body>
+      <div class="h"><img src="${location.origin}/img/seacare-logo.png" alt=""><div><h1>SEACARE membership report</h1><div class="m">Period: ${esc(perLabel())} · prepared ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} by ${esc(auth.currentUser?.email || "")}</div></div></div>
+      <section><h2>Membership today</h2><div class="k">
+        <div><b>${mem.length}</b><span>Approved members</span></div><div><b>${count("pending") + count("info")}</b><span>Applications waiting</span></div><div><b>${count("disqualified")}</b><span>Disqualified members</span></div>
+        <div><b>${mem.filter(a => a.founder).length}</b><span>Founding members</span></div><div><b>${met} of ${need.length}</b><span>Members who completed 5 tasks</span></div><div><b>${apps.filter(needsTasks).length}</b><span>Members still below 5 tasks</span></div></div></section>
+      <section><h2>In ${esc(perLabel())}</h2><div class="k">
+        <div><b>${n.joined}</b><span>New members</span></div><div><b>${n.recv}</b><span>Applications received</span></div><div><b>${n.ok} / ${n.no}</b><span>Approved / rejected</span></div>
+        <div><b>${n.rate === null ? "–" : n.rate + "%"}</b><span>Approval rate</span></div><div><b>${daysTxt(n.avg)}${n.avg === null ? "" : " days"}</b><span>Average time to decide</span></div><div><b>${n.waiting}</b><span>Waiting now</span></div></div></section>
+      ${growth ? `<section><h2>Member growth</h2><div class="chart">${growth}</div></section>` : ""}
+      <section><h2>Application funnel</h2>${bars(fr)}</section>
+      <div class="two"><section><h2>Membership categories</h2>${tbl(["Category", "Members", "Share"], cat.map(r => [r.label, r.n, r.p + "%"]))}</section>
+        <section><h2>Countries</h2>${tbl(["Country", "Members", "Share"], ctry.map(r => [r.label, r.n, r.p + "%"]))}</section></div>
+      <div class="two"><section><h2>Professions</h2>${tbl(["Profession", "Members", "Share"], prof.map(r => [r.label, r.n, r.p + "%"]))}</section>
+        <section><h2>Task progress</h2>${tbl(["Tasks completed", "Members"], [0, 1, 2, 3, 4, 5].map(k => [k === 5 ? "5 (requirement met)" : String(k), need.filter(a => Math.min(5, nTasks(a)) === k).length]).concat([["No tasks needed", mem.length - need.length]]))}</section></div>
+      <div class="f">Source: SEACARE membership records (admin database). SEACARE · Sustainable Ecosystems and Coastal Action, Research, Empowerment · info@seacare.or.tz · seacare.or.tz</div>
+      <script>onload=function(){setTimeout(function(){print()},500)}<\/script></body></html>`);
+    w.document.close();
+  };
+
+  // ================= APPLICATION REVIEW TOOLS =================
+  const isOpenApp = a => a.status === "pending" || a.status === "info";
+  const waitDays = a => a.date ? Math.max(0, Math.floor((Date.now() - a.date.getTime()) / 864e5)) : 0;
+  const waitPill = a => { if (a.status !== "pending") return ""; const d = waitDays(a); return d >= 7 ? `<span class="pill wait7">Waiting ${d} days</span>` : d >= 3 ? `<span class="pill wait3">Waiting ${d} days</span>` : ""; };
+  const normPhone = p => String(p || "").replace(/\D/g, "").slice(-9);
+  const normName = n => String(n || "").toLowerCase().normalize("NFKD").replace(/[^a-z\s]/g, "").replace(/\s+/g, " ").trim();
+  function dupWhy(a, x) {
+    const w = []; const ph = normPhone(a.phone);
+    if (ph.length === 9 && normPhone(x.phone) === ph) w.push("same phone");
+    if (normName(a.fullName) && normName(x.fullName) === normName(a.fullName)) w.push("same name");
+    return w;
+  }
+  const dupsOf = a => apps.filter(x => x.id !== a.id && dupWhy(a, x).length);
+  const STATUS_TXT = { pending: "pending application", info: "waiting for more information", rejected: "rejected application", uploading: "incomplete application", approved: "member", disqualified: "disqualified member" };
+  const REASONS = ["Missing or unreadable documents", "Documents do not match the applicant", "Does not meet the membership criteria", "Wrong membership category", "Duplicate application", "Incomplete or incorrect information"];
+  const INFO_OPTS = ["A clearer copy of the CV", "The supporting document", "The registration certificate", "Proof of student status", "A correct phone number or email address", "More about their interest in SEACARE", "Something else"];
+  function checksFor(a) {
+    const d = dupsOf(a).length;
+    return [
+      a.isStudent ? ["Student details are believable", "Students and youth do not upload documents. Check that the details look genuine."]
+        : a.membershipType === "Institutional Member" ? ["Registration certificate and supporting document are valid", "Open both documents and check they belong to this organisation."]
+        : ["CV and supporting document are valid", "Open both documents and check they belong to this person."],
+      ["Contact details are complete", "Name, email and phone look real and correct."],
+      ["The category fits", "Students in Student & Youth, organisations in Institutional, and so on."],
+      ["Not a duplicate", d ? "Careful: a possible duplicate is shown above." : "No other application or member has the same name or phone."]];
+  }
+  function appHistory(a) {
+    const ev = [], add = (t, k, h) => { if (t && !isNaN(t)) ev.push({ t, k, h }); };
+    add(a.date, "", `<b>Applied</b> as ${esc(a.membershipType || "")}`);
+    const L = { info: ["k-warn", "More information requested"], inforecv: ["k-ok", "Information received"], reject: ["k-dq", "Rejected"], approve: ["k-ok", "Approved"] };
+    (a.log || []).forEach(l => { const [k, lab] = L[l.act] || LOG_LABEL[l.act] || ["", l.act]; add(new Date(l.at), k, `<b>${lab}</b>${l.note ? ": " + esc(l.note) : ""} <em>by ${esc(l.by || "")}</em>`); });
+    if (a.decidedAt && !(a.log || []).some(l => l.act === "approve" || l.act === "reject"))
+      add(tsDate(a.decidedAt), a.status === "rejected" ? "k-dq" : "k-ok", `<b>${a.status === "rejected" ? "Rejected" : "Approved"}</b> <em>by ${esc(a.decidedBy || "")}</em>`);
+    ev.sort((x, y) => y.t - x.t);
+    return `<ul class="tl">${ev.map(e => `<li class="${e.k}"><time>${fmtDT(e.t)}</time>${e.h}</li>`).join("")}</ul>`;
+  }
+  function reviewBlocks(a) {
+    const d = dupsOf(a), open = isOpenApp(a), items = checksFor(a);
+    return `
+      ${d.length ? `<div class="dupbox"><b>Possible duplicate.</b> Check these before deciding:<ul>${d.map(x => `<li><button type="button" data-open="${esc(x.id)}">${esc(x.fullName)}</button> · ${esc(x.memberNo ? x.memberNo + " · " : "")}${STATUS_TXT[x.status] || esc(x.status)} · ${dupWhy(a, x).join(" and ")}</li>`).join("")}</ul></div>` : ""}
+      ${a.status === "info" ? `<div class="dqnote" style="border-left-color:#058ceb"><b>More information requested</b>${a.infoAt ? " on " + fmtDT(tsDate(a.infoAt)) : ""}: ${esc(a.infoRequest || "")}</div>` : ""}
+      ${a.infoReply && a.status === "pending" ? `<div class="dqnote" style="border-left-color:#0a8a1e"><b>Information received:</b> ${esc(a.infoReply)}</div>` : ""}
+      ${a.status === "rejected" && a.rejectReason ? `<div class="dqnote" style="border-left-color:#c0392b"><b>Rejected:</b> ${esc(a.rejectReason)}</div>` : ""}
+      ${open ? `<div class="decide">
+        <h4>Review checklist</h4>
+        <div class="chk4">${items.map((it, i) => `<label><input type="checkbox" data-chk="${i}"><span>${esc(it[0])}<small>${esc(it[1])}</small></span></label>`).join("")}</div>
+        <div class="dec-row">
+          <button class="btn ok rv" data-act="decapprove" disabled>Approve</button>
+          <button class="btn sec rv" data-act="showinfo">Ask for more information</button>
+          ${a.status === "info" ? `<button class="btn sec rv" data-act="inforecv">Information received</button>` : ""}
+          <button class="btn danger rv" data-act="showrej">Reject</button>
+          <span class="sub" data-chkn>Tick all 4 checks to approve.</span>
+        </div>
+        <div class="decpane hidden" data-pane="rej"><label>Reason for rejecting</label>
+          <select data-rr>${REASONS.map(r => `<option>${esc(r)}</option>`).join("")}<option value="other">Another reason (type below)</option></select>
+          <input data-ro placeholder="More detail for the applicant (optional, or the other reason)">
+          <div class="dec-row"><button class="btn danger rv" data-act="confirmrej">Reject application</button><button class="btn ghost rv" data-act="hidepane">Cancel</button></div></div>
+        <div class="decpane inf hidden" data-pane="inf"><label>What do you need from the applicant?</label>
+          <select data-ir>${INFO_OPTS.map(r => `<option>${esc(r)}</option>`).join("")}</select>
+          <textarea data-it rows="3" placeholder="Details for the applicant (optional)"></textarea>
+          <div class="dec-row"><button class="btn primary rv" data-act="sendinfo">Ask and write the email</button><button class="btn ghost rv" data-act="hidepane">Cancel</button></div></div>
+      </div>` : ""}
+      <div class="revbox">
+        <div><h4>Reviewer notes</h4><textarea data-rn placeholder="Private notes for the review team. Applicants never see these.">${esc(a.revNotes || "")}</textarea>
+          <div class="addrow" style="margin-top:8px"><button class="btn sec rv" data-act="saverev">Save notes</button></div></div>
+        <div><h4>Review history</h4>${appHistory(a)}</div>
+      </div>`;
+  }
+  $("list").addEventListener("change", e => {
+    const c = e.target.closest("[data-chk]"); if (!c) return;
+    const box = c.closest(".decide"), all = [...box.querySelectorAll("[data-chk]")], n = all.filter(x => x.checked).length;
+    c.closest("label").classList.toggle("on", c.checked);
+    box.querySelector('[data-act="decapprove"]').disabled = n < all.length;
+    box.querySelector("[data-chkn]").textContent = n < all.length ? `${n} of ${all.length} checks ticked.` : "All checks done. You can approve.";
+  });
+  async function reviewAct(act, a, el, card) {
+    const box = el.closest(".decide"), me = auth.currentUser.email;
+    if (act === "showrej" || act === "showinfo") { box.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== (act === "showrej" ? "rej" : "inf"))); return true; }
+    if (act === "hidepane") { box.querySelectorAll("[data-pane]").forEach(p => p.classList.add("hidden")); return true; }
+    if (act === "decapprove") {
+      const checks = checksFor(a).map(c => c[0]);
+      await approve(a, { review: { checks, by: me, at: new Date().toISOString() }, log: withLog(a, "approve", "All review checks done") });
+      await refresh(a.id);
+      const b = byId(a.id);
+      if (b && (b.email || b.phone) && confirm(`${b.fullName} is now member ${b.memberNo}.\n\nOpen a welcome email?`)) openComposer({ ids: [b.id], tpl: "welcome" });
+      return true;
+    }
+    if (act === "confirmrej") {
+      const sel1 = box.querySelector("[data-rr]").value, more = box.querySelector("[data-ro]").value.trim();
+      if (sel1 === "other" && !more) { alert("Type the reason for rejecting."); return true; }
+      const reason = (sel1 === "other" ? more : sel1 + (more ? ". " + more : "")).slice(0, 300);
+      await updateDoc(doc(db, "applications", a.id), { status: "rejected", decidedAt: serverTimestamp(), decidedBy: me, rejectReason: reason, log: withLog(a, "reject", reason) });
+      await refresh(a.id);
+      if ((a.email || a.phone) && confirm(`The application from ${a.fullName} was rejected.\n\nOpen an email to tell them why?`)) openComposer({ ids: [a.id], tpl: "rejected" });
+      return true;
+    }
+    if (act === "sendinfo") {
+      const what = box.querySelector("[data-ir]").value, more = box.querySelector("[data-it]").value.trim();
+      const req = (what === "Something else" ? more || "More information" : what + (more ? ". " + more : "")).slice(0, 500);
+      await updateDoc(doc(db, "applications", a.id), { status: "info", infoRequest: req, infoAt: serverTimestamp(), decidedBy: me, log: withLog(a, "info", req) });
+      await refresh(a.id);
+      if (a.email || a.phone) openComposer({ ids: [a.id], tpl: "info" });
+      return true;
+    }
+    if (act === "inforecv") {
+      const got = prompt(`What did ${a.fullName} send? (kept in the review history)`, "Sent the requested information by email");
+      if (got === null) return true;
+      await updateDoc(doc(db, "applications", a.id), { status: "pending", infoReply: got.trim().slice(0, 500), log: withLog(a, "inforecv", got) });
+      await refresh(a.id); return true;
+    }
+    if (act === "saverev") {
+      const v = String(card.querySelector("[data-rn]").value || "").slice(0, 3000);
+      await updateDoc(doc(db, "applications", a.id), { revNotes: v }); a.revNotes = v;
+      el.textContent = "Saved"; setTimeout(() => { el.textContent = "Save notes"; el.disabled = false; }, 1600); return true;
+    }
+    return false;
+  }
+  // bulk approve / reject from the Applications list
+  $("bulk").addEventListener("click", async e => {
+    const b = e.target.closest('[data-bulk="approve"],[data-bulk="reject"]'); if (!b) return;
+    const list = [...sel].map(byId).filter(a => a && isOpenApp(a)); if (!list.length) return alert("Select pending applications first.");
+    const me = auth.currentUser.email;
+    if (b.dataset.bulk === "approve") {
+      const dup = list.filter(a => dupsOf(a).length), ok = list.filter(a => !dupsOf(a).length);
+      if (!ok.length) return alert("All the selected applications have a possible duplicate. Open each one and check it before approving.");
+      if (!confirm(`Approve ${plural(ok.length, "application")}?\n\n${ok.map(a => "• " + a.fullName).join("\n")}\n\nBy approving, you confirm you have checked the documents, contact details, category and duplicates for each one.` +
+        (dup.length ? `\n\n${plural(dup.length, "application")} with a possible duplicate will be left for you to check one by one.` : ""))) return;
+      b.disabled = true;
+      try { for (const a of ok) await approve(a, { review: { checks: ["Bulk approval: reviewer confirmed all checks"], by: me, at: new Date().toISOString() }, log: withLog(a, "approve", "Approved in a group, reviewer confirmed all checks") }); }
+      catch (err) { alert("Some approvals failed: " + err.message); }
+      b.disabled = false; sel.clear(); await load();
+      const ids = ok.map(a => a.id);
+      if (confirm(`${plural(ids.length, "new member")} approved.\n\nOpen welcome emails?`)) openComposer({ ids, tpl: "welcome", label: plural(ids.length, "new member") });
+    } else {
+      const r = prompt(`Reject ${plural(list.length, "application")}?\n\n${list.map(a => "• " + a.fullName).join("\n")}\n\nReason (the applicants can be told this):`, REASONS[0]);
+      if (r === null || !r.trim()) return;
+      const batch = writeBatch(db);
+      list.forEach(a => batch.update(doc(db, "applications", a.id), { status: "rejected", decidedAt: serverTimestamp(), decidedBy: me, rejectReason: r.trim().slice(0, 300), log: withLog(a, "reject", r) }));
+      try { await batch.commit(); } catch (err) { return alert("Could not reject: " + err.message); }
+      sel.clear(); await load();
+      const ids = list.map(a => a.id);
+      if (confirm(`${plural(ids.length, "application")} rejected.\n\nOpen emails to tell the applicants?`)) openComposer({ ids, tpl: "rejected", label: plural(ids.length, "rejected applicant") });
+    }
+  });
+  // in-app document preview
+  async function fileBlob(a, fileId) {
+    const f = a._files.find(x => x.id === fileId);
+    const snap = await getDocs(collection(db, "applications", a.id, "files", fileId, "chunks"));
+    const parts = snap.docs.sort((x, y) => Number(x.id) - Number(y.id)).map(d => d.data().data).join("");
+    const bin = atob(parts), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return { f, blob: new Blob([bytes], { type: f.type || "application/octet-stream" }) };
+  }
+  const canPreview = f => /pdf|image\//i.test(f.type || "") || /\.(pdf|jpe?g|png|gif|webp)$/i.test(f.name || "");
+  let pvUrl = null;
+  async function preview(a, fileId, btn) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "Opening...";
+    try {
+      const { f, blob } = await fileBlob(a, fileId);
+      const isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name), typed = isPdf ? new Blob([blob], { type: "application/pdf" }) : blob;
+      if (pvUrl) URL.revokeObjectURL(pvUrl); pvUrl = URL.createObjectURL(typed);
+      $("pvTitle").textContent = `${f.label}: ${a.fullName}`;
+      $("pvOpen").href = pvUrl; $("pvDl").href = pvUrl; $("pvDl").download = `${a.fullName} - ${f.label} - ${f.name}`.replace(/[\\/:*?"<>|]/g, "_");
+      $("pvBody").innerHTML = isPdf ? `<iframe src="${pvUrl}" title="${esc(f.name)}"></iframe>` : `<img src="${pvUrl}" alt="${esc(f.label)}">`;
+      if (isPdf && /Android|iPhone|iPad/i.test(navigator.userAgent)) $("pvBody").insertAdjacentHTML("beforeend", `<p>If the document does not show here, press "Open in new tab".</p>`);
+      $("prevDlg").showModal();
+    } catch (err) { alert("Could not open the document: " + err.message); }
+    btn.disabled = false; btn.textContent = label;
+  }
+  $("pvClose").onclick = () => $("prevDlg").close();
+  $("prevDlg").addEventListener("click", e => { if (e.target === $("prevDlg")) $("prevDlg").close(); });
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest("[data-prev]"); if (!b) return;
+    e.stopPropagation(); const a = byId(b.closest(".app").dataset.id); if (a) preview(a, b.dataset.prev, b);
+  }, true);
 </script>
 </body>
 </html>
