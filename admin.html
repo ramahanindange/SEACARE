@@ -372,6 +372,12 @@
   .wlink{display:flex;align-items:center;background:none;border:0;color:#fff;font:700 12px/1 Lato,sans-serif;text-transform:uppercase;padding:0 14px;cursor:pointer;text-decoration:none}
   .wlink:hover{background:#303030}
   #installBtn.wlink{background:#f26a1b}
+  .iosinst{margin-top:18px;padding:14px 16px;background:#f2f8fd;border-left:4px solid #058ceb;font-size:14.5px;line-height:1.5;color:#2b3440;text-align:left}
+  .iosinst b.h{display:block;font:700 17px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#0b2545;margin-bottom:6px}
+  .iosinst ol{margin:6px 0 8px;padding-left:20px}.iosinst li{margin:4px 0}
+  .iosinst svg{width:18px;height:18px;vertical-align:-3px;stroke:#0672b8;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .iosinst small{display:block;color:#5b6472;font-size:13px}
+  .iosinst .btn{margin-top:8px;min-height:38px;padding:8px 14px;font-size:15px}
   .wmain{display:flex;align-items:stretch;height:96px;padding:0 max(24px,calc((100% - 1200px)/2 + 24px))}
   .wbrand{display:flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;padding:0 20px 0 0}
   .wbrand img{width:70px;height:70px;border-radius:50%}
@@ -736,6 +742,7 @@
     <button id="loginBtn" class="btn block">Sign in</button>
     <p class="err" id="loginErr"></p>
     <button class="btn ghost block" id="forgotBtn" type="button" style="margin-top:4px">Forgot password?</button>
+    <div class="iosinst hidden" id="iosInst"></div>
   </div>
 </div>
 
@@ -979,6 +986,24 @@
   const instBtns = () => ["installBtn", "installBtn2"].map(id => document.getElementById(id)).filter(Boolean);
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; instBtns().forEach(b => b.classList.remove("hidden")); });
   addEventListener("appinstalled", () => instBtns().forEach(b => b.classList.add("hidden")));
+  // iPhone / iPad: Safari has no install prompt, so show the steps instead
+  (() => {
+    const ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    if (!isIOS || standalone) return;
+    const other = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua);
+    const share = '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>', plus = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+    const html = other
+      ? `<b class="h">Install on your iPhone</b>This browser cannot add apps to the Home Screen. Copy the link, open <b>Safari</b>, paste it in the address bar, then follow the steps shown there.<br><button class="btn" type="button" id="iosCopy">Copy link</button>`
+      : `<b class="h">Install on your iPhone</b><ol><li>Tap the <b>Share</b> button ${share} in Safari's toolbar (bottom of the screen, or top on iPad).</li><li>Scroll down the list and tap <b>Add to Home Screen</b> ${plus}.</li><li>Tap <b>Add</b>. SEACARE Admin appears on your Home Screen.</li></ol>
+         <small>Opened this from WhatsApp, Gmail or another app? Tap the <b>compass</b> or <b>Open in Safari</b> button first, because "Add to Home Screen" only shows in Safari itself. If you still can't see it, tap <b>Edit Actions</b> at the bottom of the Share list and add it.</small>`;
+    const box = document.getElementById("iosInst"); box.innerHTML = html; box.classList.remove("hidden");
+    document.addEventListener("click", e => {
+      if (e.target.id === "iosCopy") { navigator.clipboard?.writeText("https://seacare.or.tz/admin").then(() => e.target.textContent = "Copied. Now open Safari"); }
+      if (e.target.closest("#installBtn,#installBtn2")) alert(other ? "Open https://seacare.or.tz/admin in Safari to install the app." : "To install: tap the Share button in Safari, then 'Add to Home Screen', then 'Add'.");
+    });
+    instBtns().forEach(b => b.classList.remove("hidden"));
+  })();
   document.addEventListener("click", async e => {
     const b = e.target.closest("#installBtn,#installBtn2"); if (!b || !installEvt) return;
     installEvt.prompt(); await installEvt.userChoice; installEvt = null; instBtns().forEach(x => x.classList.add("hidden"));
