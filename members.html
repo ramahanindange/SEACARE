@@ -119,8 +119,11 @@
   .types label .tcount b{font:700 22px/1 var(--hd);color:var(--coral);margin-right:4px}
   .types input:checked+label{border-color:var(--deep);background:var(--lagoon);box-shadow:inset 0 -4px 0 var(--reef)}
   .types input:focus-visible+label{outline:3px solid var(--coral);outline-offset:2px}
-  .studentq{display:none;margin-top:14px;padding:14px 16px;background:var(--coral-l);border-left:4px solid var(--coral);font-weight:400;align-items:center;gap:12px}
-  .studentq input{width:20px;height:20px;flex:none}
+  .studentq{display:none;margin:14px 0 0;min-width:0;padding:14px 16px;background:var(--coral-l);border:0;border-left:4px solid var(--coral);font-weight:400}
+  .studentq>b{display:block;margin-bottom:8px}
+  .studentq .lv{display:flex;flex-wrap:wrap;gap:8px 20px}
+  .studentq label{display:flex;align-items:center;gap:9px;font-weight:400;margin:0;cursor:pointer}
+  .studentq input{width:20px;height:20px;flex:none;margin:0}
 
   /* documents */
   #filesNote{margin-top:-8px}
@@ -334,7 +337,7 @@
 <section class="how" aria-labelledby="howT">
   <h2 id="howT">How membership works</h2>
   <div class="steps">
-    <div><b>Apply online</b><p>Tell us about yourself and attach your CV and a supporting document. Students can skip the documents.</p></div>
+    <div><b>Apply online</b><p>Tell us about yourself and attach your CV and a supporting document. Secondary school students need no documents, and university students only a CV.</p></div>
     <div><b>We review</b><p>The SEACARE team reads every application and may contact you by phone or email.</p></div>
     <div><b>Get your number</b><p>Once approved, you receive your SEACARE member number and join our projects and General Meetings.</p></div>
     <div><b>Stay active</b><p>Every member must complete at least 5 tasks set by SEACARE. Members who do not may be disqualified.</p></div>
@@ -421,7 +424,13 @@
           <input type="radio" name="membershipType" id="t4" value="Volunteer">
           <label for="t4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.6 7.6 4.5 4 8 4c1.8 0 3.2 1 4 2.2C12.8 5 14.2 4 16 4c3.5 0 6.4 3.6 5 7.5-2 5-9 9.5-9 9.5z"/></svg><b>Volunteer</b><small>You give time and skills to clean-ups, planting and monitoring.</small><span class="tcount"><b class="seacare-type-count" data-type="Volunteer">0</b> approved</span></label>
         </div>
-        <label class="studentq" id="studentQ"><input type="checkbox" id="isStudent"> I am currently a student at a school, college or university</label>
+
+        <fieldset class="studentq" id="studentQ"><b>Where do you study? <span class="req">*</span></b>
+          <div class="lv">
+            <label><input type="radio" name="studentLevel" value="secondary"> Secondary school (no documents needed)</label>
+            <label><input type="radio" name="studentLevel" value="university"> University or college (CV only)</label>
+            <label><input type="radio" name="studentLevel" value="none"> I am not a student</label>
+          </div></fieldset>
 
         <div class="grid" style="margin-top:22px">
           <div class="full">
@@ -454,7 +463,7 @@
           <div class="drop" id="otherDrop">
             <input type="file" id="otherFiles" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple aria-label="Upload supporting documents">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="M7 11h6M7 15h6"/></svg>
-            <b>Supporting documents <span class="req cvReq">*</span></b>
+            <b>Supporting documents <span class="req otherReq">*</span></b>
             <span id="otherHint">Certificate, ID copy or letter. Up to 3 files.</span>
             <div class="picked" id="otherPicked"></div>
           </div>
@@ -522,30 +531,36 @@
   const showError = (t) => { msg.className = "msg err"; msg.textContent = t; };
   const val = (id) => $(id).value.trim();
   const typeVal = () => (form.querySelector('input[name="membershipType"]:checked') || {}).value || "";
-  const studentExempt = () => typeVal() === "Student & Youth Member" && $("isStudent").checked;
+  const levelVal = () => typeVal() === "Student & Youth Member" ? ((form.querySelector('input[name="studentLevel"]:checked') || {}).value || "") : "";
+  const studentExempt = () => levelVal() === "secondary" || levelVal() === "university";   // students
+  const needCv = () => levelVal() !== "secondary";
+  const needOther = () => !studentExempt();
 
   // Show the "student" question only for Student & Youth, and make files optional for students
   // Institutions upload their registration certificate instead of a CV
   const isInstitution = () => typeVal() === "Institutional Member";
   const firstDocLabel = () => isInstitution() ? "Registration certificate" : "CV";
   function refreshRules() {
-    $("studentQ").style.display = typeVal() === "Student & Youth Member" ? "flex" : "none";
-    const optional = studentExempt();
-    document.querySelectorAll(".cvReq, #filesReq").forEach(e => e.style.display = optional ? "none" : "");
+    $("studentQ").style.display = typeVal() === "Student & Youth Member" ? "block" : "none";
+    const optional = studentExempt(), lv = levelVal();
+    document.querySelectorAll(".cvReq").forEach(e => e.style.display = needCv() ? "" : "none");
+    document.querySelectorAll(".otherReq").forEach(e => e.style.display = needOther() ? "" : "none");
+    $("filesReq").style.display = needCv() ? "" : "none";
     $("firstDocName").textContent = firstDocLabel();
     $("cvFile").setAttribute("aria-label", "Upload your " + firstDocLabel().toLowerCase());
     $("otherHint").textContent = isInstitution()
       ? "Profile, letter of introduction or nomination letter. Up to 3 files."
       : "Certificate, ID copy or letter. Up to 3 files.";
-    $("filesNote").textContent = optional
-      ? "As a student, attachments are optional. You may add your CV or a student ID if you wish. PDF, Word or photo, up to 3 MB each."
+    $("filesNote").textContent = lv === "secondary"
+      ? "Secondary school students do not need to attach anything. You may add a student ID if you wish. PDF, Word or photo, up to 3 MB each."
+      : lv === "university"
+      ? "University and college students only need to attach a CV. Other documents are optional. PDF, Word or photo, up to 3 MB each."
       : isInstitution()
         ? "Please attach your organisation's registration certificate and at least one supporting document (for example an organisation profile or a letter naming your representative). PDF, Word or photo, up to 3 MB each."
         : "Please attach your CV and at least one supporting document (for example a certificate, ID copy or recommendation letter). PDF, Word or photo, up to 3 MB each.";
     listFiles();
   }
-  form.querySelectorAll('input[name="membershipType"]').forEach(r => r.addEventListener("change", refreshRules));
-  $("isStudent").addEventListener("change", refreshRules);
+  form.querySelectorAll('input[name="membershipType"], input[name="studentLevel"]').forEach(r => r.addEventListener("change", refreshRules));
 
   function listFiles() {
     const all = [...$("cvFile").files.length ? [[firstDocLabel(), $("cvFile").files[0]]] : [], ...[...$("otherFiles").files].map(f => ["Supporting document", f])];
@@ -598,6 +613,7 @@
       profession: val("profession"),
       membershipType: typeVal(),
       isStudent: studentExempt(),
+      ...(studentExempt() ? { studentLevel: levelVal() } : {}),
       consent: $("consent").checked
     };
     for (const k of ["institution", "interest", "reason"]) { const v = val(k); if (v) data[k] = v; }
@@ -606,6 +622,7 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return showError("Please enter a valid email address.");
     if (!/^[+\d][\d\s-]{6,}$/.test(data.phone)) return showError("Please enter a valid phone number.");
     if (!data.membershipType) return showError("Please choose a membership type.");
+    if (data.membershipType === "Student & Youth Member" && !levelVal()) return showError("Please tell us where you study, or choose 'I am not a student'.");
 
     const files = listFiles();
     const others = $("otherFiles").files.length;
@@ -614,10 +631,8 @@
       if (!OK_EXT.test(f.name)) return showError(`"${f.name}" is not allowed. Please use PDF, Word, JPG or PNG.`);
       if (f.size > MAX_MB * 1048576) return showError(`"${f.name}" is larger than ${MAX_MB} MB. Please upload a smaller file.`);
     }
-    if (!data.isStudent) {
-      if (!$("cvFile").files.length) return showError(isInstitution() ? "Please attach your organisation's registration certificate." : "Please attach your CV.");
-      if (!others) return showError("Please attach at least one supporting document (certificate, ID copy or letter).");
-    }
+    if (needCv() && !$("cvFile").files.length) return showError(isInstitution() ? "Please attach your organisation's registration certificate." : "Please attach your CV.");
+    if (needOther() && !others) return showError("Please attach at least one supporting document (certificate, ID copy or letter).");
     if (!data.consent) return showError("Please tick the consent box to continue.");
 
     btn.disabled = true; btn.textContent = "Submitting...";

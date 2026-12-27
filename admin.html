@@ -1502,7 +1502,7 @@
       <div class="app" data-id="${esc(a.id)}">
         <div class="top">
           <div class="nmcell">${selectable ? `<label class="sel" title="Select"><input type="checkbox" data-sel="${esc(a.id)}"${sel.has(a.id) ? " checked" : ""} aria-label="Select ${esc(a.fullName)}"></label>` : ""}<div><div class="name">${esc(a.fullName)}</div><div class="sub">${esc(a.email || a.phone || "")}</div></div></div>
-          <div>${esc(a.membershipType)}${a.isStudent ? " (student)" : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
+          <div>${esc(a.membershipType)}${a.isStudent ? (a.studentLevel === "university" ? " (university student)" : a.studentLevel === "secondary" ? " (secondary student)" : " (student)") : ""}<div class="sub">${esc([a.role, a.region].filter(Boolean).join(" · "))}</div></div>
           <div class="sub">${fmtDate(a.date)}</div>
           <div>${a.memberNo ? `<span class="no">${esc(a.memberNo)}</span>` : `<span class="sub">${(a.labels || []).length ? (a.labels || []).map(esc).join(", ") : "No files"}</span>`}</div>
           <div class="pills">${a.founder ? `<span class="pill founder">Founder</span>` : a.taskExempt ? `<span class="pill tk done">No tasks needed</span>` : a.status === "approved" ? `<span class="pill tk ${nTasks(a) >= TASKS_NEEDED ? "done" : "low"}">${nTasks(a)}/${TASKS_NEEDED} tasks</span>` : ""}${missed(a) ? `<span class="pill miss">Deadline passed</span>` : warnedOpen(a) ? `<span class="pill warn">Warned · ${esc(dOf(a.warnUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</span>` : ""}${isOpenApp(a) ? waitPill(a) + (dupsOf(a).length ? `<span class="pill dup">Possible duplicate</span>` : "") : ""}<span class="pill ${esc(a.status)}">${a.status === "uploading" ? "incomplete" : a.status === "info" ? "more info needed" : esc(a.status)}</span></div>
@@ -2687,7 +2687,8 @@
   function checksFor(a) {
     const d = dupsOf(a).length;
     return [
-      a.isStudent ? ["Student details are believable", "Students and youth do not upload documents. Check that the details look genuine."]
+      a.isStudent && a.studentLevel === "university" ? ["CV is valid", "University and college students only send a CV. Open it and check it belongs to this person."]
+        : a.isStudent ? ["Student details are believable", "Secondary school students do not send documents. Check that the details look genuine."]
         : a.membershipType === "Institutional Member" ? ["Registration certificate and supporting document are valid", "Open both documents and check they belong to this organisation."]
         : ["CV and supporting document are valid", "Open both documents and check they belong to this person."],
       ["Contact details are complete", "Name, email and phone look real and correct."],
