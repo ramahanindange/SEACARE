@@ -1063,7 +1063,7 @@
   $("toNumbers").onclick = () => { const k = $("stats"), hdr = document.querySelector(".whdr").offsetHeight; scrollTo({ top: k.getBoundingClientRect().top + scrollY - hdr, behavior: "smooth" }); };
 
   // Roles (the database rules enforce the same limits)
-  const COORDINATORS = ["kamiratiathumani@seacare.or.tz"];
+  const COORDINATORS = [];   // Kammy (kamiratiathumani@) became a full administrator in Dec 2026
   const REVIEWERS = ["khansaahumoud@seacare.or.tz"];
   let ROLE = "admin";
   onAuthStateChanged(auth, async (user) => {
