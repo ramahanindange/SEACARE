@@ -5,6 +5,10 @@
 <script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/\.html$/,"")+location.search+location.hash)</script>
 
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Membership Admin | SEACARE</title>
@@ -2846,13 +2850,25 @@
     const bin = atob(parts), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return { f, blob: new Blob([bytes], { type: f.type || "application/octet-stream" }) };
   }
-  const canPreview = f => /pdf|image\//i.test(f.type || "") || /\.(pdf|jpe?g|png|gif|webp)$/i.test(f.name || "");
+  const canPreview = f => /^(application\/pdf|image\/(png|jpe?g|gif|webp))$/i.test(f.type || "") || /\.(pdf|jpe?g|png|gif|webp)$/i.test(f.name || "");
+  // Decide the real type from the file's first bytes, so a disguised file (HTML, SVG, script) is never shown inside the app
+  async function sniff(blob) {
+    const b = new Uint8Array(await blob.slice(0, 12).arrayBuffer()), hex = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+    if (hex.startsWith("25504446")) return "application/pdf";
+    if (hex.startsWith("89504e47")) return "image/png";
+    if (hex.startsWith("ffd8ff")) return "image/jpeg";
+    if (hex.startsWith("47494638")) return "image/gif";
+    if (hex.startsWith("52494646") && hex.slice(16, 24) === "57454250") return "image/webp";
+    return null;
+  }
   let pvUrl = null;
   async function preview(a, fileId, btn) {
     const label = btn.textContent; btn.disabled = true; btn.textContent = "Opening...";
     try {
       const { f, blob } = await fileBlob(a, fileId);
-      const isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name), typed = isPdf ? new Blob([blob], { type: "application/pdf" }) : blob;
+      const real = await sniff(blob);
+      if (!real) { alert("This file can't be shown inside the app because it is not a normal PDF or photo. Use the download button instead, and only open it if you trust it."); btn.disabled = false; btn.textContent = label; return; }
+      const isPdf = real === "application/pdf", typed = new Blob([blob], { type: real });
       if (pvUrl) URL.revokeObjectURL(pvUrl); pvUrl = URL.createObjectURL(typed);
       $("pvTitle").textContent = `${f.label}: ${a.fullName}`;
       $("pvOpen").href = pvUrl; $("pvDl").href = pvUrl; $("pvDl").download = `${a.fullName} - ${f.label} - ${f.name}`.replace(/[\\/:*?"<>|]/g, "_");

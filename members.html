@@ -5,6 +5,10 @@
 <script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/\.html$/,"")+location.search+location.hash)</script>
 
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Membership Application | SEACARE</title>
 <meta name="description" content="Apply to become a member of SEACARE and help protect Tanzania's mangroves, reefs, seagrass and coastal communities.">
