@@ -16,7 +16,7 @@ export const firebaseConfig = {
 };
 
 // Firebase SDK version used by all pages
-export const SDK = "https://www.gstatic.com/firebasejs/10.12.2";
+export const SDK = "https://www.gstatic.com/firebasejs/13.5.1";
 
 // Bot protection (Firebase App Check with Google reCAPTCHA / Fraud Defense).
 // The site key is public by design. Every page gets its Firebase app from here,
