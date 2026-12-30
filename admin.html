@@ -1014,7 +1014,7 @@
   });
 </script>
 <script type="module">
-  import { SDK, getSeacareApp } from "./firebase-config.js?v=3"; /* v4 */
+  import { SDK, getSeacareApp } from "./firebase-config.js?v=13"; /* v4 */
   const sz = b => (b || 0) >= 1048576 ? ((b || 0) / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } = await import(`${SDK}/firebase-auth.js`);
   const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, addDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);

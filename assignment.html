@@ -101,7 +101,7 @@
 <seacare-footer></seacare-footer>
 
 <script type="module">
-  import { SDK, getSeacareApp } from "./firebase-config.js?v=3";
+  import { SDK, getSeacareApp } from "./firebase-config.js?v=13";
   const sz = b => (b || 0) >= 1048576 ? ((b || 0) / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
   const { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
   const db = getFirestore(await getSeacareApp());
