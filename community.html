@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(location.protocol==="http:"&&/(^|\.)seacare\.or\.tz$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/\.html$/,"")+location.search+location.hash)</script>
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Members' chat | SEACARE</title>
+<link rel="icon" href="img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0b2545;--blue:#0672b8;--sky:#058ceb;--orange:#f26a1b;--orange-d:#c94f0a;--sun:#ffe09a;--ink:#414141;--muted:#5f6b78;--line:#d9dee5;--soft:#f3f7fa;--red:#c0392b;--green:#0a8a1e;
+        --hd:'Barlow Condensed','Arial Narrow',sans-serif;--pad:max(20px,calc((100% - 1200px)/2 + 24px))}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.55 Lato,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+  .hidden{display:none!important}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  a{color:var(--blue)}
+  button{font:inherit;color:inherit}
+  seacare-header,seacare-footer{display:block;position:relative;z-index:7}
+  seacare-header:not(:defined){min-height:145px;background:#fff}
+  @media(max-width:900px){seacare-header:not(:defined){min-height:112px}}
+
+  .hero{background:linear-gradient(rgba(0,20,40,.3),rgba(0,20,40,.62)),url("img/bg/home.jpg") center 45%/cover no-repeat;color:#fff;padding:54px var(--pad) 46px}
+  .hero h1{font:700 clamp(34px,5vw,54px)/1.02 var(--hd);text-transform:uppercase;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  .hero p{margin:12px 0 0;font-size:18px;text-shadow:0 1px 8px rgba(0,0,0,.5);max-width:680px}
+  body.in .hero{display:none}
+
+  h2{font:700 30px/1.05 var(--hd);color:#212121;margin:0 0 10px}
+  .btn{display:inline-block;font:700 18px/1 var(--hd);text-transform:uppercase;letter-spacing:.04em;padding:15px 28px;border:0;background:var(--orange-d);color:#fff;cursor:pointer;text-decoration:none}
+  .btn:hover{background:#a84007}.btn:disabled{opacity:.6;cursor:wait}
+  .btn.blue{background:var(--blue)}.btn.blue:hover{background:#055a92}
+  .lnk{background:none;border:0;padding:6px 0;color:var(--blue);text-decoration:underline;cursor:pointer}
+
+  /* sign in */
+  .gate{padding:44px var(--pad) 70px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:64px;align-items:start}
+  .seg{display:flex;margin-bottom:8px;border-bottom:3px solid var(--navy)}
+  .seg button{flex:1;border:0;background:var(--soft);padding:14px 8px;font:700 19px/1 var(--hd);text-transform:uppercase;color:var(--navy);cursor:pointer}
+  .seg button[aria-selected=true]{background:var(--navy);color:#fff}
+  label{display:block;font:700 17px/1.2 var(--hd);text-transform:uppercase;letter-spacing:.03em;color:var(--navy);margin:18px 0 6px}
+  input,textarea{width:100%;padding:12px 14px;border:1px solid #aab4c0;font:17px/1.45 Lato,sans-serif;color:var(--ink);border-radius:0;background:#fff}
+  input:focus,textarea:focus{outline:3px solid rgba(5,140,235,.3);border-color:var(--sky)}
+  .hint{font-size:15px;color:var(--muted);margin:6px 0 0}
+  .msg{margin:14px 0 0;font-weight:700;min-height:1.5em}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+  .rules{margin:0;padding:0 0 0 20px}.rules li{margin:0 0 9px}
+  .single{padding:44px var(--pad) 70px;max-width:none}.single>*{max-width:680px}
+  .single .btn{margin:14px 14px 6px 0}
+
+  /* chat */
+  .chat{padding:0 var(--pad) 50px}
+  .top{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:20px 0 14px}
+  .top h1{font:700 34px/1 var(--hd);text-transform:uppercase;color:#212121;margin:0;margin-right:auto}
+  .top span{font-size:15px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:250px minmax(0,1fr);border:1px solid var(--line);height:max(430px,min(760px,calc(100dvh - 245px)))}
+  .rooms{background:var(--navy);overflow:auto;display:flex;flex-direction:column}
+  .rooms button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.14);background:none;color:#fff;text-align:left;padding:15px 18px;font:600 20px/1.1 var(--hd);cursor:pointer}
+  .rooms button:hover{background:rgba(255,255,255,.1)}
+  .rooms button[aria-current=true]{background:var(--blue)}
+  .rooms button:focus-visible{outline-offset:-3px}
+  .rooms i{margin-left:auto;flex:none;width:11px;height:11px;background:var(--orange)}
+  .pane{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .phead{padding:13px 20px;border-bottom:1px solid var(--line)}
+  .phead h2{font-size:25px;margin:0}.phead p{margin:2px 0 0;font-size:15px;color:var(--muted)}
+  .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 20px}
+  .older{display:block;margin:8px auto}
+  .empty{text-align:center;color:var(--muted);padding:50px 10px}
+  .day{font:600 16px/1 var(--hd);text-transform:uppercase;color:var(--muted);text-align:center;margin:22px 0 12px}
+  .m{padding:10px 12px;margin:0 -12px 4px}
+  .m.mine{background:#eaf4fc}
+  .m.staff{background:#fff6ea}
+  .mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+  .mh b{color:var(--navy)}.mh span,.mh time{font-size:14px;color:var(--muted)}
+  .mh .tag{background:var(--navy);color:#fff;font:600 14px/1 var(--hd);padding:3px 7px;text-transform:uppercase;letter-spacing:.03em}
+  .mt{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 0}
+  .q{background:rgba(6,114,184,.09);padding:6px 10px;margin:5px 0 3px;font-size:15px;overflow-wrap:anywhere}
+  .q b{display:block;color:var(--blue)}
+  .ma{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:3px}
+  .ma button{border:0;background:none;padding:5px 0;font-size:15px;color:var(--muted);cursor:pointer}
+  .ma button:hover{color:var(--blue);text-decoration:underline}
+  .ma .on{color:var(--blue);font-weight:700}
+  .comp{border-top:1px solid var(--line);padding:12px 20px;background:var(--soft)}
+  .comp form{display:flex;gap:10px;align-items:flex-end}
+  .comp textarea{resize:none;height:50px;max-height:150px}
+  .comp .btn{height:50px;flex:none}
+  .reply{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+  .reply span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .comp .msg{margin:6px 0 0;font-size:15px;min-height:0}
+  .under{margin-top:26px}
+  details{border-top:1px solid var(--line);padding:14px 0}
+  summary{font:700 21px/1.2 var(--hd);color:var(--navy);cursor:pointer}
+  details .rules{margin-top:12px}
+  .rep{border-bottom:1px solid var(--line);padding:14px 0}
+  .rep p{margin:3px 0;overflow-wrap:anywhere}
+  .rep .lnk{margin-right:20px}
+
+  @media(max-width:820px){
+    .gate{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:30px}
+    .hero{padding-top:38px;padding-bottom:32px}
+    .top h1{font-size:30px;flex-basis:100%}
+    .top span{margin-right:auto}
+    .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:max(440px,calc(100dvh - 40px))}
+    .rooms{flex-direction:row;overflow-x:auto}
+    .rooms button{width:auto;flex:none;white-space:nowrap;border-bottom:0;border-right:1px solid rgba(255,255,255,.14);padding:15px 16px;font-size:19px}
+    .phead,.list,.comp{padding-left:16px;padding-right:16px}
+    .m{margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}
+    .comp .btn{padding:0 18px}
+  }
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script src="site-chrome.js?v=3"></script>
+</head>
+<body>
+<seacare-header></seacare-header>
+
+<section class="hero">
+  <h1>Members' chat</h1>
+  <p>Share ideas, ask questions and plan field activities with other SEACARE members.</p>
+</section>
+
+<main>
+  <div id="loading" class="single"><p>Opening the members' chat...</p></div>
+
+  <div id="gate" class="gate hidden">
+    <div>
+      <div class="seg" role="tablist">
+        <button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button>
+        <button type="button" role="tab" id="tabNew" aria-selected="false">First time here</button>
+      </div>
+      <form id="gForm" novalidate>
+        <label for="gEmail">Email</label>
+        <input id="gEmail" type="email" autocomplete="email" maxlength="160">
+        <p class="hint">Use the email address on your SEACARE membership.</p>
+        <label for="gPass">Password</label>
+        <input id="gPass" type="password" autocomplete="current-password" maxlength="100">
+        <p class="hint hidden" id="gNewHint">Choose a new password with at least 8 characters. We will email you a link to confirm the address is yours.</p>
+        <button class="btn" id="gBtn" style="margin-top:22px">Sign in</button>
+        <p class="msg" id="gMsg" role="status"></p>
+        <button type="button" class="lnk" id="gForgot">I forgot my password</button>
+      </form>
+    </div>
+    <div>
+      <h2>Chat rules</h2>
+      <ul class="rules" data-rules></ul>
+      <p>Not a member yet? <a href="members">Apply for membership</a>.</p>
+    </div>
+  </div>
+
+  <div id="verify" class="single hidden">
+    <h2>Confirm your email</h2>
+    <p>We sent a link to <b id="vEmail"></b>. Open it, then come back to this page. If you cannot find the email, look in your spam folder.</p>
+    <button class="btn" id="vDone">I have confirmed it</button><button class="btn blue" id="vAgain">Send it again</button>
+    <p class="msg" id="vMsg" role="status"></p>
+    <button class="lnk" data-out>Sign out</button>
+  </div>
+
+  <div id="denied" class="single hidden">
+    <h2>This email has no active membership</h2>
+    <p>The chat is open to approved SEACARE members. We could not match <b id="dEmail"></b> to one.</p>
+    <p>If you joined with a different email, sign out and use that one. If your membership was approved only recently, or you think this is a mistake, write to <a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a>.</p>
+    <a class="btn" href="members">Apply for membership</a><button class="btn blue" data-out>Sign out</button>
+  </div>
+
+  <div id="failed" class="single hidden">
+    <h2>The chat could not open</h2>
+    <p>Check your internet connection and try again.</p>
+    <button class="btn" onclick="location.reload()">Try again</button>
+  </div>
+
+  <div id="chat" class="chat hidden">
+    <div class="top"><h1>Members' chat</h1><span id="whoami"></span><button class="lnk" data-out>Sign out</button></div>
+    <div class="grid">
+      <nav class="rooms" id="rooms" aria-label="Chat rooms"></nav>
+      <section class="pane" aria-labelledby="rName">
+        <div class="phead"><h2 id="rName"></h2><p id="rAbout"></p></div>
+        <div class="list" id="list" tabindex="0" aria-label="Messages"></div>
+        <div class="comp">
+          <div class="reply hidden" id="replyBar"><span id="replyTxt"></span><button class="lnk" type="button" id="replyX">Cancel reply</button></div>
+          <form id="cForm"><textarea id="cText" maxlength="2000" rows="1" aria-label="Write a message" placeholder="Write a message"></textarea><button class="btn" id="cBtn">Send</button></form>
+          <p class="hint hidden" id="cNote" style="margin:0"></p>
+          <p class="msg err hidden" id="cMsg" role="alert"></p>
+        </div>
+      </section>
+    </div>
+    <div class="under">
+      <details id="modBox" class="hidden"><summary>Reported messages (<span id="repN">0</span>)</summary><div id="repList"></div></details>
+      <details id="blkBox" class="hidden"><summary>Blocked from posting (<span id="blkN">0</span>)</summary><div id="blkList"></div></details>
+      <details><summary>Chat rules</summary><ul class="rules" data-rules></ul></details>
+    </div>
+  </div>
+</main>
+
+<seacare-footer></seacare-footer>
+
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const VIEWS = ["loading", "gate", "verify", "denied", "failed", "chat"];
+  const show = v => { VIEWS.forEach(x => $(x).classList.toggle("hidden", x !== v)); document.body.classList.toggle("in", v === "chat"); };
+
+  // ---------- Things you can edit ----------
+  // Room ids must match the list in the database rules. Names and descriptions can be changed freely.
+  const ROOMS = [
+    { id: "general", name: "General", about: "Introduce yourself and talk about life on the coast." },
+    { id: "ideas", name: "Ideas and projects", about: "Suggest activities and projects SEACARE could take on." },
+    { id: "fieldwork", name: "Events and fieldwork", about: "Plan clean-ups, surveys, restoration days and meetings." },
+    { id: "questions", name: "Questions and help", about: "Ask about membership, tasks or marine science." },
+    { id: "announcements", name: "Announcements", about: "News from the SEACARE team.", staffOnly: true }
+  ];
+  const RULES = [
+    "Be respectful. Insults, harassment and discrimination are not allowed.",
+    "Some members are secondary school students. Keep everything suitable for them, and do not ask them to move to a private chat.",
+    "Do not post phone numbers, home addresses or other private details, yours or anyone else's.",
+    "Keep to SEACARE's work and the coast. No advertising, party politics or unverified news.",
+    "Use Report on any message that worries you. The SEACARE team can remove messages and stop a member from posting."
+  ];
+  const ADMINS = ["info@seacare.or.tz", "kamiratiathumani@seacare.or.tz"];   // also set in the database rules
+  const PAGE = 40;
+  // -----------------------------------------
+
+  document.querySelectorAll("[data-rules]").forEach(u => RULES.forEach(r => { const li = document.createElement("li"); li.textContent = r; u.appendChild(li); }));
+
+  let A, F, auth, db;
+  try {
+    const { SDK, getSeacareApp } = await import("./firebase-config.js?v=13");
+    const app = await getSeacareApp();
+    [A, F] = await Promise.all([import(`${SDK}/firebase-auth.js`), import(`${SDK}/firebase-firestore.js`)]);
+    auth = A.getAuth(app); db = F.getFirestore(app);
+  } catch (e) { console.warn(e); show("failed"); throw e; }
+
+  const say = (id, t, cls = "") => { $(id).className = "msg " + cls; $(id).textContent = t; };
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+
+  // ---------- Sign in ----------
+  let isNew = false;
+  function mode(n) {
+    isNew = n; $("tabIn").setAttribute("aria-selected", !n); $("tabNew").setAttribute("aria-selected", n);
+    $("gNewHint").classList.toggle("hidden", !n); $("gForgot").classList.toggle("hidden", n);
+    $("gBtn").textContent = n ? "Create my login" : "Sign in"; $("gPass").autocomplete = n ? "new-password" : "current-password"; say("gMsg", "");
+  }
+  $("tabIn").onclick = () => mode(false); $("tabNew").onclick = () => mode(true);
+
+  const ERR = {
+    "auth/email-already-in-use": "This email already has a login. Choose Sign in, or use \"I forgot my password\" there.",
+    "auth/invalid-email": "That email address does not look right.",
+    "auth/weak-password": "Choose a longer password, at least 8 characters.",
+    "auth/password-does-not-meet-requirements": "Choose a stronger password with letters and numbers.",
+    "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
+    "auth/network-request-failed": "No connection. Check your internet and try again.",
+    "auth/operation-not-allowed": "New logins are not open yet. Please write to info@seacare.or.tz.",
+    "auth/admin-restricted-operation": "New logins are not open yet. Please write to info@seacare.or.tz."
+  };
+  async function sendVerify(u) {
+    try { await A.sendEmailVerification(u, { url: "https://seacare.or.tz/community" }); }
+    catch (e) { if (/continue-ur/.test(e.code || "")) await A.sendEmailVerification(u); else throw e; }
+  }
+  $("gForm").onsubmit = async e => {
+    e.preventDefault();
+    const em = $("gEmail").value.trim().toLowerCase(), pw = $("gPass").value;
+    if (!em || !pw) return say("gMsg", "Fill in your email and password.", "err");
+    if (isNew && pw.length < 8) return say("gMsg", ERR["auth/weak-password"], "err");
+    $("gBtn").disabled = true; say("gMsg", isNew ? "Creating your login..." : "Signing in...");
+    try {
+      if (isNew) { const c = await A.createUserWithEmailAndPassword(auth, em, pw); await sendVerify(c.user).catch(() => say("vMsg", "The email could not be sent. Press Send it again.", "err")); }
+      else await A.signInWithEmailAndPassword(auth, em, pw);
+      $("gPass").value = ""; say("gMsg", "");
+    } catch (x) { say("gMsg", ERR[x.code] || (isNew ? "The login could not be created. Please try again." : "Wrong email or password. If this is your first visit, choose First time here."), "err"); }
+    $("gBtn").disabled = false;
+  };
+  $("gForgot").onclick = async () => {
+    const em = $("gEmail").value.trim().toLowerCase();
+    if (!em) return say("gMsg", "Type your email above first.", "err");
+    try { await A.sendPasswordResetEmail(auth, em); } catch (x) { if (/network|too-many|invalid-email/.test(x.code || "")) return say("gMsg", ERR[x.code], "err"); }
+    say("gMsg", "If that email has a login, a link to set a new password is on its way.", "ok");
+  };
+  document.querySelectorAll("[data-out]").forEach(b => b.onclick = () => A.signOut(auth));
+  $("vAgain").onclick = async () => { try { await sendVerify(auth.currentUser); say("vMsg", "Sent. It can take a few minutes to arrive.", "ok"); } catch (x) { say("vMsg", ERR[x.code] || "It could not be sent. Try again shortly.", "err"); } };
+  async function checkVerified(quiet) {
+    const u = auth.currentUser; if (!u) return;
+    try {
+      await u.reload();
+      if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); return enter(auth.currentUser); }
+      if (!quiet) say("vMsg", "Not confirmed yet. Open the link in the email first.", "err");
+    } catch { if (!quiet) say("vMsg", ERR["auth/network-request-failed"], "err"); }
+  }
+  $("vDone").onclick = () => checkVerified(false);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("verify").classList.contains("hidden")) checkVerified(true); });
+
+  // ---------- Who is this? ----------
+  let me = null, room = null, stops = [], roomStop = null;
+  function leave() { stops.forEach(f => f()); stops = []; roomStop?.(); roomStop = null; me = null; room = null; $("list").replaceChildren(); $("cText").value = ""; setReply(null); document.title = TITLE; }
+  const TITLE = document.title;
+  A.onAuthStateChanged(auth, u => { leave(); u ? enter(u) : show("gate"); });
+
+  async function enter(u) {
+    const email = (u.email || "").toLowerCase(), admin = ADMINS.includes(email);
+    if (!admin && !u.emailVerified) { $("vEmail").textContent = email; return show("verify"); }
+    leave(); show("loading");
+    try {
+      const s = await F.getDoc(F.doc(db, "chatCards", email)).catch(x => { if (x.code === "permission-denied") return null; throw x; });
+      if (auth.currentUser?.uid !== u.uid) return;
+      const c = s?.exists() ? s.data() : null;
+      if (!c && !admin) { $("dEmail").textContent = email; return show("denied"); }
+      me = { uid: u.uid, admin, name: c?.name || "SEACARE Team", memberNo: c?.memberNo || "", role: c?.role || "", blocked: false };
+    } catch (e) { console.warn(e); return show("failed"); }
+    $("whoami").textContent = [me.name, me.memberNo].filter(Boolean).join(", ");
+    $("modBox").classList.toggle("hidden", !admin); $("blkBox").classList.toggle("hidden", !admin);
+    drawRooms(); show("chat");
+    openRoom(ROOMS.find(r => r.id === location.hash.slice(1)) || ROOMS[0]);
+    watchOthers(); admin ? watchMod() : watchBlock();
+  }
+  const lost = e => { console.warn(e); if (e.code === "permission-denied" && me && !me.admin) { $("dEmail").textContent = auth.currentUser?.email || ""; leave(); show("denied"); } else if (me) note("The connection to the chat was lost. Reload the page to continue."); };
+
+  // ---------- Rooms ----------
+  const msgs = id => F.collection(db, "chatRooms", id, "messages");
+  const seenKey = id => `seacare-chat-${me.uid}-${id}`;
+  const unread = new Set();
+  function drawRooms() {
+    $("rooms").replaceChildren(...ROOMS.map(r => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.room = r.id; b.textContent = r.name;
+      b.setAttribute("aria-current", r === room); if (unread.has(r.id)) { const i = document.createElement("i"); i.setAttribute("role", "img"); i.setAttribute("aria-label", "New messages"); b.appendChild(i); }
+      b.onclick = () => openRoom(r); return b;
+    }));
+    document.title = (unread.size ? "New messages | " : "") + TITLE;
+  }
+  // One small listener per room shows which rooms have something new
+  function watchOthers() {
+    unread.clear();
+    ROOMS.forEach(r => stops.push(F.onSnapshot(F.query(msgs(r.id), F.orderBy("createdAt", "desc"), F.limit(1)), s => {
+      if (!me) return; const d = s.docs[0]?.data({ serverTimestamps: "estimate" }); if (!d) { unread.delete(r.id); return drawRooms(); }
+      const t = d.createdAt.toMillis();
+      if ((r === room && !document.hidden) || d.uid === me.uid) { store.set(seenKey(r.id), t); unread.delete(r.id); }
+      else if (t > +(store.get(seenKey(r.id)) || 0)) unread.add(r.id); else unread.delete(r.id);
+      drawRooms();
+    }, lost)));
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && me && room) { store.set(seenKey(room.id), Date.now()); unread.delete(room.id); drawRooms(); } });
+
+  let size = PAGE, rows = [];
+  function openRoom(r) {
+    if (r === room) return;
+    room = r; size = PAGE; rows = []; setReply(null); note(""); history.replaceState(null, "", "#" + r.id);
+    store.set(seenKey(r.id), Date.now()); unread.delete(r.id); drawRooms();
+    document.querySelector(`[data-room="${r.id}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    $("rName").textContent = r.name; $("rAbout").textContent = r.about; composer(); listen(true);
+  }
+  function composer() {
+    const why = me.blocked ? "You cannot post at the moment. Write to info@seacare.or.tz if you have questions." : room.staffOnly && !me.admin ? "Only the SEACARE team posts here. You can like announcements and talk about them in General." : "";
+    $("cForm").classList.toggle("hidden", !!why); $("cNote").classList.toggle("hidden", !why); $("cNote").textContent = why;
+  }
+  function listen(first) {
+    roomStop?.(); let fresh = first; const r = room;
+    if (first) empty("Loading messages...");
+    roomStop = F.onSnapshot(F.query(msgs(r.id), F.orderBy("createdAt", "desc"), F.limit(size)), s => {
+      if (r !== room) return;
+      const L = $("list"), near = L.scrollHeight - L.scrollTop - L.clientHeight < 120, fromEnd = L.scrollHeight - L.scrollTop, n = rows.length, last = rows.at(-1)?.id;
+      rows = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).reverse();
+      draw();
+      const mineNew = rows.at(-1)?.id !== last && rows.at(-1)?.uid === me.uid;
+      if (fresh || near || mineNew) L.scrollTop = L.scrollHeight; else if (rows.length > n && rows.at(-1)?.id === last) L.scrollTop = L.scrollHeight - fromEnd;
+      fresh = false;
+    }, lost);
+  }
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const empty = t => $("list").replaceChildren(mk("p", "empty", t));
+  function linkify(el, text) {
+    let i = 0; for (const m of text.matchAll(/https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]']/g)) {
+      el.append(text.slice(i, m.index)); const a = mk("a", "", m[0]); a.href = m[0]; a.target = "_blank"; a.rel = "noopener nofollow ugc"; el.append(a); i = m.index + m[0].length;
+    } el.append(text.slice(i));
+  }
+  const dayName = d => { const t = new Date(), y = new Date(); y.setDate(y.getDate() - 1); return d.toDateString() === t.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+  function draw() {
+    if (!rows.length) return empty(room.staffOnly ? "No announcements yet." : "No messages yet. Write the first one.");
+    const out = []; let day = "";
+    if (rows.length >= size) { const b = mk("button", "lnk older", "Show older messages"); b.onclick = () => { size += PAGE; listen(false); }; out.push(b); }
+    for (const m of rows) {
+      const d = m.createdAt.toDate(), dn = dayName(d); if (dn !== day) { out.push(mk("div", "day", dn)); day = dn; }
+      const el = mk("article", "m" + (m.staff ? " staff" : m.uid === me.uid ? " mine" : "")), h = mk("div", "mh");
+      h.append(mk("b", "", m.name)); if (m.staff) h.append(mk("span", "tag", "SEACARE team"));
+      const sub = [m.role, m.memberNo].filter(Boolean).join(", "); if (sub) h.append(mk("span", "", sub));
+      h.append(mk("time", "", d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }))); el.append(h);
+      if (m.reply) { const q = mk("div", "q"); const o = rows.find(x => x.id === m.reply.id); q.append(mk("b", "", m.reply.name), o ? (o.text.length > 160 ? o.text.slice(0, 160) + "..." : o.text) : "Earlier message"); el.append(q); }
+      const t = mk("p", "mt"); linkify(t, m.text); el.append(t);
+      const a = mk("div", "ma"), likes = m.likes || [], on = likes.includes(me.uid);
+      const act = (label, fn, cls) => { const b = mk("button", cls, label); b.type = "button"; b.onclick = fn; a.append(b); return b; };
+      const lb = act((on ? "Liked" : "Like") + (likes.length ? ` (${likes.length})` : ""), () => like(m, on), on ? "on" : ""); lb.setAttribute("aria-pressed", on);
+      if (!me.blocked && (!room.staffOnly || me.admin)) act("Reply", () => { setReply(m); $("cText").focus(); });
+      if (m.uid !== me.uid && !me.admin) act("Report", () => report(m));
+      if (m.uid === me.uid || me.admin) act("Delete", () => del(m));
+      if (me.admin && m.uid !== me.uid && !m.staff) act("Block", () => block(m.uid, m.name));
+      el.append(a); out.push(el);
+    }
+    $("list").replaceChildren(...out);
+  }
+
+  // ---------- Writing ----------
+  let replyTo = null;
+  const note = t => { $("cMsg").textContent = t; $("cMsg").classList.toggle("hidden", !t); };
+  function setReply(m) { replyTo = m; $("replyBar").classList.toggle("hidden", !m); $("replyTxt").textContent = m ? `Replying to ${m.name}: ${m.text}` : ""; }
+  $("replyX").onclick = () => setReply(null);
+  const grow = () => { const t = $("cText"); t.style.height = "50px"; t.style.height = Math.min(150, t.scrollHeight + 2) + "px"; };
+  $("cText").oninput = grow;
+  // Computer: Enter sends, Shift+Enter makes a new line. Phone: Enter makes a new line, use the Send button.
+  $("cText").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover:hover) and (pointer:fine)").matches) { e.preventDefault(); $("cForm").requestSubmit(); } };
+  $("cForm").onsubmit = async e => {
+    e.preventDefault(); const text = $("cText").value.trim(); if (!text || $("cBtn").disabled) return;
+    if (!navigator.onLine) return note("You are offline. Your message is still here, send it when you are connected.");
+    const d = { uid: me.uid, name: me.name, memberNo: me.memberNo, role: me.role, staff: me.admin, text, likes: [], createdAt: F.serverTimestamp() };
+    if (replyTo) d.reply = { id: replyTo.id, name: replyTo.name };
+    const was = replyTo; note(""); $("cBtn").disabled = true; $("cText").value = ""; setReply(null); grow();
+    try { await F.addDoc(msgs(room.id), d); }
+    catch (x) { if (!$("cText").value) $("cText").value = text; setReply(was); grow(); note(x.code === "permission-denied" ? "This message was not accepted. Reload the page and try again, or write to info@seacare.or.tz." : "Not sent. Check your connection and try again."); }
+    $("cBtn").disabled = false;
+  };
+  const ref = m => F.doc(db, "chatRooms", room.id, "messages", m.id);
+  const tryIt = async (f, t) => { try { note(""); await f(); return true; } catch (x) { console.warn(x); note(t); return false; } };
+  const like = (m, on) => tryIt(() => F.updateDoc(ref(m), { likes: on ? F.arrayRemove(me.uid) : F.arrayUnion(me.uid) }), "Your like was not saved. Try again.");
+  const del = m => confirm("Delete this message for everyone?") && tryIt(() => F.deleteDoc(ref(m)), "The message could not be deleted. Try again.");
+  async function report(m) {
+    const why = prompt("What is wrong with this message? The SEACARE team will read your report.", ""); if (why === null) return;
+    if (await tryIt(() => F.setDoc(F.doc(db, "chatReports", `${m.id}_${me.uid}`), { room: room.id, msgId: m.id, authorUid: m.uid, author: m.name, text: m.text, by: me.name, byUid: me.uid, reason: why.trim().slice(0, 500), createdAt: F.serverTimestamp() }),
+      "The report was not sent. You may already have reported this message.")) alert("Thank you. The SEACARE team will look at it.");
+  }
+
+  // ---------- SEACARE team tools ----------
+  const block = (uid, name) => confirm(`Stop ${name} from posting? They can still read the chat. You can undo this below the chat.`) && tryIt(() => F.setDoc(F.doc(db, "chatBlocks", uid), { name, by: auth.currentUser.email, at: F.serverTimestamp() }), "The member could not be blocked. Try again.");
+  const watchBlock = () => stops.push(F.onSnapshot(F.doc(db, "chatBlocks", me.uid), s => { if (me) { me.blocked = s.exists(); composer(); if (rows.length) draw(); } }, () => {}));
+  function watchMod() {
+    stops.push(F.onSnapshot(F.query(F.collection(db, "chatReports"), F.orderBy("createdAt", "desc"), F.limit(50)), s => {
+      $("repN").textContent = s.size; if (s.size) $("modBox").open = true;
+      $("repList").replaceChildren(...(s.size ? s.docs.map(x => {
+        const r = x.data(), el = mk("div", "rep"); el.append(mk("b", "", `${r.author} in ${ROOMS.find(q => q.id === r.room)?.name || r.room}`), mk("p", "", r.text), mk("p", "hint", `Reported by ${r.by}${r.reason ? ": " + r.reason : ""}`));
+        const b = (t, f) => { const k = mk("button", "lnk", t); k.onclick = f; el.append(k); };
+        b("Delete message", () => confirm("Delete this message for everyone?") && tryIt(async () => { await F.deleteDoc(F.doc(db, "chatRooms", r.room, "messages", r.msgId)); await F.deleteDoc(x.ref); }, "The message could not be deleted."));
+        b("Block member", () => block(r.authorUid, r.author)); b("Dismiss report", () => tryIt(() => F.deleteDoc(x.ref), "The report could not be dismissed.")); return el;
+      }) : [mk("p", "", "No reports waiting.")]));
+    }, e => console.warn(e)));
+    stops.push(F.onSnapshot(F.collection(db, "chatBlocks"), s => {
+      $("blkN").textContent = s.size;
+      $("blkList").replaceChildren(...(s.size ? s.docs.map(x => { const el = mk("div", "rep"), k = mk("button", "lnk", "Allow posting again"); el.append(mk("p", "", x.data().name), k); k.onclick = () => tryIt(() => F.deleteDoc(x.ref), "That did not work. Try again."); return el; }) : [mk("p", "", "Nobody is blocked.")]));
+    }, e => console.warn(e)));
+  }
+</script>
+</body>
+</html>

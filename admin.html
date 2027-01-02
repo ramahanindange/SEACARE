@@ -2006,6 +2006,22 @@
     const byType = Object.fromEntries(TYPES.map(t => [t, 0]));
     snap.forEach(d => { const t = d.data().membershipType; if (t in byType) byType[t]++; });
     await setDoc(doc(db, "stats", "members"), { count: snap.size, byType, updatedAt: serverTimestamp() }, { merge: true });
+    await syncChatCards(snap).catch(e => console.warn("Chat list not updated:", e.message));
+  }
+
+  // Members' chat: keep the list of people who may enter in step with the approved members.
+  // A card holds only what other members may see: name, member number and role.
+  async function syncChatCards(snap) {
+    const have = new Map((await getDocs(collection(db, "chatCards"))).docs.map(d => [d.id, d.data()])), jobs = [];
+    snap.forEach(d => {
+      const a = d.data(), email = String(a.email || "").trim().toLowerCase(); if (!email) return;
+      const c = { appId: d.id, name: a.fullName || "", memberNo: a.memberNo || "", role: a.role || "" }, old = have.get(email);
+      have.delete(email);
+      if (!old || Object.keys(c).some(k => c[k] !== old[k])) jobs.push(setDoc(doc(db, "chatCards", email), c));
+    });
+    if (ROLE === "admin") have.forEach((_, email) => jobs.push(deleteDoc(doc(db, "chatCards", email))));
+    const bad = (await Promise.allSettled(jobs)).filter(r => r.status === "rejected");
+    if (bad.length) console.warn("Chat cards not saved:", bad.length, bad[0].reason?.message);
   }
 
   const setStatus = (a, status) => updateDoc(doc(db, "applications", a.id),
