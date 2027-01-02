@@ -127,13 +127,18 @@
     .m:hover .ma,.ma:focus-within{opacity:1;pointer-events:auto}
   }
   .jump{position:absolute;left:50%;transform:translateX(-50%);bottom:100px;z-index:3;padding:11px 18px;font-size:17px;box-shadow:0 4px 12px rgba(11,37,69,.3)}
-  .comp{border-top:1px solid var(--line);padding:16px 28px 14px;flex:none}
+  .comp{position:relative;border-top:1px solid var(--line);padding:16px 28px 14px;flex:none}
   .comp form{display:flex;align-items:flex-end}
   .comp textarea{resize:none;height:54px;max-height:160px;padding:14px;border-right:0}
   .comp .btn{height:54px;flex:none;display:flex;align-items:center;gap:9px;padding:0 22px}
   .comp .btn svg{width:18px;height:18px;fill:currentColor}
   .add{flex:none;width:54px;height:54px;border:1px solid #98a5b3;border-right:0;background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--navy);padding:0}
   .add:hover{background:#e0eaf3}.add svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .emo{position:absolute;left:28px;right:28px;bottom:calc(100% - 8px);max-width:430px;max-height:290px;overflow:auto;background:#fff;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(11,37,69,.22);padding:12px 14px 14px;z-index:4}
+  .emo b{display:block;font:600 17px/1 var(--hd);color:var(--navy);margin:10px 0 4px}.emo b:first-child{margin-top:0}
+  .emo div{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}
+  .emo button{border:0;background:none;height:42px;padding:0;font-size:25px;line-height:1;cursor:pointer}.emo button:hover{background:#e0eaf3}
+  .mt.big{font-size:38px;line-height:1.25}
   .pick{display:flex;gap:14px;align-items:center;background:var(--soft);padding:10px 12px;margin-bottom:8px;font-size:15px;line-height:1.4}
   .pick img{width:64px;height:64px;object-fit:cover;flex:none}.pick div{flex:1;min-width:0}.pick b,.pick span{display:block;overflow-wrap:anywhere}.pick span{color:var(--muted)}
   .ph{display:block;border:0;padding:0;margin:6px 0 3px;background:var(--soft);cursor:zoom-in;max-width:100%}
@@ -179,7 +184,8 @@
     .m{grid-template-columns:38px minmax(0,1fr);gap:0 12px;padding-left:16px;padding-right:16px}
     .m .av{width:38px;height:38px;font-size:18px}
     .comp{padding:10px 16px 12px}
-    .comp .btn{padding:0 18px}.comp .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .emo{left:16px;right:16px;max-width:none}.add{width:46px}.comp textarea{padding-left:11px;padding-right:8px}
+    .comp .btn{padding:0 16px}.comp .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     .dl{padding:24px 20px 22px}
   }
   @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -261,7 +267,8 @@
       <div class="comp">
         <div class="reply hidden" id="replyBar"><span id="replyTxt"></span><button class="lnk" type="button" id="replyX">Cancel reply</button></div>
         <div class="pick hidden" id="pickBar"><img id="pickImg" alt=""><div><b id="pickName"></b><span id="pickHint"></span></div><button class="lnk" type="button" id="pickX">Remove</button></div>
-        <form id="cForm"><input type="file" id="cFile" class="hidden" accept="image/jpeg,image/png,image/webp"><button type="button" class="add" id="cAdd" aria-label="Add a photo" title="Add a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5L9 4.500h6L16.500 7H20v12.500H4z"/><circle cx="12" cy="13" r="3.800"/></svg></button><textarea id="cText" maxlength="2000" rows="1" aria-label="Write a message"></textarea><button class="btn" id="cBtn"><span>Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l13 2-13 2z"/></svg></button></form>
+        <div class="emo hidden" id="emoBox" role="group" aria-label="Emojis"></div>
+        <form id="cForm"><input type="file" id="cFile" class="hidden" accept="image/jpeg,image/png,image/webp"><button type="button" class="add" id="cAdd" aria-label="Add a photo" title="Add a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5L9 4.500h6L16.500 7H20v12.500H4z"/><circle cx="12" cy="13" r="3.800"/></svg></button><button type="button" class="add" id="cEmo" aria-label="Add an emoji" title="Add an emoji" aria-expanded="false" aria-controls="emoBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.200c1 1.600 2.400 2.300 4 2.300s3-.7 4-2.300M9 9.300v.8M15 9.300v.8" stroke-linecap="round"/></svg></button><textarea id="cText" maxlength="2000" rows="1" aria-label="Write a message"></textarea><button class="btn" id="cBtn"><span>Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l13 2-13 2z"/></svg></button></form>
         <div class="foot" id="cFoot"><span class="kb">Enter sends. Shift + Enter starts a new line.</span><span id="cLeft"></span></div>
         <p class="hint hidden" id="cNote" style="margin:0"></p>
         <p class="msg err hidden" id="cMsg" role="alert"></p>
@@ -284,6 +291,6 @@
 
 <seacare-footer></seacare-footer>
 
-<script type="module" src="community.js?v=2"></script>
+<script type="module" src="community.js?v=3"></script>
 </body>
 </html>

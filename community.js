@@ -166,12 +166,12 @@ function openRoom(r) {
   room = r; size = PAGE; rows = []; setReply(null); setPick(null); note(""); history.replaceState(null, "", "#" + r.id);
   seenAt = +(store.get(seenKey(r.id)) || 0); store.set(seenKey(r.id), Date.now()); unread.delete(r.id); drawRooms();
   const tab = document.querySelector(`[data-room="${r.id}"]`), bar = $("rooms"); bar.scrollLeft = tab.offsetLeft - bar.offsetLeft - 40; $("jump").classList.add("hidden");
-  $("phead").style.backgroundImage = `url(img/chat/${r.id}.jpg)`; $("cText").placeholder = r.staffOnly ? "Write an announcement" : `Write to ${r.name}`;
+  $("phead").style.backgroundImage = `url(img/chat/${r.id}.jpg)`; $("cText").placeholder = "Write a message";
   $("rName").textContent = r.name; $("rAbout").textContent = r.about; composer(); listen(true);
 }
 function composer() {
   const why = me.blocked ? "You cannot post at the moment. Write to info@seacare.or.tz if you have questions." : room.staffOnly && !me.admin ? "Only the SEACARE team posts here. You can like announcements and talk about them in General." : "";
-  $("cForm").classList.toggle("hidden", !!why); if (why) setPick(null); if (me.admin) { $("cFile").accept = "image/jpeg,image/png,image/webp,application/pdf"; $("cAdd").title = "Add a photo or PDF"; $("cAdd").setAttribute("aria-label", "Add a photo or PDF"); } $("cFoot").classList.toggle("hidden", !!why); $("cNote").classList.toggle("hidden", !why); $("cNote").textContent = why;
+  $("cForm").classList.toggle("hidden", !!why); if (why) { setPick(null); emoOpen(false); } if (me.admin) { $("cFile").accept = "image/jpeg,image/png,image/webp,application/pdf"; $("cAdd").title = "Add a photo or PDF"; $("cAdd").setAttribute("aria-label", "Add a photo or PDF"); } $("cFoot").classList.toggle("hidden", !!why); $("cNote").classList.toggle("hidden", !why); $("cNote").textContent = why;
 }
 function listen(first) {
   roomStop?.(); let fresh = first; const r = room;
@@ -194,6 +194,25 @@ function avatar(name, key, staff) {
   const w = name.trim().split(/\s+/); a.textContent = ((w[0]?.[0] || "") + (w.length > 1 ? w.at(-1)[0] : "")).toUpperCase();
   a.style.background = COLOURS[[...(key || name)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % COLOURS.length]; return a;
 }
+// ---------- Emojis ----------
+const EMOJIS = {
+  "Smileys": "😀 😃 😄 😁 😂 🤣 😊 😇 🙂 😉 😍 🥰 😋 😎 🤓 🤔 😮 😢 😭 😴 🤒 😅 🥳 🤩",
+  "Hands and hearts": "👍 👎 👏 🙌 🙏 🤝 💪 👋 ✌️ 👌 🤞 ✋ ❤️ 🧡 💛 💚 💙 💜 💯 🎉 🔥 ⭐ ✅ ❌",
+  "Ocean and nature": "🌊 🐠 🐟 🐡 🦈 🐬 🐳 🐋 🐢 🐙 🦑 🦀 🦞 🦐 🐚 🪸 🌱 🌿 🌴 🌳 🌍 ☀️ 🌧️ 🌈",
+  "Fieldwork": "🤿 ⛵ 🚤 🛶 🎣 🏖️ 🏝️ 🧤 🗑️ ♻️ 🔬 🧪 📸 🎥 📍 🗺️ 📅 ⏰ 📝 📚 🎓 💡 📢 🇹🇿"
+};
+const ONLY_EMOJI = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|\u200d|\ufe0f|\s)+$/u;
+const emoOpen = on => { $("emoBox").classList.toggle("hidden", !on); $("cEmo").setAttribute("aria-expanded", on); };
+Object.entries(EMOJIS).forEach(([t, l]) => { const d = document.createElement("div"), b = document.createElement("b"); b.textContent = t; l.split(" ").forEach(x => { const k = document.createElement("button"); k.type = "button"; k.textContent = x; d.append(k); }); $("emoBox").append(b, d); });
+$("cEmo").onclick = () => emoOpen($("emoBox").classList.contains("hidden"));
+$("emoBox").onclick = e => {
+  const k = e.target.closest("button"); if (!k) return; const t = $("cText"), i = t.selectionStart, j = t.selectionEnd;
+  if (t.value.length + k.textContent.length > 2000) return; t.setRangeText(k.textContent, i, j, "end"); grow();
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches) t.focus();   // on phones the keyboard stays closed while choosing
+};
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#emoBox,#cEmo")) emoOpen(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("emoBox").classList.contains("hidden")) { emoOpen(false); $("cText").focus(); } });
+
 // ---------- Photos and documents ----------
 const mb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = no; r.readAsDataURL(blob); });
@@ -272,7 +291,7 @@ function draw() {
       const sub = [m.role, m.memberNo].filter(Boolean).join(", "); if (sub) h.append(mk("span", "", sub)); h.append(mk("time", "", clock)); body.append(h);
     }
     if (m.reply) { const o = rows.find(x => x.id === m.reply.id), q = mk("button", "q"); q.type = "button"; q.append(mk("b", "", m.reply.name), o ? brief(o) : "Earlier message"); q.onclick = () => goTo(m.reply.id); body.append(q); }
-    if (m.text) { const t = mk("p", "mt"); linkify(t, m.text); body.append(t); }
+    if (m.text) { const t = mk("p", "mt" + (m.text.length <= 24 && ONLY_EMOJI.test(m.text) ? " big" : "")); linkify(t, m.text); body.append(t); }
     if (m.file) body.append(fileView(m));
     const a = mk("div", "ma"), likes = m.likes || [], on = likes.includes(me.uid);
     if (likes.length) { const k = mk("button", "lk" + (on ? " on" : "")); k.type = "button"; k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.4 4.8 4.8 0 0 1 21 8.8C21 15 12 20.5 12 20.5z"/></svg>'; k.append(likes.length); k.setAttribute("aria-label", `${likes.length} like${likes.length === 1 ? "" : "s"}`); k.onclick = () => like(m, on); body.append(k); }
@@ -306,7 +325,7 @@ $("cForm").onsubmit = async e => {
   const d = { uid: me.uid, name: me.name, memberNo: me.memberNo, role: me.role, staff: me.admin, text, likes: [], createdAt: F.serverTimestamp() };
   if (replyTo) d.reply = { id: replyTo.id, name: replyTo.name };
   const was = replyTo, p = picked; if (p) d.file = p.kind === "pdf" ? { kind: "pdf", name: p.name, size: p.size } : { kind: "photo", w: p.w, h: p.h, size: p.size, thumb: p.thumb };
-  note(""); $("cBtn").disabled = true; $("cText").value = ""; setReply(null); setPick(null); grow(); if (p) $("cBtn").firstChild.textContent = "Sending";
+  note(""); $("cBtn").disabled = true; $("cText").value = ""; setReply(null); setPick(null); emoOpen(false); grow(); if (p) $("cBtn").firstChild.textContent = "Sending";
   try {
     // The pace record lets the database refuse more than one message every 2 seconds from the same member
     const b = F.writeBatch(db), r = F.doc(msgs(room.id)); b.set(r, d);
