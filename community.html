@@ -8,13 +8,13 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEACARE Members' Chat | Sign in</title>
-<meta name="description" content="Sign in to the SEACARE members' chat in Tanzania. Approved members share ideas, ask questions and plan mangrove, reef and coastal community activities together.">
+<title>SEACARE Members' Chat | Log in</title>
+<meta name="description" content="Log in to the SEACARE members' chat in Tanzania. Approved members share ideas, ask questions and plan mangrove, reef and coastal community activities together.">
 <link rel="canonical" href="https://seacare.or.tz/community">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SEACARE">
 <meta property="og:title" content="SEACARE Members' Chat">
-<meta property="og:description" content="Sign in to the SEACARE members' chat in Tanzania. Approved members share ideas, ask questions and plan mangrove, reef and coastal community activities together.">
+<meta property="og:description" content="Log in to the SEACARE members' chat in Tanzania. Approved members share ideas, ask questions and plan mangrove, reef and coastal community activities together.">
 <meta property="og:url" content="https://seacare.or.tz/community">
 <meta property="og:image" content="https://seacare.or.tz/img/share-seacare-white.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -49,9 +49,7 @@
   .hero p{margin:16px 0 0;font-size:19px;max-width:32em}
   .side{display:flex;flex-direction:column;justify-content:center;padding:48px max(20px,calc((100vw - 1200px)/2 + 24px)) 48px 64px}
   .side>div{width:100%;max-width:440px}
-  .seg{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 0 0 1px var(--navy);margin-bottom:10px}
-  .seg button{border:0;background:none;padding:15px 8px;font:700 20px/1 var(--hd);color:var(--navy);cursor:pointer}
-  .seg button[aria-selected=true]{background:var(--navy);color:#fff}
+  .code{display:flex}.code input{border-right:0;min-width:0}.code button{flex:none;width:76px;border:1px solid #98a5b3;background:var(--soft);color:var(--navy);font-weight:700;cursor:pointer}
   label{display:block;font-weight:700;color:var(--navy);margin:20px 0 6px}
   input,textarea{width:100%;padding:13px 14px;border:1px solid #98a5b3;font:17px/1.45 Lato,sans-serif;color:var(--ink);border-radius:0;background:#fff}
   input:focus,textarea:focus{outline:3px solid rgba(5,140,235,.28);outline-offset:0;border-color:var(--blue)}
@@ -185,37 +183,34 @@
     <div id="loading"><p>Opening the members' chat...</p></div>
 
     <div id="gate" class="hidden">
-      <div class="seg" role="tablist" aria-label="Sign in or create a login">
-        <button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button>
-        <button type="button" role="tab" id="tabNew" aria-selected="false">First time here</button>
-      </div>
+      <h2>Member login</h2>
       <form id="gForm" novalidate>
-        <label for="gEmail">Email</label>
-        <input id="gEmail" type="email" autocomplete="email" maxlength="160" aria-describedby="gEmailHint">
-        <p class="hint" id="gEmailHint">Use the email address on your SEACARE membership.</p>
-        <label for="gPass">Password</label>
-        <input id="gPass" type="password" autocomplete="current-password" maxlength="100">
-        <p class="hint hidden" id="gNewHint">Choose a new password with at least 8 characters. We will email you a link to confirm the address is yours.</p>
-        <button class="btn" id="gBtn">Sign in</button>
+        <label for="gEmail">Approved email</label>
+        <input id="gEmail" type="email" autocomplete="username" maxlength="160" aria-describedby="gEmailHint">
+        <p class="hint" id="gEmailHint">The email address on your SEACARE membership.</p>
+        <label for="gPass">Login code</label>
+        <div class="code"><input id="gPass" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="100" aria-describedby="gPassHint"><button type="button" id="gShow" aria-pressed="false">Show</button></div>
+        <p class="hint" id="gPassHint">The private code SEACARE sent you. It looks like <span style="white-space:nowrap">SC-0000-XXXXXX</span>.</p>
+        <button class="btn" id="gBtn">Log in</button>
         <p class="msg" id="gMsg" role="status"></p>
-        <button type="button" class="lnk" id="gForgot" style="margin-top:10px">I forgot my password</button>
       </form>
-      <p class="join">Not a member yet? <a href="members">Apply for membership</a></p>
+      <p class="join">Lost your code, or never got one? Write to <a href="mailto:info@seacare.or.tz?subject=My%20chat%20login%20code">info@seacare.or.tz</a> from your membership email and we will send you a new one.</p>
+      <p style="margin:10px 0 0">Not a member yet? <a href="members">Apply for membership</a></p>
     </div>
 
     <div id="verify" class="hidden">
       <h2>Confirm your email</h2>
-      <p>We sent a link to <b id="vEmail"></b>. Open it, then come back to this page. If you cannot find the email, look in your spam folder.</p>
-      <div class="acts"><button class="btn" id="vDone">I have confirmed it</button><button class="btn plain" id="vAgain">Send it again</button></div>
+      <p>Press Send the link, open the email we send to <b id="vEmail"></b>, then come back to this page. If you cannot find it, look in your spam folder.</p>
+      <div class="acts"><button class="btn" id="vDone">I have confirmed it</button><button class="btn plain" id="vAgain">Send the link</button></div>
       <p class="msg" id="vMsg" role="status"></p>
-      <button class="lnk" data-out>Sign out</button>
+      <button class="lnk" data-out>Log out</button>
     </div>
 
     <div id="denied" class="hidden">
       <h2>This email has no active membership</h2>
       <p>The chat is open to approved SEACARE members. We could not match <b id="dEmail"></b> to one.</p>
-      <p>If you joined with a different email, sign out and use that one. If you were approved only recently, or you think this is a mistake, write to <a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a>.</p>
-      <div class="acts"><a class="btn" href="members">Apply for membership</a><button class="btn plain" data-out>Sign out</button></div>
+      <p>If you joined with a different email, log out and use that one. If you were approved only recently, or you think this is a mistake, write to <a href="mailto:info@seacare.or.tz">info@seacare.or.tz</a>.</p>
+      <div class="acts"><a class="btn" href="members">Apply for membership</a><button class="btn plain" data-out>Log out</button></div>
     </div>
 
     <div id="failed" class="hidden">
@@ -233,7 +228,7 @@
       <div class="bt"><h1>Members' chat</h1><p id="total"></p></div>
       <nav class="rooms" id="rooms" aria-label="Chat rooms"></nav>
       <div class="me"><div id="meAv"></div><div><b id="meName"></b><span id="whoami"></span></div></div>
-      <div class="tools"><button class="lnk hidden" id="modBtn">Moderation</button><button class="lnk" id="rulesBtn">Rules</button><button class="lnk" data-out>Sign out</button></div>
+      <div class="tools"><button class="lnk hidden" id="modBtn">Moderation</button><button class="lnk" id="rulesBtn">Rules</button><button class="lnk" data-out>Log out</button></div>
     </div>
     <section class="pane" aria-labelledby="rName">
       <div class="phead" id="phead"><h2 id="rName"></h2><p id="rAbout"></p></div>
@@ -285,6 +280,7 @@
     "Use Report on any message that worries you. The SEACARE team can remove messages and stop a member from posting."
   ];
   const ADMINS = ["info@seacare.or.tz", "kamiratiathumani@seacare.or.tz"];   // also set in the database rules
+  const STAFF = ["khansaahumoud@seacare.or.tz"];   // team members who use their own password instead of a code
   const PAGE = 40;
   // -----------------------------------------
 
@@ -310,47 +306,24 @@
   const say = (id, t, cls = "") => { $(id).className = "msg " + cls; $(id).textContent = t; };
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-  // ---------- Sign in ----------
-  let isNew = false;
-  function mode(n) {
-    isNew = n; $("tabIn").setAttribute("aria-selected", !n); $("tabNew").setAttribute("aria-selected", n);
-    $("gNewHint").classList.toggle("hidden", !n); $("gForgot").classList.toggle("hidden", n);
-    $("gBtn").textContent = n ? "Create my login" : "Sign in"; $("gPass").autocomplete = n ? "new-password" : "current-password"; say("gMsg", "");
-  }
-  $("tabIn").onclick = () => mode(false); $("tabNew").onclick = () => mode(true);
-
+  // ---------- Log in ----------
+  $("gShow").onclick = () => { const on = $("gPass").type === "password"; $("gPass").type = on ? "text" : "password"; $("gShow").textContent = on ? "Hide" : "Show"; $("gShow").setAttribute("aria-pressed", on); };
   const ERR = {
-    "auth/email-already-in-use": "This email already has a login. Choose Sign in, or use \"I forgot my password\" there.",
     "auth/invalid-email": "That email address does not look right.",
-    "auth/weak-password": "Choose a longer password, at least 8 characters.",
-    "auth/password-does-not-meet-requirements": "Choose a stronger password with letters and numbers.",
     "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
-    "auth/network-request-failed": "No connection. Check your internet and try again.",
-    "auth/operation-not-allowed": "New logins are not open yet. Please write to info@seacare.or.tz.",
-    "auth/admin-restricted-operation": "New logins are not open yet. Please write to info@seacare.or.tz."
+    "auth/network-request-failed": "No connection. Check your internet and try again."
   };
-  async function sendVerify(u) {
-    try { await A.sendEmailVerification(u, { url: "https://seacare.or.tz/community" }); }
-    catch (e) { if (/continue-ur/.test(e.code || "")) await A.sendEmailVerification(u); else throw e; }
-  }
+  const sendVerify = u => A.sendEmailVerification(u);
+  // Codes may be typed in small letters, with spaces or without the dashes
+  const tidy = c => { const m = c.replace(/[\s-]/g, "").toUpperCase().match(/^SC(\d{4,6})([A-HJKMNP-Z2-9]{6})$/); return m ? `SC-${m[1]}-${m[2]}` : c; };
   $("gForm").onsubmit = async e => {
     e.preventDefault();
-    const em = $("gEmail").value.trim().toLowerCase(), pw = $("gPass").value;
-    if (!em || !pw) return say("gMsg", "Fill in your email and password.", "err");
-    if (isNew && pw.length < 8) return say("gMsg", ERR["auth/weak-password"], "err");
-    $("gBtn").disabled = true; say("gMsg", isNew ? "Creating your login..." : "Signing in...");
-    try {
-      if (isNew) { const c = await A.createUserWithEmailAndPassword(auth, em, pw); await sendVerify(c.user).catch(() => say("vMsg", "The email could not be sent. Press Send it again.", "err")); }
-      else await A.signInWithEmailAndPassword(auth, em, pw);
-      $("gPass").value = ""; say("gMsg", "");
-    } catch (x) { say("gMsg", ERR[x.code] || (isNew ? "The login could not be created. Please try again." : "Wrong email or password. If this is your first visit, choose First time here."), "err"); }
+    const em = $("gEmail").value.trim().toLowerCase(), pw = $("gPass").value.trim();
+    if (!em || !pw) return say("gMsg", "Fill in your email and login code.", "err");
+    $("gBtn").disabled = true; say("gMsg", "Logging in...");
+    try { await A.signInWithEmailAndPassword(auth, em, tidy(pw)); $("gPass").value = ""; say("gMsg", ""); }
+    catch (x) { say("gMsg", ERR[x.code] || "The email and login code do not match. Use your membership email and the full code SEACARE sent you.", "err"); }
     $("gBtn").disabled = false;
-  };
-  $("gForgot").onclick = async () => {
-    const em = $("gEmail").value.trim().toLowerCase();
-    if (!em) return say("gMsg", "Type your email above first.", "err");
-    try { await A.sendPasswordResetEmail(auth, em); } catch (x) { if (/network|too-many|invalid-email/.test(x.code || "")) return say("gMsg", ERR[x.code], "err"); }
-    say("gMsg", "If that email has a login, a link to set a new password is on its way.", "ok");
   };
   document.querySelectorAll("[data-out]").forEach(b => b.onclick = () => A.signOut(auth));
   $("vAgain").onclick = async () => { try { await sendVerify(auth.currentUser); say("vMsg", "Sent. It can take a few minutes to arrive.", "ok"); } catch (x) { say("vMsg", ERR[x.code] || "It could not be sent. Try again shortly.", "err"); } };
@@ -373,7 +346,8 @@
 
   async function enter(u) {
     const email = (u.email || "").toLowerCase(), admin = ADMINS.includes(email);
-    if (!admin && !u.emailVerified) { $("vEmail").textContent = email; return show("verify"); }
+    // SEACARE staff who log in with their own password confirm their address once
+    if (!admin && !u.emailVerified && email.endsWith("@seacare.or.tz") && STAFF.includes(email)) { $("vEmail").textContent = email; return show("verify"); }
     leave(); show("loading");
     try {
       const s = await F.getDoc(F.doc(db, "chatCards", email)).catch(x => { if (x.code === "permission-denied") return null; throw x; });
