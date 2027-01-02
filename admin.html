@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://apis.google.com; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net https://www.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1050,7 +1050,7 @@
 
   $("loginBtn").onclick = async () => {
     $("loginErr").textContent = "";
-    try { await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPass").value); }
+    try { try { localStorage.setItem(IDLE_KEY, Date.now()); } catch {} await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPass").value); }
     catch { $("loginErr").textContent = "Wrong email or password."; }
   };
   $("adminPass").addEventListener("keydown", e => e.key === "Enter" && $("loginBtn").click());
@@ -1066,12 +1066,24 @@
   // Roles (the database rules enforce the same limits)
   const COORDINATORS = [];   // Kammy (kamiratiathumani@) became a full administrator in Dec 2026
   const REVIEWERS = ["khansaahumoud@seacare.or.tz"];
+  const ADMINS = ["info@seacare.or.tz", "kamiratiathumani@seacare.or.tz"];
   let ROLE = "admin";
+  // Log staff out after 1 hour without activity, also when the page is opened again later
+  const IDLE = 3600000, IDLE_KEY = "seacare-admin-active";
+  let lastTouch = 0;
+  const touch = () => { const n = Date.now(); if (n - lastTouch > 15000) { lastTouch = n; try { localStorage.setItem(IDLE_KEY, n); } catch {} } };
+  const idleTooLong = () => { let t = 0; try { t = +localStorage.getItem(IDLE_KEY) || 0; } catch {} return t > 0 && Date.now() - t > IDLE; };
+  ["pointerdown", "keydown", "scroll"].forEach(k => addEventListener(k, () => { if (auth.currentUser && !idleTooLong()) touch(); }, { passive: true, capture: true }));
+  const idleCheck = () => { if (auth.currentUser && !$("appView").classList.contains("hidden") && idleTooLong()) { $("loginErr").textContent = "You were logged out after 1 hour without activity. Please log in again."; signOut(auth); } };
+  setInterval(idleCheck, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) idleCheck(); });
   onAuthStateChanged(auth, async (user) => {
-    $("loginView").classList.toggle("hidden", !!user);
-    $("appView").classList.toggle("hidden", !user);
+    const em = (user?.email || "").toLowerCase(), staff = [...ADMINS, ...COORDINATORS, ...REVIEWERS].includes(em);
+    if (user && staff && idleTooLong()) { await signOut(auth); $("loginErr").textContent = "You were logged out after 1 hour without activity. Please log in again."; return; }
+    $("loginView").classList.toggle("hidden", staff);
+    $("appView").classList.toggle("hidden", !staff);
     if (!user) return;
-    const em = (user.email || "").toLowerCase();
+    if (!staff) { $("loginErr").textContent = `${user.email} is a member account. Log in here with a SEACARE staff account.`; return; }
+    touch();
     ROLE = COORDINATORS.includes(em) ? "coord" : REVIEWERS.includes(em) ? "reviewer" : "admin";
     document.body.classList.toggle("coord", ROLE === "coord");
     document.body.classList.toggle("reviewer", ROLE === "reviewer");
@@ -1789,7 +1801,7 @@
       const snap = await getDocs(col);
       const parts = snap.docs.filter(d => keep(d.id)).sort((x, y) => Number(x.id.split("_").pop()) - Number(y.id.split("_").pop())).map(d => d.data().data).join("");
       const bin = atob(parts), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: f.type || "application/octet-stream" }));
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
       const l = document.createElement("a"); l.href = url; l.download = fname.replace(/[\\/:*?"<>|]/g, "_"); l.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (e) { alert("Download failed: " + e.message); }
     btn.disabled = false; btn.innerHTML = label;
@@ -1978,7 +1990,7 @@
       const parts = snap.docs.sort((x, y) => Number(x.id) - Number(y.id)).map(d => d.data().data).join("");
       const bin = atob(parts), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: f.type }));
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
       const link = document.createElement("a");
       link.href = url; link.download = `${a.fullName} - ${f.label} - ${f.name}`.replace(/[\\/:*?"<>|]/g, "_");
       link.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -2427,8 +2439,8 @@
   // ---------- email composer ----------
   const BUILTIN = {
     blank: { name: "Blank message", subject: "Message from SEACARE", body: "Dear {first},\n\n\n\nKind regards,\nSEACARE" },
-    welcome: { name: "Welcome a new member", subject: "Welcome to SEACARE, {first}", body: "Dear {first},\n\nWelcome to SEACARE. Your membership is approved and your member number is {no}.\n\nYou can now join the members' chat.\nOpen: https://seacare.or.tz/community\n1. Choose Create account and enter this email address: {email}\n2. Create your own password.\n3. Press the confirmation link we email to you (check your spam folder too).\n\nEvery SEACARE member completes 5 SEACARE-authorised tasks. We will send you assignments by email or WhatsApp, each with a private link where you can send your work.\n\nWe are glad to have you with us.\n\nKind regards,\nSEACARE" },
-    chat: { name: "Invitation to the members' chat", subject: "Join the SEACARE members' chat", body: "Dear {first},\n\nThe SEACARE members' chat is open. It is where members share ideas, ask questions and plan field activities.\n\nOpen: https://seacare.or.tz/community\n1. Choose Create account and enter this email address: {email}\n2. Create your own password.\n3. Press the confirmation link we email to you (check your spam folder too).\n\nPlease use the email address above, because the chat is open only to approved members. Keep your password private. SEACARE will never ask you for it.\n\nKaribu,\nSEACARE" },
+    welcome: { name: "Welcome a new member", subject: "Welcome to SEACARE, {first}", body: "Dear {first},\n\nWelcome to SEACARE. Your membership is approved and your member number is {no}.\n\nYou can now join the members' chat.\nOpen: https://seacare.or.tz/community\n1. Choose Create account and enter this email address: {email}\n2. Create your own password (at least 10 characters, with a capital letter, a small letter and a number).\n3. Press the confirmation link we email to you (check your spam folder too).\n\nEvery SEACARE member completes 5 SEACARE-authorised tasks. We will send you assignments by email or WhatsApp, each with a private link where you can send your work.\n\nWe are glad to have you with us.\n\nKind regards,\nSEACARE" },
+    chat: { name: "Invitation to the members' chat", subject: "Join the SEACARE members' chat", body: "Dear {first},\n\nThe SEACARE members' chat is open. It is where members share ideas, ask questions and plan field activities.\n\nOpen: https://seacare.or.tz/community\n1. Choose Create account and enter this email address: {email}\n2. Create your own password (at least 10 characters, with a capital letter, a small letter and a number).\n3. Press the confirmation link we email to you (check your spam folder too).\n\nPlease use the email address above, because the chat is open only to approved members. Keep your password private. SEACARE will never ask you for it.\n\nKaribu,\nSEACARE" },
     reminder: { name: "Task reminder", subject: "Your SEACARE tasks: {tasks} of 5 done", body: "Dear {first},\n\nThis is a friendly reminder that every SEACARE member completes 5 SEACARE-authorised tasks. You have completed {tasks} so far, so {left} more are needed.\n\nPlease check the assignment links we have sent you, or reply to this email if you need help or would like to suggest an activity.\n\nKind regards,\nSEACARE" },
     warning: { name: "Formal warning (tasks)", subject: "SEACARE membership: tasks needed by {deadline}", body: "Dear {first},\n\nOur records show that you have completed {tasks} of the 5 SEACARE-authorised tasks required of every member (member number {no}).\n\nPlease complete the remaining {left} by {deadline}. Members who have not met this requirement by then may be disqualified, as set out in the membership terms you agreed to when you joined.\n\nIf something is preventing you from taking part, please reply to this email before the deadline so we can discuss it.\n\nKind regards,\nSEACARE Membership Coordination" },
     disqualified: { name: "Disqualification notice", subject: "Your SEACARE membership", body: "Dear {first},\n\nWe are writing to let you know that your SEACARE membership ({no}) has been suspended, because the requirement of 5 SEACARE-authorised tasks was not met ({tasks} completed).\n\nYou can be reinstated. Please reply to this email if you would like to return and complete the remaining tasks.\n\nKind regards,\nSEACARE Membership Coordination" },
