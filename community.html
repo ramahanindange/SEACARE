@@ -132,6 +132,16 @@
   .comp textarea{resize:none;height:54px;max-height:160px;padding:14px;border-right:0}
   .comp .btn{height:54px;flex:none;display:flex;align-items:center;gap:9px;padding:0 22px}
   .comp .btn svg{width:18px;height:18px;fill:currentColor}
+  .add{flex:none;width:54px;height:54px;border:1px solid #98a5b3;border-right:0;background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--navy);padding:0}
+  .add:hover{background:#e0eaf3}.add svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .pick{display:flex;gap:14px;align-items:center;background:var(--soft);padding:10px 12px;margin-bottom:8px;font-size:15px;line-height:1.4}
+  .pick img{width:64px;height:64px;object-fit:cover;flex:none}.pick div{flex:1;min-width:0}.pick b,.pick span{display:block;overflow-wrap:anywhere}.pick span{color:var(--muted)}
+  .ph{display:block;border:0;padding:0;margin:6px 0 3px;background:var(--soft);cursor:zoom-in;max-width:100%}
+  .ph img{display:block;max-width:100%;height:auto}
+  .pdf{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;padding:10px 14px;margin:6px 0 3px;text-align:left;cursor:pointer;max-width:100%}
+  .pdf:hover{border-color:var(--blue)}.pdf i{flex:none;font:700 16px/1 var(--hd);background:var(--red);color:#fff;padding:9px 7px}.pdf b{display:block;overflow-wrap:anywhere;color:var(--navy)}.pdf span{font-size:14px;color:var(--muted)}
+  .view{width:auto;max-width:calc(100vw - 24px);background:var(--navy);color:#fff;padding:12px;text-align:center}
+  .view img{display:block;max-width:100%;max-height:calc(100dvh - 130px);margin:0 auto}.view p{margin:14px 20px}.view p:empty{display:none}.view .btn{margin-top:12px}
   .reply{display:flex;gap:14px;align-items:center;background:var(--soft);padding:5px 12px;margin-bottom:8px;font-size:15px}
   .reply span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
   .comp .msg{font-size:15px;margin-top:8px}
@@ -250,7 +260,8 @@
       <button class="btn blue jump hidden" id="jump">New messages</button>
       <div class="comp">
         <div class="reply hidden" id="replyBar"><span id="replyTxt"></span><button class="lnk" type="button" id="replyX">Cancel reply</button></div>
-        <form id="cForm"><textarea id="cText" maxlength="2000" rows="1" aria-label="Write a message"></textarea><button class="btn" id="cBtn"><span>Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l13 2-13 2z"/></svg></button></form>
+        <div class="pick hidden" id="pickBar"><img id="pickImg" alt=""><div><b id="pickName"></b><span id="pickHint"></span></div><button class="lnk" type="button" id="pickX">Remove</button></div>
+        <form id="cForm"><input type="file" id="cFile" class="hidden" accept="image/jpeg,image/png,image/webp"><button type="button" class="add" id="cAdd" aria-label="Add a photo" title="Add a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5L9 4.500h6L16.500 7H20v12.500H4z"/><circle cx="12" cy="13" r="3.800"/></svg></button><textarea id="cText" maxlength="2000" rows="1" aria-label="Write a message"></textarea><button class="btn" id="cBtn"><span>Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l13 2-13 2z"/></svg></button></form>
         <div class="foot" id="cFoot"><span class="kb">Enter sends. Shift + Enter starts a new line.</span><span id="cLeft"></span></div>
         <p class="hint hidden" id="cNote" style="margin:0"></p>
         <p class="msg err hidden" id="cMsg" role="alert"></p>
@@ -263,6 +274,7 @@
   <h2 id="askT"></h2><p id="askP"></p><textarea id="askI" maxlength="500" aria-labelledby="askT"></textarea>
   <div class="acts"><button class="btn" id="askOk" value="ok"></button><button class="btn plain" id="askNo" value="" formnovalidate>Cancel</button></div>
 </form></dialog>
+<dialog id="viewDlg" class="view" aria-label="Photo"><img id="viewImg" alt=""><p id="viewMsg" role="status"></p><button class="btn" id="viewX">Close</button></dialog>
 <dialog id="rulesDlg" aria-labelledby="rulesT"><form class="dl" method="dialog"><h2 id="rulesT">Chat rules</h2><ul class="rules" data-rules></ul><div class="acts"><button class="btn">Close</button></div></form></dialog>
 <dialog id="modDlg" aria-labelledby="modT"><div class="dl"><h2 id="modT">Moderation</h2><p>Only the SEACARE team sees this.</p>
   <h3>Reported messages (<span id="repN">0</span>)</h3><div id="repList"></div>
@@ -272,6 +284,6 @@
 
 <seacare-footer></seacare-footer>
 
-<script type="module" src="community.js?v=1"></script>
+<script type="module" src="community.js?v=2"></script>
 </body>
 </html>

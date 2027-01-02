@@ -16,6 +16,7 @@ const RULES = [
   "Be respectful. Insults, harassment and discrimination are not allowed.",
   "Some members are secondary school students. Keep everything suitable for them, and do not ask them to move to a private chat.",
   "Do not post phone numbers, home addresses or other private details, yours or anyone else's.",
+  "Only share photos you took yourself or may use, and only of people who agreed. No photos of children without permission from a parent or guardian.",
   "Keep to SEACARE's work and the coast. No advertising, party politics or unverified news.",
   "Use Report on any message that worries you. The SEACARE team can remove messages and stop a member from posting."
 ];
@@ -109,7 +110,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && !$
 
 // ---------- Who is this? ----------
 let me = null, room = null, stops = [], roomStop = null;
-function leave() { stops.forEach(f => f()); stops = []; roomStop?.(); roomStop = null; me = null; room = null; $("list").replaceChildren(); $("cText").value = ""; setReply(null); document.title = TITLE; }
+function leave() { stops.forEach(f => f()); stops = []; roomStop?.(); roomStop = null; me = null; room = null; $("list").replaceChildren(); $("cText").value = ""; setReply(null); setPick(null); document.title = TITLE; }
 const TITLE = document.title;
 A.onAuthStateChanged(auth, u => { leave(); u ? enter(u) : show("gate"); });
 
@@ -162,7 +163,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && me
 let size = PAGE, rows = [], seenAt = 0;
 function openRoom(r) {
   if (r === room) return;
-  room = r; size = PAGE; rows = []; setReply(null); note(""); history.replaceState(null, "", "#" + r.id);
+  room = r; size = PAGE; rows = []; setReply(null); setPick(null); note(""); history.replaceState(null, "", "#" + r.id);
   seenAt = +(store.get(seenKey(r.id)) || 0); store.set(seenKey(r.id), Date.now()); unread.delete(r.id); drawRooms();
   const tab = document.querySelector(`[data-room="${r.id}"]`), bar = $("rooms"); bar.scrollLeft = tab.offsetLeft - bar.offsetLeft - 40; $("jump").classList.add("hidden");
   $("phead").style.backgroundImage = `url(img/chat/${r.id}.jpg)`; $("cText").placeholder = r.staffOnly ? "Write an announcement" : `Write to ${r.name}`;
@@ -170,7 +171,7 @@ function openRoom(r) {
 }
 function composer() {
   const why = me.blocked ? "You cannot post at the moment. Write to info@seacare.or.tz if you have questions." : room.staffOnly && !me.admin ? "Only the SEACARE team posts here. You can like announcements and talk about them in General." : "";
-  $("cForm").classList.toggle("hidden", !!why); $("cFoot").classList.toggle("hidden", !!why); $("cNote").classList.toggle("hidden", !why); $("cNote").textContent = why;
+  $("cForm").classList.toggle("hidden", !!why); if (why) setPick(null); if (me.admin) { $("cFile").accept = "image/jpeg,image/png,image/webp,application/pdf"; $("cAdd").title = "Add a photo or PDF"; $("cAdd").setAttribute("aria-label", "Add a photo or PDF"); } $("cFoot").classList.toggle("hidden", !!why); $("cNote").classList.toggle("hidden", !why); $("cNote").textContent = why;
 }
 function listen(first) {
   roomStop?.(); let fresh = first; const r = room;
@@ -193,6 +194,61 @@ function avatar(name, key, staff) {
   const w = name.trim().split(/\s+/); a.textContent = ((w[0]?.[0] || "") + (w.length > 1 ? w.at(-1)[0] : "")).toUpperCase();
   a.style.background = COLOURS[[...(key || name)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % COLOURS.length]; return a;
 }
+// ---------- Photos and documents ----------
+const mb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = no; r.readAsDataURL(blob); });
+// Draw the photo again as a new JPEG. This makes it smaller and removes hidden data, such as the GPS location.
+async function redraw(img, side, q) {
+  const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q)); if (!blob) throw Error("no image"); return { blob, w: c.width, h: c.height };
+}
+let picked = null;
+function setPick(p) { picked = p; $("pickBar").classList.toggle("hidden", !p); $("cFile").value = ""; $("pickImg").classList.toggle("hidden", !p?.thumb); if (p?.thumb) $("pickImg").src = "data:image/jpeg;base64," + p.thumb; else $("pickImg").removeAttribute("src");
+  if (p) { $("pickName").textContent = p.kind === "pdf" ? p.name : "Photo ready to send"; $("pickHint").textContent = p.kind === "pdf" ? mb(p.size) : "Only share it if the people in it agreed. Location data has been removed."; } }
+async function choose(f) {
+  if (!f) return; note(""); setPick(null); const r = room;
+  try {
+    const head = [...new Uint8Array(await f.slice(0, 12).arrayBuffer())].map(x => x.toString(16).padStart(2, "0")).join("");
+    if (head.startsWith("25504446")) {
+      if (!me.admin) return note("Only the SEACARE team can add documents. You can paste a link to your document instead.");
+      if (f.size > 3145728) return note("This PDF is larger than 3 MB. Make it smaller or share a link.");
+      const data = await b64(f); if (r === room) setPick({ kind: "pdf", name: f.name.slice(0, 120), size: f.size, data }); return;
+    }
+    if (!(head.startsWith("ffd8ff") || head.startsWith("89504e47") || (head.startsWith("52494646") && head.slice(16) === "57454250"))) return note("Only photos can be added (JPG, PNG or WebP). For anything else, paste a link.");
+    if (f.size > 26214400) return note("This photo is larger than 25 MB. Choose a smaller one.");
+    const img = await createImageBitmap(f); let full;
+    for (const [side, q] of [[1400, .78], [1280, .65], [1000, .6], [800, .5]]) { full = await redraw(img, side, q); if (full.blob.size <= 480000) break; }
+    if (full.blob.size > 700000) return note("This photo could not be made small enough. Choose another one.");
+    let th = await redraw(img, 480, .62); if (th.blob.size > 55000) th = await redraw(img, 320, .5);
+    img.close?.(); const p = { kind: "photo", w: full.w, h: full.h, size: full.blob.size, data: await b64(full.blob), thumb: await b64(th.blob) };
+    if (r === room) setPick(p);
+  } catch (e) { console.warn(e); note("This photo could not be opened. Try a JPG or PNG."); }
+}
+$("cAdd").onclick = () => $("cFile").click(); $("cFile").onchange = e => choose(e.target.files[0]); $("pickX").onclick = () => setPick(null);
+$("cText").addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])][0]; if (f) { e.preventDefault(); choose(f); } });
+async function loadFile(id, n) { const parts = await Promise.all(Array.from({ length: n }, (_, i) => F.getDoc(F.doc(db, "chatFiles", id, "chunks", String(i))))); if (parts.some(p => !p.exists())) throw Error("missing"); return parts.map(p => p.data().data).join(""); }
+async function viewPhoto(m) {
+  $("viewImg").removeAttribute("src"); $("viewImg").alt = `Photo from ${m.name}`; $("viewImg").classList.add("hidden"); $("viewMsg").textContent = "Opening the photo..."; $("viewDlg").showModal();
+  try { const d = await loadFile(m.id, 1); if (!/^\/9j\/[A-Za-z0-9+/=]+$/.test(d)) throw Error("not a photo"); $("viewImg").src = "data:image/jpeg;base64," + d; $("viewImg").classList.remove("hidden"); $("viewMsg").textContent = ""; }
+  catch (e) { console.warn(e); $("viewMsg").textContent = "The photo could not be opened. Check your connection and try again."; }
+}
+$("viewX").onclick = () => $("viewDlg").close(); $("viewDlg").onclick = e => { if (e.target === $("viewDlg")) $("viewDlg").close(); };
+async function openPdf(m, b) {
+  b.disabled = true;
+  try {
+    const f = await F.getDoc(F.doc(db, "chatFiles", m.id)), bin = atob(await loadFile(m.id, f.data().chunks)); if (!bin.startsWith("%PDF")) throw Error("not a PDF");
+    const u = URL.createObjectURL(new Blob([Uint8Array.from(bin, c => c.charCodeAt(0))], { type: "application/pdf" })), a = document.createElement("a"); a.href = u; a.download = m.file.name.replace(/[\\/:*?"<>|]/g, "_").replace(/(\.pdf)?$/i, ".pdf"); a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  } catch (e) { console.warn(e); note("The document could not be downloaded. Try again."); }
+  b.disabled = false;
+}
+function fileView(m) {
+  const b = mk("button", m.file.kind === "pdf" ? "pdf" : "ph"); b.type = "button";
+  if (m.file.kind === "pdf") { const d = mk("div"); d.append(mk("b", "", m.file.name), mk("span", "", `Download PDF, ${mb(m.file.size)}`)); b.append(mk("i", "", "PDF"), d); b.onclick = () => openPdf(m, b); return b; }
+  const i = document.createElement("img"), k = Math.min(1, 340 / m.file.w, 300 / m.file.h); i.width = Math.round(m.file.w * k); i.height = Math.round(m.file.h * k);
+  if (/^\/9j\/[A-Za-z0-9+/=]+$/.test(m.file.thumb || "")) i.src = "data:image/jpeg;base64," + m.file.thumb; i.alt = `Photo from ${m.name}. Open larger`; b.append(i); b.onclick = () => viewPhoto(m); return b;
+}
+const brief = m => m.text ? (m.text.length > 160 ? m.text.slice(0, 160) + "..." : m.text) : m.file?.kind === "pdf" ? m.file.name : "Photo";
 const empty = t => $("list").replaceChildren(mk("p", "empty", t));
 function linkify(el, text) {
   let i = 0; for (const m of text.matchAll(/https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]']/g)) {
@@ -215,8 +271,9 @@ function draw() {
       const h = mk("div", "mh"); h.append(mk("b", "", m.name)); if (m.staff) h.append(mk("span", "tag", "SEACARE team"));
       const sub = [m.role, m.memberNo].filter(Boolean).join(", "); if (sub) h.append(mk("span", "", sub)); h.append(mk("time", "", clock)); body.append(h);
     }
-    if (m.reply) { const o = rows.find(x => x.id === m.reply.id), q = mk("button", "q"); q.type = "button"; q.append(mk("b", "", m.reply.name), o ? (o.text.length > 160 ? o.text.slice(0, 160) + "..." : o.text) : "Earlier message"); q.onclick = () => goTo(m.reply.id); body.append(q); }
-    const t = mk("p", "mt"); linkify(t, m.text); body.append(t);
+    if (m.reply) { const o = rows.find(x => x.id === m.reply.id), q = mk("button", "q"); q.type = "button"; q.append(mk("b", "", m.reply.name), o ? brief(o) : "Earlier message"); q.onclick = () => goTo(m.reply.id); body.append(q); }
+    if (m.text) { const t = mk("p", "mt"); linkify(t, m.text); body.append(t); }
+    if (m.file) body.append(fileView(m));
     const a = mk("div", "ma"), likes = m.likes || [], on = likes.includes(me.uid);
     if (likes.length) { const k = mk("button", "lk" + (on ? " on" : "")); k.type = "button"; k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.4 4.8 4.8 0 0 1 21 8.8C21 15 12 20.5 12 20.5z"/></svg>'; k.append(likes.length); k.setAttribute("aria-label", `${likes.length} like${likes.length === 1 ? "" : "s"}`); k.onclick = () => like(m, on); body.append(k); }
     const act = (label, fn, cls) => { const b = mk("button", cls, label); b.type = "button"; b.onclick = fn; a.append(b); return b; };
@@ -237,32 +294,48 @@ $("list").onscroll = () => { const L = $("list"); if (L.scrollHeight - L.scrollT
 // ---------- Writing ----------
 let replyTo = null;
 const note = t => ["cMsg", "mMsg"].forEach(i => { $(i).textContent = t; $(i).classList.toggle("hidden", !t); });
-function setReply(m) { replyTo = m; $("replyBar").classList.toggle("hidden", !m); $("replyTxt").textContent = m ? `Replying to ${m.name}: ${m.text}` : ""; }
+function setReply(m) { replyTo = m; $("replyBar").classList.toggle("hidden", !m); $("replyTxt").textContent = m ? `Replying to ${m.name}: ${brief(m)}` : ""; }
 $("replyX").onclick = () => setReply(null);
 const grow = () => { const t = $("cText"); t.style.height = "54px"; t.style.height = Math.min(160, t.scrollHeight + 2) + "px"; const left = 2000 - t.value.length; $("cLeft").textContent = left < 200 ? `${left} characters left` : ""; $("cFoot").classList.toggle("near", left < 200); };
 $("cText").oninput = grow;
 // Computer: Enter sends, Shift+Enter makes a new line. Phone: Enter makes a new line, use the Send button.
 $("cText").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover:hover) and (pointer:fine)").matches) { e.preventDefault(); $("cForm").requestSubmit(); } };
 $("cForm").onsubmit = async e => {
-  e.preventDefault(); const text = $("cText").value.trim(); if (!text || $("cBtn").disabled) return;
+  e.preventDefault(); const text = $("cText").value.trim(); if ((!text && !picked) || $("cBtn").disabled) return;
   if (!navigator.onLine) return note("You are offline. Your message is still here, send it when you are connected.");
   const d = { uid: me.uid, name: me.name, memberNo: me.memberNo, role: me.role, staff: me.admin, text, likes: [], createdAt: F.serverTimestamp() };
   if (replyTo) d.reply = { id: replyTo.id, name: replyTo.name };
-  const was = replyTo; note(""); $("cBtn").disabled = true; $("cText").value = ""; setReply(null); grow();
+  const was = replyTo, p = picked; if (p) d.file = p.kind === "pdf" ? { kind: "pdf", name: p.name, size: p.size } : { kind: "photo", w: p.w, h: p.h, size: p.size, thumb: p.thumb };
+  note(""); $("cBtn").disabled = true; $("cText").value = ""; setReply(null); setPick(null); grow(); if (p) $("cBtn").firstChild.textContent = "Sending";
   try {
     // The pace record lets the database refuse more than one message every 2 seconds from the same member
     const b = F.writeBatch(db), r = F.doc(msgs(room.id)); b.set(r, d);
+    if (p) {
+      const size = 920000, n = Math.ceil(p.data.length / size), f = F.doc(db, "chatFiles", r.id); b.set(f, { uid: me.uid, room: room.id, kind: p.kind, chunks: n, at: F.serverTimestamp() });
+      for (let i = 0; i < n; i++) b.set(F.doc(f, "chunks", String(i)), { data: p.data.slice(i * size, (i + 1) * size) });
+      if (!me.admin) {
+        const qr = F.doc(db, "chatQuota", me.uid), q = await F.getDoc(qr), o = q.exists() ? q.data() : null, old = !o || Date.now() - o.start.toMillis() > 86400000;
+        if (!old && o.n >= 20) throw Object.assign(Error("quota"), { code: "quota" });
+        b.set(qr, { start: old ? F.serverTimestamp() : o.start, n: old ? 1 : o.n + 1, mid: r.id });
+      }
+    }
     if (!me.admin) b.set(F.doc(db, "chatPace", me.uid), { at: F.serverTimestamp(), mid: r.id });
     await b.commit();
   }
-  catch (x) { if (!$("cText").value) $("cText").value = text; setReply(was); grow(); note(x.code === "permission-denied" ? "This message was not accepted. Wait a few seconds and send it again. If it keeps happening, write to info@seacare.or.tz." : "Not sent. Check your connection and try again."); }
-  $("cBtn").disabled = false;
+  catch (x) { if (!$("cText").value) $("cText").value = text; setReply(was); if (p) setPick(p); grow(); note(x.code === "quota" ? "You have shared 20 photos in the last 24 hours. You can share more tomorrow." : x.code === "permission-denied" ? "This message was not accepted. Wait a few seconds and send it again. If it keeps happening, write to info@seacare.or.tz." : "Not sent. Check your connection and try again."); }
+  $("cBtn").disabled = false; $("cBtn").firstChild.textContent = "Send";
 };
 const ref = m => F.doc(db, "chatRooms", room.id, "messages", m.id);
 const tryIt = async (f, t) => { try { note(""); await f(); return true; } catch (x) { console.warn(x); note(t); return false; } };
 const like = (m, on) => tryIt(() => F.updateDoc(ref(m), { likes: on ? F.arrayRemove(me.uid) : F.arrayUnion(me.uid) }), "Your like was not saved. Try again.");
 const sure = () => ask({ title: "Delete this message?", text: "It will disappear for everyone. This cannot be undone.", ok: "Delete message", red: true });
-const del = async m => await sure() && tryIt(() => F.deleteDoc(ref(m)), "The message could not be deleted. Try again.");
+const del = async m => await sure() && tryIt(() => erase(room.id, m), "The message could not be deleted. Try again.");
+// Removes the message together with its photo or document
+async function erase(r, m) {
+  const b = F.writeBatch(db); b.delete(F.doc(db, "chatRooms", r, "messages", m.id));
+  if (m.file) { const f = F.doc(db, "chatFiles", m.id), s = await F.getDoc(f); if (s.exists()) { for (let i = 0; i < s.data().chunks; i++) b.delete(F.doc(f, "chunks", String(i))); b.delete(f); } }
+  await b.commit();
+}
 async function report(m) {
   const why = await ask({ title: "Report this message", text: "Tell the SEACARE team what is wrong. Only they will see your report.", ok: "Send report", input: true }); if (why === null) return;
   if (await tryIt(() => F.setDoc(F.doc(db, "chatReports", `${m.id}_${me.uid}`), { room: room.id, msgId: m.id, authorUid: m.uid, author: m.name, text: m.text, by: me.name, byUid: me.uid, reason: why.slice(0, 500), createdAt: F.serverTimestamp() }),
@@ -276,10 +349,11 @@ function watchMod() {
   stops.push(F.onSnapshot(F.query(F.collection(db, "chatReports"), F.orderBy("createdAt", "desc"), F.limit(50)), s => {
     $("repN").textContent = s.size; $("modBtn").textContent = "Moderation"; if (s.size) $("modBtn").append(mk("em", "", s.size));
     $("repList").replaceChildren(...(s.size ? s.docs.map(x => {
-      const r = x.data(), el = mk("div", "rep"); el.append(mk("b", "", `${r.author} in ${ROOMS.find(q => q.id === r.room)?.name || r.room}`), mk("p", "", r.text), mk("p", "hint", `Reported by ${r.by}${r.reason ? ": " + r.reason : ""}`));
+      const r = x.data(), el = mk("div", "rep"); el.append(mk("b", "", `${r.author} in ${ROOMS.find(q => q.id === r.room)?.name || r.room}`), mk("p", "", r.text || "(no text)"), mk("p", "hint", `Reported by ${r.by}${r.reason ? ": " + r.reason : ""}`));
       const b = (t, f) => { const k = mk("button", "lnk", t); k.onclick = f; el.append(k); };
-      b("Delete message", async () => await sure() && tryIt(async () => { await F.deleteDoc(F.doc(db, "chatRooms", r.room, "messages", r.msgId)); await F.deleteDoc(x.ref); }, "The message could not be deleted."));
-      b("Block member", () => block(r.authorUid, r.author)); b("Dismiss report", () => tryIt(() => F.deleteDoc(x.ref), "The report could not be dismissed.")); return el;
+      b("Delete message", async () => await sure() && tryIt(async () => { const s = await F.getDoc(F.doc(db, "chatRooms", r.room, "messages", r.msgId)); if (s.exists()) await erase(r.room, { id: r.msgId, ...s.data() }); await F.deleteDoc(x.ref); }, "The message could not be deleted."));
+      b("Block member", () => block(r.authorUid, r.author)); b("Dismiss report", () => tryIt(() => F.deleteDoc(x.ref), "The report could not be dismissed.")); F.getDoc(F.doc(db, "chatRooms", r.room, "messages", r.msgId)).then(s => { if (s.exists() && s.data().file) { const k = { id: r.msgId, ...s.data() }, v = fileView(k); el.insertBefore(v, el.children[2]); } }).catch(() => {});
+      return el;
     }) : [mk("p", "", "No reports waiting.")]));
   }, e => console.warn(e)));
   stops.push(F.onSnapshot(F.collection(db, "chatBlocks"), s => {
