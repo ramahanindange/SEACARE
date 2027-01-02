@@ -1,7 +1,7 @@
 // SEACARE members' chat. The page is community.html, and the security rules are in Firebase > Firestore > Rules.
 const $ = id => document.getElementById(id);
 const VIEWS = ["loading", "gate", "verify", "denied", "failed", "chat"];
-const show = v => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); VIEWS.forEach(x => $(x).classList.toggle("hidden", x !== v)); document.body.classList.toggle("in", v === "chat"); };
+const show = v => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); VIEWS.forEach(x => $(x).classList.toggle("hidden", x !== v)); document.body.classList.toggle("in", v === "chat"); document.body.classList.toggle("wait", v === "loading"); };
 
 // ---------- Things you can edit ----------
 // Room ids must match the list in the database rules. Names and descriptions can be changed freely.
@@ -27,6 +27,10 @@ const PAGE = 40;
 document.querySelectorAll("[data-rules]").forEach(u => RULES.forEach(r => { const li = document.createElement("li"); li.textContent = r; u.appendChild(li); }));
 
 $("retry").onclick = () => location.reload();
+// Someone who was logged in last time sees the short opening screen. Everyone else gets the login form at once.
+let remembered = null; try { remembered = localStorage.getItem("seacare-chat-in"); } catch {}
+if (!remembered) { show("gate"); $("gBtn").disabled = true; }
+const slow = setTimeout(() => { if (document.body.classList.contains("wait")) show("failed"); }, 20000);
 let A, F, auth, db;
 try {
   const { SDK, getSeacareApp } = await import("./firebase-config.js?v=13");
@@ -110,9 +114,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && !$
 
 // ---------- Who is this? ----------
 let me = null, room = null, stops = [], roomStop = null;
-function leave() { stops.forEach(f => f()); stops = []; roomStop?.(); roomStop = null; me = null; room = null; $("list").replaceChildren(); $("cText").value = ""; setReply(null); setPick(null); document.title = TITLE; }
+function leave() { stops.forEach(f => f()); stops = []; roomStop?.(); roomStop = null; me = null; room = null; for (const k in latest) delete latest[k]; document.body.classList.remove("room"); $("list").replaceChildren(); $("cText").value = ""; setReply(null); setPick(null); document.title = TITLE; }
 const TITLE = document.title;
-A.onAuthStateChanged(auth, u => { leave(); u ? enter(u) : show("gate"); });
+A.onAuthStateChanged(auth, u => { leave(); clearTimeout(slow); $("gBtn").disabled = false; if (u) return enter(u); try { localStorage.removeItem("seacare-chat-in"); } catch {} show("gate"); });
 
 async function enter(u) {
   const email = (u.email || "").toLowerCase(), admin = ADMINS.includes(email);
@@ -127,8 +131,8 @@ async function enter(u) {
   } catch (e) { console.warn(e); return show("failed"); }
   $("meName").textContent = me.name; $("whoami").textContent = [me.role, me.memberNo].filter(Boolean).join(", ") || auth.currentUser.email; $("meAv").replaceChildren(avatar(me.name, me.memberNo, me.admin));
   $("modBtn").classList.toggle("hidden", !admin);
-  drawRooms(); show("chat");
-  openRoom(ROOMS.find(r => r.id === location.hash.slice(1)) || ROOMS[0]);
+  store.set("seacare-chat-in", "1"); drawRooms(); show("chat");
+  const asked = ROOMS.find(r => r.id === location.hash.slice(1)); asked || !phone.matches ? openRoom(asked || ROOMS[0]) : showList();
   stops.push(F.onSnapshot(F.doc(db, "stats", "members"), s => { const n = s.exists() ? s.data().count : 0; $("total").textContent = n ? `${n} approved member${n === 1 ? "" : "s"}` : ""; }, () => {}));
   watchOthers(); admin ? watchMod() : watchBlock();
 }
@@ -138,20 +142,31 @@ const lost = e => { console.warn(e); if (e.code === "permission-denied" && me &&
 const msgs = id => F.collection(db, "chatRooms", id, "messages");
 const seenKey = id => `seacare-chat-${me.uid}-${id}`;
 const unread = new Set();
+const phone = matchMedia("(max-width:900px)"), latest = {};
+// Every room is a big picture with its name and the newest message
 function drawRooms() {
-  const x = $("rooms").scrollLeft, f = document.activeElement?.dataset?.room; $("rooms").replaceChildren(...ROOMS.map(r => {
-    const b = document.createElement("button"); b.type = "button"; b.dataset.room = r.id; const im = document.createElement("img"); im.src = `img/chat/${r.id}-s.jpg`; im.alt = ""; im.width = im.height = 42; b.append(im, r.name);
-    b.setAttribute("aria-current", r === room); if (unread.has(r.id)) { const i = document.createElement("span"); i.className = "new"; i.textContent = "New"; b.appendChild(i); }
-    b.onclick = () => openRoom(r); return b;
+  if (!me) return; const f = document.activeElement?.dataset?.room, top = $("rooms").scrollTop;
+  $("rooms").replaceChildren(...ROOMS.map(r => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.room = r.id; b.style.backgroundImage = `url(img/chat/${r.id}-m.jpg)`; b.setAttribute("aria-current", r === room);
+    const m = latest[r.id]; b.append(mk("b", "", r.name), mk("span", "", m ? `${m.uid === me.uid ? "You" : m.name.split(" ")[0]}: ${brief(m)}` : r.about));
+    if (unread.has(r.id)) b.append(mk("span", "new", "New")); b.onclick = () => openRoom(r); return b;
   }));
-  $("rooms").scrollLeft = x; if (f) document.querySelector(`[data-room="${f}"]`)?.focus({ preventScroll: true });
+  $("rooms").scrollTop = top; if (f) document.querySelector(`[data-room="${f}"]`)?.focus({ preventScroll: true });
   document.title = (unread.size ? "New messages | " : "") + TITLE;
 }
+// Phones: first all rooms, then one room on the full screen. The phone's own Back button works too.
+function showList() {
+  document.querySelectorAll("dialog[open]").forEach(d => d.close()); roomStop?.(); roomStop = null; room = null; rows = []; setReply(null); setPick(null); emoOpen(false); $("cText").blur(); $("list").replaceChildren();
+  document.body.classList.remove("room"); drawRooms(); scrollTo(0, 0);
+}
+$("back").onclick = () => { if (history.state?.fromList) history.back(); else { history.replaceState(null, "", location.pathname + location.search); showList(); } };
+addEventListener("popstate", () => { if (!me) return; const r = ROOMS.find(x => x.id === location.hash.slice(1)); if (r) openRoom(r, true); else if (phone.matches) showList(); });
+phone.addEventListener("change", () => { if (!me) return; if (!phone.matches && !room) openRoom(ROOMS[0]); document.body.classList.toggle("room", !!room); });
 // One small listener per room shows which rooms have something new
 function watchOthers() {
   unread.clear();
   ROOMS.forEach(r => stops.push(F.onSnapshot(F.query(msgs(r.id), F.orderBy("createdAt", "desc"), F.limit(1)), s => {
-    if (!me) return; const d = s.docs[0]?.data({ serverTimestamps: "estimate" }); if (!d) { unread.delete(r.id); return drawRooms(); }
+    if (!me) return; const d = s.docs[0]?.data({ serverTimestamps: "estimate" }); latest[r.id] = d; if (!d) { unread.delete(r.id); return drawRooms(); }
     const t = d.createdAt.toMillis();
     if ((r === room && !document.hidden) || d.uid === me.uid) { store.set(seenKey(r.id), t); unread.delete(r.id); }
     else if (t > +(store.get(seenKey(r.id)) || 0)) unread.add(r.id); else unread.delete(r.id);
@@ -161,15 +176,16 @@ function watchOthers() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && me && room) { store.set(seenKey(room.id), Date.now()); unread.delete(room.id); drawRooms(); } });
 
 let size = PAGE, rows = [], seenAt = 0;
-function openRoom(r) {
-  if (r === room) return;
-  room = r; size = PAGE; rows = []; setReply(null); setPick(null); note(""); history.replaceState(null, "", "#" + r.id);
+function openRoom(r, back) {
+  if (r === room) return; const fromList = !room && phone.matches && !back && !location.hash.slice(1);
+  room = r; size = PAGE; rows = []; setReply(null); setPick(null); note(""); if (fromList) history.pushState({ fromList: true }, "", "#" + r.id); else if (!back) history.replaceState(history.state, "", "#" + r.id); document.body.classList.add("room"); if (phone.matches) scrollTo(0, 0);
   seenAt = +(store.get(seenKey(r.id)) || 0); store.set(seenKey(r.id), Date.now()); unread.delete(r.id); drawRooms();
-  const tab = document.querySelector(`[data-room="${r.id}"]`), bar = $("rooms"); bar.scrollLeft = tab.offsetLeft - bar.offsetLeft - 40; $("jump").classList.add("hidden");
+  $("jump").classList.add("hidden");
   $("phead").style.backgroundImage = `url(img/chat/${r.id}.jpg)`; $("cText").placeholder = "Write a message";
   $("rName").textContent = r.name; $("rAbout").textContent = r.about; composer(); listen(true);
 }
 function composer() {
+  if (!room) return;
   const why = me.blocked ? "You cannot post at the moment. Write to info@seacare.or.tz if you have questions." : room.staffOnly && !me.admin ? "Only the SEACARE team posts here. You can like announcements and talk about them in General." : "";
   $("cForm").classList.toggle("hidden", !!why); if (why) { setPick(null); emoOpen(false); } if (me.admin) { $("cFile").accept = "image/jpeg,image/png,image/webp,application/pdf"; $("cAdd").title = "Add a photo or PDF"; $("cAdd").setAttribute("aria-label", "Add a photo or PDF"); } $("cFoot").classList.toggle("hidden", !!why); $("cNote").classList.toggle("hidden", !why); $("cNote").textContent = why;
 }
@@ -309,6 +325,9 @@ function draw() {
 function goTo(id) { const e = [...$("list").children].find(x => x.dataset.id === id); if (!e) return; e.scrollIntoView({ block: "center" }); e.classList.add("flash"); setTimeout(() => e.classList.remove("flash"), 1600); }
 $("jump").onclick = () => { $("list").scrollTop = $("list").scrollHeight; };
 $("list").onscroll = () => { const L = $("list"); if (L.scrollHeight - L.scrollTop - L.clientHeight < 60) $("jump").classList.add("hidden"); };
+
+// When the phone keyboard opens, keep the newest message in view
+let lastH = 0; new ResizeObserver(() => { const L = $("list"), h = L.clientHeight; if (lastH && h !== lastH && L.scrollHeight - L.scrollTop - lastH < 120) L.scrollTop = L.scrollHeight; lastH = h; }).observe($("list"));
 
 // ---------- Writing ----------
 let replyTo = null;

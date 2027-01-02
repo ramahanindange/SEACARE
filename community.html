@@ -7,7 +7,9 @@
 <script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/\.html$/,"")+location.search+location.hash)</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#0b2545">
 <title>SEACARE Tanzania Community | Members' Chat</title>
 <meta name="description" content="Join the SEACARE Tanzania community. Approved members log in to chat, share ideas and photos, ask questions and plan mangrove, reef and coastal activities.">
 <link rel="canonical" href="https://seacare.or.tz/community">
@@ -24,6 +26,7 @@
 <style>
   :root{--navy:#0b2545;--blue:#0672b8;--sky:#058ceb;--orange:#f26a1b;--orange-d:#c94f0a;--sun:#ffe09a;--ink:#2f3a45;--muted:#5a6673;--line:#d5dde6;--soft:#f3f7fa;--red:#b93223;--green:#0a7a1b;
         --hd:'Barlow Condensed','Arial Narrow',sans-serif;--pad:max(20px,calc((100% - 1200px)/2 + 24px))}
+  :root{color-scheme:only light}
   *{box-sizing:border-box}
   body{margin:0;font:17px/1.55 Lato,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
   .hidden{display:none!important}
@@ -43,7 +46,11 @@
 
   /* ---------- Entrance ---------- */
   .entry{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:min(760px,calc(100vh - 145px))}
-  body.in .entry,body.in .house{display:none}
+  body.in .entry,body.in .house,body.wait .entry,body.wait .house,body.wait seacare-footer{display:none}
+  .splash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:calc(100vh - 145px);padding:20px;text-align:center}
+  .splash b{font:700 30px/1.1 var(--hd);color:var(--navy)}.splash span{color:var(--muted)}
+  .splash i{width:160px;height:4px;background:linear-gradient(90deg,var(--orange-d) 40%,var(--line) 40%);background-size:250% 100%;animation:slide 1.1s linear infinite}
+  @keyframes slide{from{background-position:100% 0}to{background-position:-66% 0}}
   .hero{background:linear-gradient(200deg,rgba(6,37,69,0) 35%,rgba(6,30,58,.86) 88%),url("img/chat/entry.jpg") 50% 50%/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:48px 56px 52px max(20px,calc((100vw - 1200px)/2 + 24px))}
   .hero h1{font:700 clamp(40px,5.4vw,72px)/.98 var(--hd);text-transform:uppercase;margin:0;max-width:9em}
   .hero p{margin:16px 0 0;font-size:19px;max-width:32em}
@@ -76,13 +83,16 @@
   .bar{background:var(--navy);color:#fff;display:flex;flex-direction:column;min-height:0}
   .bar h1{font:700 30px/1 var(--hd);margin:0;color:#fff}
   .bt{padding:22px 20px 18px}.bt p{margin:6px 0 0;font-size:15px;color:#c2d2e4}
-  .rooms{flex:1;min-height:0;overflow:auto}
-  .rooms button{display:flex;align-items:center;gap:13px;width:100%;border:0;background:none;color:#fff;text-align:left;padding:10px 20px;font:600 20px/1.1 var(--hd);cursor:pointer}
-  .rooms img{width:42px;height:42px;flex:none;display:block}
-  .rooms button:hover{background:rgba(255,255,255,.09)}
-  .rooms button[aria-current=true]{background:var(--blue)}
-  .rooms button:focus-visible{outline-offset:-3px}
-  .rooms .new{margin-left:auto;flex:none;background:var(--orange-d);color:#fff;font:700 15px/1 var(--hd);padding:4px 7px}
+  .rooms{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+  .rooms button{flex:1 1 82px;min-height:66px;max-height:150px;display:flex;flex-direction:column;justify-content:flex-end;width:100%;border:0;border-bottom:2px solid var(--navy);color:#fff;text-align:left;padding:10px 20px 11px;cursor:pointer;position:relative;background:var(--navy) center/cover no-repeat;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+  .rooms button::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,22,46,.84),rgba(5,22,46,.3) 65%,rgba(5,22,46,.06))}
+  .rooms button>*{position:relative}
+  .rooms b{font:700 22px/1.1 var(--hd)}
+  .rooms span{font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rooms button:hover::before{background:linear-gradient(0deg,rgba(5,22,46,.7),rgba(5,22,46,.12) 65%,transparent)}
+  .rooms button[aria-current=true]{box-shadow:inset 7px 0 0 var(--orange)}.rooms button[aria-current=true]::before{left:7px}
+  .rooms button:focus-visible{outline-offset:-4px}
+  .rooms .new{position:absolute;right:12px;top:10px;background:var(--orange-d);font:700 15px/1 var(--hd);padding:5px 8px;text-shadow:none}
   .me{display:flex;align-items:center;gap:12px;padding:16px 20px 8px;border-top:1px solid rgba(255,255,255,.16)}
   .me b,.me span{display:block;line-height:1.3;overflow-wrap:anywhere}.me span{font-size:14px;color:#c2d2e4}
   .tools{display:flex;flex-wrap:wrap;gap:0 18px;padding:0 20px 14px}
@@ -94,7 +104,7 @@
   .pane{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
   .phead{color:#fff;padding:30px 28px 18px;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--navy) center/cover no-repeat;position:relative;flex:none}
   .phead::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,26,52,.86),rgba(6,26,52,.42) 62%,rgba(6,26,52,.12))}
-  .phead>*{position:relative}
+  .phead>*{position:relative}.phead #back{display:none}
   .phead h2{font-size:34px;color:#fff;margin:0}.phead p{margin:3px 0 0}
   .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 0 22px}
   .older{display:block;margin:8px auto}
@@ -165,21 +175,32 @@
 
   @media(max-width:900px){
     .entry{grid-template-columns:minmax(0,1fr);min-height:0}
-    .hero{padding:190px 20px 26px;background-position:50% 30%}
-    .hero h1{font-size:40px;max-width:none}.hero p{font-size:17px;margin-top:8px}
+    .hero{padding:172px 20px 20px;background-position:42% 0}
+    .hero h1{font-size:36px;max-width:none}.hero p{font-size:17px;margin-top:8px}
     .side{padding:30px 20px 44px}
     .side>div{max-width:560px;margin:0 auto}
     .house{padding-top:40px;padding-bottom:44px}.house .rules{columns:1}
     .chat{padding:0}
-    .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:max(460px,calc(100dvh - 112px));box-shadow:none}
-    .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-    .bt{padding:13px 0 11px 16px}.bt h1{font-size:25px}.bt p,.me{display:none}
-    .tools{padding:0 16px 0 10px;gap:0 16px;justify-content:flex-end}
-    .rooms{order:3;grid-column:1/-1;display:flex;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgba(255,255,255,.16)}
-    .rooms::-webkit-scrollbar{display:none}
-    .rooms button{width:auto;flex:none;white-space:nowrap;padding:9px 16px 9px 12px;gap:9px;font-size:19px}
-    .rooms img{width:30px;height:30px}
-    .phead{min-height:84px;padding:14px 16px 12px}.phead h2{font-size:27px}.phead p{font-size:15px;line-height:1.35;margin-top:2px}
+    .grid{display:block;height:auto;box-shadow:none;background:none}
+    .splash{min-height:calc(100vh - 112px)}
+    /* all rooms */
+    .bar{min-height:calc(100dvh - 112px)}
+    .bt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:15px 16px 13px}.bt h1{font-size:28px}.bt p{margin:0}
+    .rooms{overflow:visible}
+    .rooms button{flex:1 0 116px;min-height:116px;max-height:210px;padding:14px 16px 14px;border-bottom-width:3px}
+    .rooms b{font-size:27px}.rooms span{font-size:16px}
+    .rooms button[aria-current=true]{box-shadow:none}.rooms button[aria-current=true]::before{left:0}
+    .rooms .new{right:14px;top:14px;font-size:17px}
+    .me{padding:14px 16px 4px;border-top:0}.tools{padding:0 16px 12px}.tools .lnk{font-size:16px;padding:9px 0}
+    .pane{display:none}
+    /* one room, full screen */
+    body.room seacare-header,body.room seacare-footer,body.room .bar{display:none}
+    body.room{overflow:hidden}
+    body.room .pane{background:#fff;display:flex;height:100vh;height:100dvh}
+    .phead{min-height:76px;padding:10px 16px 10px 6px;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px}
+    .phead #back{display:grid;place-items:center;width:48px;height:52px;flex:none;border:0;background:none;color:#fff;cursor:pointer;padding:0}
+    .phead svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+    .phead div{min-width:0}.phead h2{font-size:27px;line-height:1}.phead p{font-size:15px;line-height:1.3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .day{margin-left:16px;margin-right:16px}
     .m{grid-template-columns:38px minmax(0,1fr);gap:0 12px;padding-left:16px;padding-right:16px}
     .m .av{width:38px;height:38px;font-size:18px}
@@ -192,8 +213,10 @@
 </style>
 <script src="site-chrome.js?v=5"></script>
 </head>
-<body>
+<body class="wait">
 <seacare-header></seacare-header>
+
+<div class="splash" id="loading" role="status"><img src="img/icon-192.png" alt="" width="96" height="96"><b>SEACARE community chat</b><i aria-hidden="true"></i><span>Opening...</span></div>
 
 <div class="entry">
   <section class="hero">
@@ -202,8 +225,6 @@
   </section>
 
   <div class="side">
-    <div id="loading"><p>Opening the members' chat...</p></div>
-
     <div id="gate" class="hidden">
       <div class="seg" role="tablist" aria-label="Log in or create an account">
         <button type="button" role="tab" id="tabIn" aria-selected="true">Log in</button>
@@ -261,7 +282,7 @@
       <div class="tools"><button class="lnk hidden" id="modBtn">Moderation</button><button class="lnk" id="rulesBtn">Rules</button><button class="lnk" data-out>Log out</button></div>
     </div>
     <section class="pane" aria-labelledby="rName">
-      <div class="phead" id="phead"><h2 id="rName"></h2><p id="rAbout"></p></div>
+      <div class="phead" id="phead"><button type="button" id="back" aria-label="Back to all rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><h2 id="rName"></h2><p id="rAbout"></p></div></div>
       <div class="list" id="list" tabindex="0" aria-label="Messages"></div>
       <button class="btn blue jump hidden" id="jump">New messages</button>
       <div class="comp">
@@ -291,6 +312,6 @@
 
 <seacare-footer></seacare-footer>
 
-<script type="module" src="community.js?v=3"></script>
+<script type="module" src="community.js?v=4"></script>
 </body>
 </html>
