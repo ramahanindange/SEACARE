@@ -719,10 +719,6 @@
     .chk4,.revbox{grid-template-columns:1fr}.perbar .btn{width:100%}
     .pv-acts .btn{padding:6px 8px;font-size:13px}
   }
-  .codebar{border-left:5px solid #0672b8;background:#f3f7fa;padding:16px 20px;margin:0 0 18px}
-  .codebar b{font-size:18px}.codebar p{margin:4px 0 12px}.codebar .racts{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:10px}
-  .codebox{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#f3f7fa;border-left:5px solid #0672b8;padding:12px 16px;margin:14px 0}
-  .codebox code{font:700 18px/1.2 Consolas,Menlo,monospace;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -846,12 +842,12 @@
             </div>
             <div class="tools mem-only">
               <button class="btn ok" id="mailAllBtn"><svg><use href="#i-mail"/></svg>Email members</button>
+              <button class="btn sec" id="chatInvBtn">Invite to members' chat</button>
               <button class="btn sec" id="copyAllBtn"><svg><use href="#i-copy"/></svg>Copy emails shown</button>
               <button class="btn sec" id="logBtn">Sent emails</button>
               <p class="mailnote">Choose who gets it, pick a template and send one email to everyone in BCC, or a personal email to each member.</p>
             </div>
           </div>
-          <div id="codeBar" class="codebar hidden"></div>
           <div id="flags"></div>
           <div class="bulk" id="bulk">
             <label class="selall"><input type="checkbox" id="selAll"> <span id="selN">Select all shown</span></label>
@@ -966,7 +962,7 @@
           <div class="md-tplb"><button class="btn ghost" type="button" id="mdTplSave">Save as my template</button><button class="btn ghost hidden" type="button" id="mdTplUpd">Update template</button><button class="btn ghost hidden" type="button" id="mdTplDel">Delete template</button></div></div>
         <div class="md-wide"><label for="mdSubj">Subject</label><input id="mdSubj"></div>
         <div class="md-wide"><label for="mdBody">Message</label><textarea id="mdBody" rows="9"></textarea>
-          <div class="md-ph">Add personal details: <button type="button" data-ph="{first}">First name</button><button type="button" data-ph="{name}">Full name</button><button type="button" data-ph="{no}">Member no.</button><button type="button" data-ph="{code}">Chat login code</button><button type="button" data-ph="{category}">Category</button><button type="button" data-ph="{tasks}">Tasks done</button><button type="button" data-ph="{left}">Tasks left</button><button type="button" data-ph="{deadline}">Deadline</button><button type="button" data-ph="{reason}">Reason</button></div></div>
+          <div class="md-ph">Add personal details: <button type="button" data-ph="{first}">First name</button><button type="button" data-ph="{name}">Full name</button><button type="button" data-ph="{no}">Member no.</button><button type="button" data-ph="{category}">Category</button><button type="button" data-ph="{tasks}">Tasks done</button><button type="button" data-ph="{left}">Tasks left</button><button type="button" data-ph="{deadline}">Deadline</button><button type="button" data-ph="{reason}">Reason</button></div></div>
         <div class="md-wide md-prev"><b id="mdPrevH">Preview</b><div id="mdPrev"></div></div>
       </div>
       <div class="md-send">
@@ -1019,7 +1015,7 @@
   });
 </script>
 <script type="module">
-  import { SDK, getSeacareApp, firebaseConfig, RECAPTCHA_SITE_KEY } from "./firebase-config.js?v=13"; /* v5 */
+  import { SDK, getSeacareApp } from "./firebase-config.js?v=13"; /* v4 */
   const sz = b => (b || 0) >= 1048576 ? ((b || 0) / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } = await import(`${SDK}/firebase-auth.js`);
   const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, addDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);
@@ -1096,7 +1092,6 @@
         .sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
       await loadAssignments();
       await loadExtras();
-      await loadLogins();
       render();
       syncStats().catch(() => {});
     } catch (e) {
@@ -1562,7 +1557,6 @@
           ${warnedOpen(a) || missed(a) ? `<div class="dqnote" style="border-left-color:${missed(a) ? "#c0392b" : "#d8820c"}"><b>Warning sent</b>${a.warnedAt?.toDate ? " on " + a.warnedAt.toDate().toLocaleDateString("en-GB") : ""}. Deadline to reach ${TASKS_NEEDED} tasks: <b>${fmtD(a.warnUntil)}</b>${missed(a) ? " (passed)" : ` (${daysTo(a.warnUntil)} days left)`}.${a.warnNote ? " " + esc(a.warnNote) : ""}</div>` : ""}
           ${a.status === "disqualified" ? `<div class="dqnote"><b>Disqualified</b> ${a.disqualifiedAt ? "on " + a.disqualifiedAt.toDate().toLocaleDateString("en-GB") : ""}${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}. Tasks completed: ${nTasks(a)} of ${TASKS_NEEDED}.</div>` : ""}
           ${a.status === "approved" || a.status === "disqualified" ? taskBox(a) : ""}
-          ${codeBox(a)}
           <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
           ${memberNow(a) ? "" : reviewBlocks(a)}
           <div class="actions">
@@ -1578,98 +1572,6 @@
           </div>
         </div>
       </div>`).join("") : `<div class="empty">${filtersOn() ? "No one matches these filters." : "Nothing here yet."}</div>`;
-  }
-
-  // ================= CHAT LOGIN CODES =================
-  // Members open the chat with their approved email and a private code such as SC-0012-K7QM4P.
-  // The code is the password of a login created here. memberLogins/{email} can be read by administrators only.
-  const STAFF = ["info@seacare.or.tz", "kamiratiathumani@seacare.or.tz", "khansaahumoud@seacare.or.tz"];   // these keep their own password
-  const CHAT_URL = "https://seacare.or.tz/community";
-  let logins = new Map(), loginsKnown = false, issuerAuth = null;
-  const mailOf = a => String(a.email || "").trim().toLowerCase();
-  const isStaff = a => STAFF.includes(mailOf(a));
-  const codeOf = a => { const l = logins.get(mailOf(a)); return l?.uid ? l.code : ""; };
-  const needsCode = a => a.status === "approved" && !!mailOf(a) && !isStaff(a) && !codeOf(a);
-  async function loadLogins() {
-    if (ROLE !== "admin") return;
-    try { logins = new Map((await getDocs(collection(db, "memberLogins"))).docs.map(d => [d.id, d.data()])); loginsKnown = true; }
-    catch (e) { loginsKnown = false; console.warn("Login codes not loaded:", e.message); }
-  }
-  function makeCode(a) {
-    const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let out = "";   // no 0, O, 1, I or L, which are easy to mix up
-    while (out.length < 6) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 248) out += abc[b % 31]; }
-    return `${a.memberNo || "SC"}-${out}`;
-  }
-  // A second, separate connection, so creating a member's login does not sign the administrator out
-  async function issuer() {
-    if (issuerAuth) return issuerAuth;
-    const [{ initializeApp }, AC, AU] = await Promise.all([import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-app-check.js`), import(`${SDK}/firebase-auth.js`)]);
-    const ap = initializeApp(firebaseConfig, "seacare-issuer");
-    try { AC.initializeAppCheck(ap, { provider: new AC.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: false }); } catch (e) { console.warn(e.message); }
-    return issuerAuth = { AU, a: AU.initializeAuth(ap, { persistence: AU.inMemoryPersistence }) };
-  }
-  const LOGIN_ERR = e => e.code === "auth/email-already-in-use" ? "This email already has a login that was not made here. In Firebase, open Authentication > Users, delete it, then create the code again."
-    : e.code === "auth/too-many-requests" ? "Too many logins were created in a short time. Wait an hour and continue."
-    : e.code === "permission-denied" ? "The database rules do not allow it. Publish the newest rules in Firebase."
-    : /invalid-credential|wrong-password/.test(e.code || "") ? "The saved code no longer opens this login. In Firebase, open Authentication > Users, delete this email, then create the code again." : e.message;
-  async function issueLogin(a) {
-    const email = mailOf(a); if (!email || isStaff(a)) return;
-    let l = logins.get(email); if (l?.uid) return;
-    const ref = doc(db, "memberLogins", email), { AU, a: au } = await issuer();
-    try {
-      // The code is saved first, so a lost connection never leaves a login with an unknown code
-      const resume = !!l?.code; if (!resume) { l = { code: makeCode(a), uid: "", appId: a.id, by: auth.currentUser.email, at: serverTimestamp() }; await setDoc(ref, l); logins.set(email, l); }
-      let u;
-      try { u = (await AU.createUserWithEmailAndPassword(au, email, l.code)).user; }
-      catch (e) { if (resume && e.code === "auth/email-already-in-use") u = (await AU.signInWithEmailAndPassword(au, email, l.code)).user; else throw e; }
-      await updateDoc(ref, { uid: u.uid }); logins.set(email, { ...l, uid: u.uid });
-    } catch (e) { throw new Error(LOGIN_ERR(e)); }
-    finally { AU.signOut(au).catch(() => {}); }
-  }
-  async function renewLogin(a) {
-    const email = mailOf(a), l = logins.get(email), ref = doc(db, "memberLogins", email), { AU, a: au } = await issuer(), next = makeCode(a);
-    try {
-      let u; try { u = (await AU.signInWithEmailAndPassword(au, email, l.code)).user; } catch (e) { if (!l.next) throw e; u = (await AU.signInWithEmailAndPassword(au, email, l.next)).user; }
-      await updateDoc(ref, { next }); await AU.updatePassword(u, next);
-      const n = { code: next, next: "", by: auth.currentUser.email, at: serverTimestamp() }; await updateDoc(ref, n); logins.set(email, { ...l, ...n });
-    } catch (e) { throw new Error(LOGIN_ERR(e)); }
-    finally { AU.signOut(au).catch(() => {}); }
-  }
-  async function issueAll(btn) {
-    const list = apps.filter(needsCode); if (!list.length) return;
-    if (!confirm(`Create a private chat login code for ${plural(list.length, "member")}?\n\n${list.map(a => "• " + a.fullName).join("\n")}\n\nNothing is sent yet. You can email the codes afterwards.`)) return;
-    const bad = []; btn.disabled = true;
-    for (const [i, a] of list.entries()) { btn.textContent = `Creating ${i + 1} of ${list.length}...`; try { await issueLogin(a); } catch (e) { bad.push(`${a.fullName}: ${e.message}`); } }
-    await syncStats(); render();
-    if (bad.length) alert(`${plural(bad.length, "code")} could not be created:\n\n${bad.join("\n\n")}`);
-  }
-  function renderCodeBar() {
-    const el = $("codeBar"), on = ROLE === "admin" && view === "members" && tab === "approved" && loginsKnown; el.classList.toggle("hidden", !on); if (!on) return;
-    const miss = apps.filter(needsCode), have = approved().filter(codeOf), noMail = approved().filter(a => !mailOf(a));
-    el.innerHTML = `<b>Members' chat logins</b><p>${have.length ? `${plural(have.length, "member")} can log in with a code.` : "No login codes have been created yet."}${miss.length ? ` ${plural(miss.length, "member")} still need${miss.length === 1 ? "s" : ""} one.` : ""}${noMail.length ? ` Add an email address for ${noMail.map(a => esc(a.fullName)).join(", ")} first.` : ""}</p>
-      <div class="racts">${miss.length ? `<button class="btn ok" data-code="all" type="button">Create missing codes</button>` : ""}${have.length ? `<button class="btn sec" data-code="mail" type="button">Send codes to members</button>` : ""}</div>`;
-  }
-  $("codeBar").addEventListener("click", e => {
-    const b = e.target.closest("[data-code]"); if (!b) return;
-    if (b.dataset.code === "all") return issueAll(b);
-    const l = approved().filter(codeOf); openComposer({ ids: l.map(a => a.id), tpl: "chat", label: `${plural(l.length, "member")} with a login code` });
-  });
-  function codeBox(a) {
-    if (ROLE !== "admin" || a.status !== "approved" || !loginsKnown) return "";
-    const c = codeOf(a);
-    return `<div class="codebox"><b>Chat login</b>${isStaff(a) ? "<span>Uses their own SEACARE staff password.</span>" : !mailOf(a) ? "<span>Add an email address first, with Edit details.</span>"
-      : c ? `<code>${esc(c)}</code><button class="btn sec" data-act="codecopy" type="button">Copy</button><button class="btn sec" data-act="codemail" type="button">Send to member</button><button class="btn ghost" data-act="codenew" type="button">New code</button>`
-      : `<span>No code yet.</span><button class="btn ok" data-act="codemake" type="button">Create code</button>`}</div>`;
-  }
-  async function codeAct(act, a, el) {
-    if (act === "codecopy") { await navigator.clipboard.writeText(codeOf(a)); el.textContent = "Copied"; setTimeout(() => el.textContent = "Copy", 1500); return true; }
-    if (act === "codemail") { openComposer({ ids: [a.id], tpl: "chat" }); return true; }
-    if (act === "codemake") { await issueLogin(a); await syncStats(); await refresh(a.id); return true; }
-    if (act === "codenew") {
-      if (!confirm(`Give ${a.fullName} a new chat login code?\n\nThe old code stops working. Remember to send them the new one.`)) return true;
-      await renewLogin(a); await refresh(a.id); return true;
-    }
-    return false;
   }
 
   // ================= ASSIGNMENTS =================
@@ -1929,7 +1831,6 @@
     try {
       if (act === "profile") { done(); return go("profile", a.id); }
       if (act === "mail") { done(); return openComposer({ ids: [a.id], tpl: a.status === "rejected" ? "rejected" : a.status === "info" ? "info" : "blank" }); }
-      if (act.startsWith("code")) { await codeAct(act, a, el); return done(); }
       if (await reviewAct(act, a, el, card)) { if (act !== "saverev") done(); return; }
       if (act === "approve") await approve(a);
       if (act === "warn") {
@@ -2086,7 +1987,6 @@
   }
 
   async function approve(a, extra = {}) {
-    let no = "";
     await runTransaction(db, async (tx) => {
       const statsRef = doc(db, "stats", "members"), appRef = doc(db, "applications", a.id);
       const [s, cur] = [await tx.get(statsRef), await tx.get(appRef)];
@@ -2094,12 +1994,9 @@
       const last = s.exists() ? (s.data().lastNo || s.data().count || 0) : 0;
       const next = last + 1;
       tx.set(statsRef, { lastNo: next, updatedAt: serverTimestamp() }, { merge: true });
-      no = "SC-" + String(next).padStart(4, "0");
-      tx.update(appRef, { status: "approved", memberNo: no,
+      tx.update(appRef, { status: "approved", memberNo: "SC-" + String(next).padStart(4, "0"),
                           decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email, ...extra });
     });
-    // Every new member gets a private login code for the members' chat
-    if (no) try { await issueLogin({ ...a, memberNo: no }); } catch (e) { alert(`${a.fullName} is approved, but the chat login code was not created.\n\n${e.message}`); }
     await syncStats();
   }
 
@@ -2120,9 +2017,8 @@
     snap.forEach(d => {
       const a = d.data(), email = String(a.email || "").trim().toLowerCase(); if (!email) return;
       const c = { appId: d.id, name: a.fullName || "", memberNo: a.memberNo || "", role: a.role || "" }, old = have.get(email);
-      const uid = logins.get(email)?.uid || (loginsKnown ? "" : old?.uid); if (uid) c.uid = uid;
       have.delete(email);
-      if (!old || (old.uid || "") !== (c.uid || "") || Object.keys(c).some(k => c[k] !== old[k])) jobs.push(setDoc(doc(db, "chatCards", email), c));
+      if (!old || Object.keys(c).some(k => c[k] !== old[k])) jobs.push(setDoc(doc(db, "chatCards", email), c));
     });
     if (ROLE === "admin") have.forEach((_, email) => jobs.push(deleteDoc(doc(db, "chatCards", email))));
     const bad = (await Promise.allSettled(jobs)).filter(r => r.status === "rejected");
@@ -2273,7 +2169,6 @@
 
   // ---------- auto-flags on the members list ----------
   function renderFlags() {
-    renderCodeBar();
     const box = $("flags");
     if (view === "applications") {
       const p = apps.filter(a => a.status === "pending"), w7 = p.filter(a => waitDays(a) >= 7), w3 = p.filter(a => waitDays(a) >= 3 && waitDays(a) < 7);
@@ -2409,7 +2304,6 @@
         ${a.phone ? `<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${waNumber(a.phone)}">WhatsApp</a>` : ""}
         <button class="btn ghost" data-act="edit">Edit details</button>
       </div>
-      ${codeBox(a)}
       <div class="grid2">
         <div class="card"><h3>Details</h3>
           <div class="dgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -2533,8 +2427,8 @@
   // ---------- email composer ----------
   const BUILTIN = {
     blank: { name: "Blank message", subject: "Message from SEACARE", body: "Dear {first},\n\n\n\nKind regards,\nSEACARE" },
-    welcome: { name: "Welcome a new member", subject: "Welcome to SEACARE, {first}", body: "Dear {first},\n\nWelcome to SEACARE. Your membership is approved and your member number is {no}.\n\nYou can now join the members' chat:\nhttps://seacare.or.tz/community\nEmail: {email}\nLogin code: {code}\nPlease keep this code private, because it works like a password.\n\nEvery SEACARE member completes 5 SEACARE-authorised tasks. We will send you assignments by email or WhatsApp, each with a private link where you can send your work.\n\nWe are glad to have you with us.\n\nKind regards,\nSEACARE" },
-    chat: { name: "Chat login code", subject: "Your SEACARE members' chat login", body: "Dear {first},\n\nThe SEACARE members' chat is open. It is where members share ideas, ask questions and plan field activities.\n\nOpen: https://seacare.or.tz/community\nEmail: {email}\nLogin code: {code}\n\nPlease keep this code private, because it works like a password. SEACARE will never ask you to post it in the chat or in the WhatsApp group. If you lose it, reply to this email and we will send you a new one.\n\nKaribu,\nSEACARE" },
+    welcome: { name: "Welcome a new member", subject: "Welcome to SEACARE, {first}", body: "Dear {first},\n\nWelcome to SEACARE. Your membership is approved and your member number is {no}.\n\nYou can now join the members' chat.\nOpen: https://seacare.or.tz/community\n1. Choose Create account and enter this email address: {email}\n2. Create your own password.\n3. Press the confirmation link we email to you (check your spam folder too).\n\nEvery SEACARE member completes 5 SEACARE-authorised tasks. We will send you assignments by email or WhatsApp, each with a private link where you can send your work.\n\nWe are glad to have you with us.\n\nKind regards,\nSEACARE" },
+    chat: { name: "Invitation to the members' chat", subject: "Join the SEACARE members' chat", body: "Dear {first},\n\nThe SEACARE members' chat is open. It is where members share ideas, ask questions and plan field activities.\n\nOpen: https://seacare.or.tz/community\n1. Choose Create account and enter this email address: {email}\n2. Create your own password.\n3. Press the confirmation link we email to you (check your spam folder too).\n\nPlease use the email address above, because the chat is open only to approved members. Keep your password private. SEACARE will never ask you for it.\n\nKaribu,\nSEACARE" },
     reminder: { name: "Task reminder", subject: "Your SEACARE tasks: {tasks} of 5 done", body: "Dear {first},\n\nThis is a friendly reminder that every SEACARE member completes 5 SEACARE-authorised tasks. You have completed {tasks} so far, so {left} more are needed.\n\nPlease check the assignment links we have sent you, or reply to this email if you need help or would like to suggest an activity.\n\nKind regards,\nSEACARE" },
     warning: { name: "Formal warning (tasks)", subject: "SEACARE membership: tasks needed by {deadline}", body: "Dear {first},\n\nOur records show that you have completed {tasks} of the 5 SEACARE-authorised tasks required of every member (member number {no}).\n\nPlease complete the remaining {left} by {deadline}. Members who have not met this requirement by then may be disqualified, as set out in the membership terms you agreed to when you joined.\n\nIf something is preventing you from taking part, please reply to this email before the deadline so we can discuss it.\n\nKind regards,\nSEACARE Membership Coordination" },
     disqualified: { name: "Disqualification notice", subject: "Your SEACARE membership", body: "Dear {first},\n\nWe are writing to let you know that your SEACARE membership ({no}) has been suspended, because the requirement of 5 SEACARE-authorised tasks was not met ({tasks} completed).\n\nYou can be reinstated. Please reply to this email if you would like to return and complete the remaining tasks.\n\nKind regards,\nSEACARE Membership Coordination" },
@@ -2544,8 +2438,8 @@
     event: { name: "Event invitation", subject: "Invitation: [event name]", body: "Dear {first},\n\nYou are invited to [event name] on [date] at [place].\n\n[What will happen and what to bring]\n\nPlease reply to confirm if you can attend.\n\nKind regards,\nSEACARE" }
   };
   let mdIds = null, mdLabel = "", mdQueue = [];
-  const PH = /\{(first|name|no|category|tasks|left|deadline|reason|code|email)\}/;
-  const fillIn = (s, a) => String(s || "").replace(/\{(first|name|no|category|tasks|left|deadline|reason|code|email)\}/g, (_, k) => ({ email: a.email || "", code: isStaff(a) ? "your SEACARE staff password" : codeOf(a) || "[no login code yet]", reason: a.status === "info" ? a.infoRequest || "" : a.rejectReason || a.infoRequest || "",
+  const PH = /\{(first|name|no|category|tasks|left|deadline|reason|email)\}/;
+  const fillIn = (s, a) => String(s || "").replace(/\{(first|name|no|category|tasks|left|deadline|reason|email)\}/g, (_, k) => ({ email: a.email || "your membership email", reason: a.status === "info" ? a.infoRequest || "" : a.rejectReason || a.infoRequest || "",
     first: first(a), name: a.fullName || "", no: a.memberNo || "", category: a.membershipType || "", tasks: String(nTasks(a)),
     left: String(exempt(a) ? 0 : Math.max(0, TASKS_NEEDED - nTasks(a))), deadline: a.warnUntil ? fmtD(a.warnUntil) : "the date we agree" }[k]));
   function mdGroups() {
@@ -2651,6 +2545,7 @@
     const t = mdTplObj(); if (!t?.id || !confirm(`Delete the template "${t.name}"?`)) return;
     try { await deleteDoc(doc(db, "templates", t.id)); await loadExtras(); mdTplOptions("b:blank"); mdApplyTpl(); } catch (e) { alert("Could not delete: " + e.message); }
   };
+  $("chatInvBtn").onclick = () => { const l = approved().filter(a => a.email); if (!l.length) return alert("No approved members have an email address yet."); openComposer({ ids: l.map(a => a.id), tpl: "chat", label: `${plural(l.length, "approved member")} with an email` }); };
   $("logBtn").onclick = () => { openComposer(); mdTab("log"); };
 
   // ================= STATISTICS: period, funnel, more charts, report =================

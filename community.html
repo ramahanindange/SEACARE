@@ -49,7 +49,9 @@
   .hero p{margin:16px 0 0;font-size:19px;max-width:32em}
   .side{display:flex;flex-direction:column;justify-content:center;padding:48px max(20px,calc((100vw - 1200px)/2 + 24px)) 48px 64px}
   .side>div{width:100%;max-width:440px}
-  .code{display:flex}.code input{border-right:0;min-width:0}.code button{flex:none;width:76px;border:1px solid #98a5b3;background:var(--soft);color:var(--navy);font-weight:700;cursor:pointer}
+  .seg{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 0 0 1px var(--navy);margin-bottom:10px}
+  .seg button{border:0;background:none;padding:15px 8px;font:700 20px/1 var(--hd);color:var(--navy);cursor:pointer}
+  .seg button[aria-selected=true]{background:var(--navy);color:#fff}
   label{display:block;font-weight:700;color:var(--navy);margin:20px 0 6px}
   input,textarea{width:100%;padding:13px 14px;border:1px solid #98a5b3;font:17px/1.45 Lato,sans-serif;color:var(--ink);border-radius:0;background:#fff}
   input:focus,textarea:focus{outline:3px solid rgba(5,140,235,.28);outline-offset:0;border-color:var(--blue)}
@@ -58,6 +60,10 @@
   #gBtn{width:100%;margin-top:24px}
   .join{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}
   .acts{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 10px}
+  .code{display:flex}.code input{border-right:0;min-width:0}.code button{flex:none;width:76px;border:1px solid #98a5b3;background:var(--soft);color:var(--navy);font-weight:700;cursor:pointer}
+  .needs{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px;color:var(--muted)}
+  .needs li{display:flex;align-items:center;gap:8px}.needs li::before{content:"";width:10px;height:10px;box-shadow:inset 0 0 0 1.5px #98a5b3}
+  .needs li.ok{color:var(--green)}.needs li.ok::before{background:var(--green);box-shadow:none}
   .house{background:var(--soft);padding:52px var(--pad) 60px}
   .house .rules{columns:2;column-gap:56px}
   .rules{margin:18px 0 0;padding:0;list-style:none}
@@ -183,25 +189,33 @@
     <div id="loading"><p>Opening the members' chat...</p></div>
 
     <div id="gate" class="hidden">
-      <h2>Member login</h2>
+      <div class="seg" role="tablist" aria-label="Log in or create an account">
+        <button type="button" role="tab" id="tabIn" aria-selected="true">Log in</button>
+        <button type="button" role="tab" id="tabNew" aria-selected="false">Create account</button>
+      </div>
       <form id="gForm" novalidate>
         <label for="gEmail">Approved email</label>
         <input id="gEmail" type="email" autocomplete="username" maxlength="160" aria-describedby="gEmailHint">
         <p class="hint" id="gEmailHint">The email address on your SEACARE membership.</p>
-        <label for="gPass">Login code</label>
-        <div class="code"><input id="gPass" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="100" aria-describedby="gPassHint"><button type="button" id="gShow" aria-pressed="false">Show</button></div>
-        <p class="hint" id="gPassHint">The private code SEACARE sent you. It looks like <span style="white-space:nowrap">SC-0000-XXXXXX</span>.</p>
+        <label for="gPass">Password</label>
+        <div class="code"><input id="gPass" type="password" autocomplete="current-password" maxlength="100" aria-describedby="gNeeds"><button type="button" id="gShow" aria-pressed="false">Show</button></div>
+        <div id="gNewBox" class="hidden">
+          <ul class="needs" id="gNeeds"><li data-n="len">At least 8 characters</li><li data-n="let">A letter</li><li data-n="num">A number</li></ul>
+          <label for="gPass2">Type the password again</label>
+          <input id="gPass2" type="password" autocomplete="new-password" maxlength="100">
+          <p class="hint">We will email you a link to confirm that the address is yours.</p>
+        </div>
         <button class="btn" id="gBtn">Log in</button>
         <p class="msg" id="gMsg" role="status"></p>
+        <button type="button" class="lnk" id="gForgot" style="margin-top:10px">I forgot my password</button>
       </form>
-      <p class="join">Lost your code, or never got one? Write to <a href="mailto:info@seacare.or.tz?subject=My%20chat%20login%20code">info@seacare.or.tz</a> from your membership email and we will send you a new one.</p>
-      <p style="margin:10px 0 0">Not a member yet? <a href="members">Apply for membership</a></p>
+      <p class="join">Not a member yet? <a href="members">Apply for membership</a></p>
     </div>
 
     <div id="verify" class="hidden">
       <h2>Confirm your email</h2>
-      <p>Press Send the link, open the email we send to <b id="vEmail"></b>, then come back to this page. If you cannot find it, look in your spam folder.</p>
-      <div class="acts"><button class="btn" id="vDone">I have confirmed it</button><button class="btn plain" id="vAgain">Send the link</button></div>
+      <p>We sent a confirmation link to <b id="vEmail"></b>. Open the email, press the link, then come back to this page. If you cannot find it, look in your spam folder.</p>
+      <div class="acts"><button class="btn" id="vDone">I have confirmed it</button><button class="btn plain" id="vAgain">Send it again</button></div>
       <p class="msg" id="vMsg" role="status"></p>
       <button class="lnk" data-out>Log out</button>
     </div>
@@ -280,7 +294,6 @@
     "Use Report on any message that worries you. The SEACARE team can remove messages and stop a member from posting."
   ];
   const ADMINS = ["info@seacare.or.tz", "kamiratiathumani@seacare.or.tz"];   // also set in the database rules
-  const STAFF = ["khansaahumoud@seacare.or.tz"];   // team members who use their own password instead of a code
   const PAGE = 40;
   // -----------------------------------------
 
@@ -307,23 +320,50 @@
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
   // ---------- Log in ----------
-  $("gShow").onclick = () => { const on = $("gPass").type === "password"; $("gPass").type = on ? "text" : "password"; $("gShow").textContent = on ? "Hide" : "Show"; $("gShow").setAttribute("aria-pressed", on); };
+  let isNew = false;
+  function mode(n) {
+    isNew = n; $("tabIn").setAttribute("aria-selected", !n); $("tabNew").setAttribute("aria-selected", n);
+    $("gNewBox").classList.toggle("hidden", !n); $("gForgot").classList.toggle("hidden", n);
+    $("gBtn").textContent = n ? "Create account" : "Log in"; $("gPass").autocomplete = n ? "new-password" : "current-password"; say("gMsg", "");
+  }
+  $("tabIn").onclick = () => mode(false); $("tabNew").onclick = () => mode(true);
+
+  const OKS = { len: p => p.length >= 8, let: p => /\p{L}/u.test(p), num: p => /\d/.test(p) };
+  $("gPass").oninput = () => document.querySelectorAll("[data-n]").forEach(l => l.classList.toggle("ok", OKS[l.dataset.n]($("gPass").value)));
+  $("gShow").onclick = () => { const on = $("gPass").type === "password"; $("gPass").type = $("gPass2").type = on ? "text" : "password"; $("gShow").textContent = on ? "Hide" : "Show"; $("gShow").setAttribute("aria-pressed", on); };
   const ERR = {
+    "auth/email-already-in-use": "This email already has an account. Choose Log in, or use \"I forgot my password\" there.",
     "auth/invalid-email": "That email address does not look right.",
+    "auth/weak-password": "Choose a longer password, at least 8 characters.",
+    "auth/password-does-not-meet-requirements": "Choose a stronger password with letters and numbers.",
     "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
-    "auth/network-request-failed": "No connection. Check your internet and try again."
+    "auth/network-request-failed": "No connection. Check your internet and try again.",
+    "auth/operation-not-allowed": "New accounts are not open yet. Please write to info@seacare.or.tz.",
+    "auth/admin-restricted-operation": "New accounts are not open yet. Please write to info@seacare.or.tz."
   };
-  const sendVerify = u => A.sendEmailVerification(u);
-  // Codes may be typed in small letters, with spaces or without the dashes
-  const tidy = c => { const m = c.replace(/[\s-]/g, "").toUpperCase().match(/^SC(\d{4,6})([A-HJKMNP-Z2-9]{6})$/); return m ? `SC-${m[1]}-${m[2]}` : c; };
+  async function sendVerify(u) {
+    try { await A.sendEmailVerification(u, { url: "https://seacare.or.tz/community" }); }
+    catch (e) { if (/continue-ur/.test(e.code || "")) await A.sendEmailVerification(u); else throw e; }
+  }
   $("gForm").onsubmit = async e => {
     e.preventDefault();
-    const em = $("gEmail").value.trim().toLowerCase(), pw = $("gPass").value.trim();
-    if (!em || !pw) return say("gMsg", "Fill in your email and login code.", "err");
-    $("gBtn").disabled = true; say("gMsg", "Logging in...");
-    try { await A.signInWithEmailAndPassword(auth, em, tidy(pw)); $("gPass").value = ""; say("gMsg", ""); }
-    catch (x) { say("gMsg", ERR[x.code] || "The email and login code do not match. Use your membership email and the full code SEACARE sent you.", "err"); }
+    const em = $("gEmail").value.trim().toLowerCase(), pw = $("gPass").value;
+    if (!em || !pw) return say("gMsg", "Fill in your email and password.", "err");
+    if (isNew && !Object.values(OKS).every(f => f(pw))) return say("gMsg", "Choose a password with at least 8 characters, including a letter and a number.", "err");
+    if (isNew && pw !== $("gPass2").value) return say("gMsg", "The two passwords are not the same. Type them again.", "err");
+    $("gBtn").disabled = true; say("gMsg", isNew ? "Creating your account..." : "Logging in...");
+    try {
+      if (isNew) { const c = await A.createUserWithEmailAndPassword(auth, em, pw); await sendVerify(c.user).catch(() => say("vMsg", "The email could not be sent. Press Send it again.", "err")); }
+      else await A.signInWithEmailAndPassword(auth, em, pw);
+      $("gPass").value = $("gPass2").value = ""; $("gPass").oninput(); mode(false);
+    } catch (x) { say("gMsg", ERR[x.code] || (isNew ? "The account could not be created. Please try again." : "Wrong email or password. If this is your first visit, choose Create account."), "err"); }
     $("gBtn").disabled = false;
+  };
+  $("gForgot").onclick = async () => {
+    const em = $("gEmail").value.trim().toLowerCase();
+    if (!em) return say("gMsg", "Type your email above first.", "err");
+    try { await A.sendPasswordResetEmail(auth, em); } catch (x) { if (/network|too-many|invalid-email/.test(x.code || "")) return say("gMsg", ERR[x.code], "err"); }
+    say("gMsg", "If that email has an account, a link to set a new password is on its way.", "ok");
   };
   document.querySelectorAll("[data-out]").forEach(b => b.onclick = () => A.signOut(auth));
   $("vAgain").onclick = async () => { try { await sendVerify(auth.currentUser); say("vMsg", "Sent. It can take a few minutes to arrive.", "ok"); } catch (x) { say("vMsg", ERR[x.code] || "It could not be sent. Try again shortly.", "err"); } };
@@ -346,8 +386,7 @@
 
   async function enter(u) {
     const email = (u.email || "").toLowerCase(), admin = ADMINS.includes(email);
-    // SEACARE staff who log in with their own password confirm their address once
-    if (!admin && !u.emailVerified && email.endsWith("@seacare.or.tz") && STAFF.includes(email)) { $("vEmail").textContent = email; return show("verify"); }
+    if (!admin && !u.emailVerified) { $("vEmail").textContent = email; return show("verify"); }
     leave(); show("loading");
     try {
       const s = await F.getDoc(F.doc(db, "chatCards", email)).catch(x => { if (x.code === "permission-denied") return null; throw x; });
