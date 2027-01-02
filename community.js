@@ -225,7 +225,7 @@ function avatar(name, key, staff) {
 const EMOJIS = {
   "Smileys": "😀 😃 😄 😁 😂 🤣 😊 😇 🙂 😉 😍 🥰 😋 😎 🤓 🤔 😮 😢 😭 😴 🤒 😅 🥳 🤩",
   "Hands and hearts": "👍 👎 👏 🙌 🙏 🤝 💪 👋 ✌️ 👌 🤞 ✋ ❤️ 🧡 💛 💚 💙 💜 💯 🎉 🔥 ⭐ ✅ ❌",
-  "Ocean and nature": "🌊 🐠 🐟 🐡 🦈 🐬 🐳 🐋 🐢 🐙 🦑 🦀 🦞 🦐 🐚 🪸 🌱 🌿 🌴 🌳 🌍 ☀️ 🌧️ 🌈",
+  "Ocean and nature": "🌊 🐠 🐟 🐡 🦈 🐬 🐳 🐋 🐢 🐙 🦑 🦀 🦞 🦐 🐚 🪸 🌱 🌿 🌴 🌳 🌍 ☀️ 🌧️",
   "Fieldwork": "🤿 ⛵ 🚤 🛶 🎣 🏖️ 🏝️ 🧤 🗑️ ♻️ 🔬 🧪 📸 🎥 📍 🗺️ 📅 ⏰ 📝 📚 🎓 💡 📢 🇹🇿"
 };
 const ONLY_EMOJI = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|\u200d|\ufe0f|\s)+$/u;
