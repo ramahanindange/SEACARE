@@ -46,8 +46,8 @@ function ask({ title, text = "", ok, red = false, input = false, cancel = true }
   const d = $("askDlg"); d.returnValue = ""; d.showModal(); (input ? $("askI") : red ? $("askNo") : $("askOk")).focus();
   return new Promise(r => d.addEventListener("close", () => r(d.returnValue === "ok" ? (input ? $("askI").value.trim() : true) : null), { once: true }));
 }
-$("rulesBtn").onclick = () => $("rulesDlg").showModal();
-$("modBtn").onclick = () => $("modDlg").showModal(); $("modX").onclick = () => $("modDlg").close();
+$("rulesBtn").onclick = () => closeMenu(() => $("rulesDlg").showModal());
+$("modBtn").onclick = () => closeMenu(() => $("modDlg").showModal()); $("modX").onclick = () => $("modDlg").close();
 const say = (id, t, cls = "") => { $(id).className = "msg " + cls; $(id).textContent = t; };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
@@ -114,7 +114,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && !$
 
 // ---------- Who is this? ----------
 let me = null, room = null, stops = [], roomStop = null;
-function leave() { stops.forEach(f => f()); stops = []; roomStop?.(); roomStop = null; me = null; room = null; for (const k in latest) delete latest[k]; document.body.classList.remove("room"); $("list").replaceChildren(); $("cText").value = ""; setReply(null); setPick(null); document.title = TITLE; }
+function leave() { stops.forEach(f => f()); stops = []; roomStop?.(); roomStop = null; me = null; room = null; for (const k in latest) delete latest[k]; document.body.classList.remove("menu", "slim"); $("list").replaceChildren(); $("cText").value = ""; setReply(null); setPick(null); document.title = TITLE; }
 const TITLE = document.title;
 A.onAuthStateChanged(auth, u => { leave(); clearTimeout(slow); $("gBtn").disabled = false; if (u) return enter(u); try { localStorage.removeItem("seacare-chat-in"); } catch {} show("gate"); });
 
@@ -132,7 +132,7 @@ async function enter(u) {
   $("meName").textContent = me.name; $("whoami").textContent = [me.role, me.memberNo].filter(Boolean).join(", ") || auth.currentUser.email; $("meAv").replaceChildren(avatar(me.name, me.memberNo, me.admin));
   $("modBtn").classList.toggle("hidden", !admin);
   store.set("seacare-chat-in", "1"); drawRooms(); show("chat");
-  const asked = ROOMS.find(r => r.id === location.hash.slice(1)); asked || !phone.matches ? openRoom(asked || ROOMS[0]) : showList();
+  openRoom(ROOMS.find(r => r.id === location.hash.slice(1)) || ROOMS[0]);
   stops.push(F.onSnapshot(F.doc(db, "stats", "members"), s => { const n = s.exists() ? s.data().count : 0; $("total").textContent = n ? `${n} approved member${n === 1 ? "" : "s"}` : ""; }, () => {}));
   watchOthers(); admin ? watchMod() : watchBlock();
 }
@@ -149,19 +149,31 @@ function drawRooms() {
   $("rooms").replaceChildren(...ROOMS.map(r => {
     const b = document.createElement("button"); b.type = "button"; b.dataset.room = r.id; b.style.backgroundImage = `url(img/chat/${r.id}-m.jpg)`; b.setAttribute("aria-current", r === room);
     const m = latest[r.id]; b.append(mk("b", "", r.name), mk("span", "", m ? `${m.uid === me.uid ? "You" : m.name.split(" ")[0]}: ${brief(m)}` : r.about));
-    if (unread.has(r.id)) b.append(mk("span", "new", "New")); b.onclick = () => openRoom(r); return b;
+    if (unread.has(r.id)) b.append(mk("span", "new", "New")); b.onclick = () => menuOpen() ? closeMenu(() => openRoom(r)) : openRoom(r); return b;
   }));
-  $("rooms").scrollTop = top; if (f) document.querySelector(`[data-room="${f}"]`)?.focus({ preventScroll: true });
+  $("dots").classList.toggle("new", unread.size > 0 || !!$("modBtn").querySelector("em")); $("rooms").scrollTop = top; if (f) document.querySelector(`[data-room="${f}"]`)?.focus({ preventScroll: true });
   document.title = (unread.size ? "New messages | " : "") + TITLE;
 }
-// Phones: first all rooms, then one room on the full screen. The phone's own Back button works too.
-function showList() {
-  document.querySelectorAll("dialog[open]").forEach(d => d.close()); roomStop?.(); roomStop = null; room = null; rows = []; setReply(null); setPick(null); emoOpen(false); $("cText").blur(); $("list").replaceChildren();
-  document.body.classList.remove("room"); drawRooms(); scrollTo(0, 0);
-}
-$("back").onclick = () => { if (history.state?.fromList) history.back(); else { history.replaceState(null, "", location.pathname + location.search); showList(); } };
-addEventListener("popstate", () => { if (!me) return; const r = ROOMS.find(x => x.id === location.hash.slice(1)); if (r) openRoom(r, true); else if (phone.matches) showList(); });
-phone.addEventListener("change", () => { if (!me) return; if (!phone.matches && !room) openRoom(ROOMS[0]); document.body.classList.toggle("room", !!room); });
+// Phones: General opens first. The three dots open the menu with the other rooms, rules and log out.
+// The phone's own Back button closes the menu, and goes from another room back to General.
+let goNext = null;
+const menuOpen = () => document.body.classList.contains("menu");
+function setMenu(on) { document.body.classList.toggle("menu", on); $("dots").setAttribute("aria-expanded", on); (on ? $("menuX") : $("dots")).focus({ preventScroll: true }); }
+function openMenu() { $("cText").blur(); emoOpen(false); history.pushState({ menu: true }, "", location.href); setMenu(true); }
+function closeMenu(next = null) { if (!menuOpen()) return next?.(); goNext = next; history.back(); }
+$("dots").onclick = openMenu; $("menuX").onclick = $("shade").onclick = () => closeMenu();
+document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen() && !document.querySelector("dialog[open]")) closeMenu(); });
+addEventListener("popstate", () => {
+  if (!me) return; const next = goNext; goNext = null;
+  if (menuOpen()) { setMenu(false); return next?.(); }
+  openRoom(ROOMS.find(x => x.id === location.hash.slice(1)) || ROOMS[0], true);
+});
+phone.addEventListener("change", () => { if (!phone.matches && menuOpen()) closeMenu(); if (room) $("phead").style.backgroundImage = `url(img/chat/${room.id}${phone.matches ? "-l" : ""}.jpg)`; });
+// The large picture becomes a slim bar while writing or reading older messages
+const slim = on => document.body.classList.toggle("slim", on);
+$("cText").addEventListener("focus", () => slim(true));
+let touchY = 0; $("list").addEventListener("touchstart", e => { touchY = e.touches[0].clientY; }, { passive: true });
+$("list").addEventListener("touchmove", e => { const L = $("list"); if (Math.abs(e.touches[0].clientY - touchY) > 24 && L.scrollHeight > L.clientHeight + 40) slim(true); }, { passive: true });
 // One small listener per room shows which rooms have something new
 function watchOthers() {
   unread.clear();
@@ -177,11 +189,10 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && me
 
 let size = PAGE, rows = [], seenAt = 0;
 function openRoom(r, back) {
-  if (r === room) return; const fromList = !room && phone.matches && !back && !location.hash.slice(1);
-  room = r; size = PAGE; rows = []; setReply(null); setPick(null); note(""); if (fromList) history.pushState({ fromList: true }, "", "#" + r.id); else if (!back) history.replaceState(history.state, "", "#" + r.id); document.body.classList.add("room"); if (phone.matches) scrollTo(0, 0);
-  seenAt = +(store.get(seenKey(r.id)) || 0); store.set(seenKey(r.id), Date.now()); unread.delete(r.id); drawRooms();
+  if (r === room) return; const push = phone.matches && !back && room === ROOMS[0]; slim(false);
+  room = r; size = PAGE; rows = []; setReply(null); setPick(null); note(""); if (push) history.pushState(null, "", "#" + r.id); else if (!back) history.replaceState(null, "", "#" + r.id);
   $("jump").classList.add("hidden");
-  $("phead").style.backgroundImage = `url(img/chat/${r.id}.jpg)`; $("cText").placeholder = "Write a message";
+  $("phead").style.backgroundImage = `url(img/chat/${r.id}${phone.matches ? "-l" : ""}.jpg)`; $("cText").placeholder = "Write a message";
   $("rName").textContent = r.name; $("rAbout").textContent = r.about; composer(); listen(true);
 }
 function composer() {
@@ -385,7 +396,7 @@ const block = async (uid, name) => await ask({ title: `Block ${name}?`, text: "T
 const watchBlock = () => stops.push(F.onSnapshot(F.doc(db, "chatBlocks", me.uid), s => { if (me) { me.blocked = s.exists(); composer(); if (rows.length) draw(); } }, () => {}));
 function watchMod() {
   stops.push(F.onSnapshot(F.query(F.collection(db, "chatReports"), F.orderBy("createdAt", "desc"), F.limit(50)), s => {
-    $("repN").textContent = s.size; $("modBtn").textContent = "Moderation"; if (s.size) $("modBtn").append(mk("em", "", s.size));
+    $("repN").textContent = s.size; $("modBtn").textContent = "Moderation"; if (s.size) $("modBtn").append(mk("em", "", s.size)); drawRooms();
     $("repList").replaceChildren(...(s.size ? s.docs.map(x => {
       const r = x.data(), el = mk("div", "rep"); el.append(mk("b", "", `${r.author} in ${ROOMS.find(q => q.id === r.room)?.name || r.room}`), mk("p", "", r.text || "(no text)"), mk("p", "hint", `Reported by ${r.by}${r.reason ? ": " + r.reason : ""}`));
       const b = (t, f) => { const k = mk("button", "lnk", t); k.onclick = f; el.append(k); };

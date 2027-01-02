@@ -104,7 +104,7 @@
   .pane{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
   .phead{color:#fff;padding:30px 28px 18px;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--navy) center/cover no-repeat;position:relative;flex:none}
   .phead::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,26,52,.86),rgba(6,26,52,.42) 62%,rgba(6,26,52,.12))}
-  .phead>*{position:relative}.phead #back{display:none}
+  .phead>*{position:relative}.pb,#dots,#menuX,.shade,.tools .site{display:none}
   .phead h2{font-size:34px;color:#fff;margin:0}.phead p{margin:3px 0 0}
   .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 0 22px}
   .older{display:block;margin:8px auto}
@@ -181,26 +181,40 @@
     .side>div{max-width:560px;margin:0 auto}
     .house{padding-top:40px;padding-bottom:44px}.house .rules{columns:1}
     .chat{padding:0}
-    .grid{display:block;height:auto;box-shadow:none;background:none}
     .splash{min-height:calc(100vh - 112px)}
-    /* all rooms */
-    .bar{min-height:calc(100dvh - 112px)}
-    .bt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:15px 16px 13px}.bt h1{font-size:28px}.bt p{margin:0}
-    .rooms{overflow:visible}
-    .rooms button{flex:1 0 116px;min-height:116px;max-height:210px;padding:14px 16px 14px;border-bottom-width:3px}
-    .rooms b{font-size:27px}.rooms span{font-size:16px}
-    .rooms button[aria-current=true]{box-shadow:none}.rooms button[aria-current=true]::before{left:0}
-    .rooms .new{right:14px;top:14px;font-size:17px}
-    .me{padding:14px 16px 4px;border-top:0}.tools{padding:0 16px 12px}.tools .lnk{font-size:16px;padding:9px 0}
-    .pane{display:none}
-    /* one room, full screen */
-    body.room seacare-header,body.room seacare-footer,body.room .bar{display:none}
-    body.room{overflow:hidden}
-    body.room .pane{background:#fff;display:flex;height:100vh;height:100dvh}
-    .phead{min-height:76px;padding:10px 16px 10px 6px;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px}
-    .phead #back{display:grid;place-items:center;width:48px;height:52px;flex:none;border:0;background:none;color:#fff;cursor:pointer;padding:0}
-    .phead svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
-    .phead div{min-width:0}.phead h2{font-size:27px;line-height:1}.phead p{font-size:15px;line-height:1.3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body.in{overflow:hidden}
+    body.in seacare-header,body.in seacare-footer{display:none}
+    .grid{display:block;height:auto;box-shadow:none}
+    .pane{height:100vh;height:100dvh}
+    /* one large picture at the top. It becomes a slim bar while writing or reading older messages */
+    .phead{height:33vh;height:33dvh;min-height:170px;max-height:300px;padding:0;background-position:center;transition:height .22s ease,min-height .22s ease}
+    .phead::before{background:linear-gradient(0deg,rgba(5,22,46,.88),rgba(5,22,46,.16) 58%,rgba(5,22,46,.5))}
+    .pb{display:flex;align-items:center;gap:9px;position:absolute;left:14px;top:12px;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+    .pb img{width:42px;height:42px;display:block}.pb b{font:800 25px/1 var(--hd);letter-spacing:.01em}
+    .pt{padding:0 16px 15px;min-width:0;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+    .phead h2{font-size:38px;line-height:1}.phead p{font-size:17px;line-height:1.35;margin-top:4px}
+    .phead #dots{display:grid;place-items:center;position:absolute;right:8px;top:8px;width:50px;height:50px;padding:0;border:0;background:rgba(5,22,46,.5);color:#fff;cursor:pointer}
+    #dots svg{width:26px;height:26px;fill:currentColor}
+    #dots.new::after{content:"";position:absolute;right:5px;top:5px;width:13px;height:13px;background:var(--orange);box-shadow:0 0 0 2px var(--navy)}
+    body.slim .phead{height:66px;min-height:66px}
+    body.slim .pb b,body.slim .phead p{display:none}
+    body.slim .pt{padding:0 66px 19px 68px}body.slim .phead h2{font-size:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* menu behind the three dots */
+    .shade{display:block;position:fixed;inset:0;z-index:20;background:rgba(5,22,46,.62);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+    .bar{position:fixed;z-index:21;top:0;right:0;bottom:0;width:min(88vw,370px);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+    body.menu .shade{opacity:1;visibility:visible}body.menu .bar{transform:none;visibility:visible}
+    .bt{padding:20px 64px 16px 18px;position:relative;flex:none}.bt h1{font-size:29px}.bt p{margin-top:5px}
+    #menuX{display:grid;place-items:center;position:absolute;right:8px;top:10px;width:50px;height:50px;border:0;background:none;color:#fff;padding:0;cursor:pointer}
+    #menuX svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6}
+    .rooms{flex:none;overflow:visible;border-top:1px solid rgba(255,255,255,.16)}
+    .rooms button{flex:none;min-height:80px;max-height:none;justify-content:center;padding:10px 16px 10px 132px;border-bottom:1px solid rgba(255,255,255,.16);background-size:98px 58px;background-position:18px center;text-shadow:none}
+    .rooms button::before{display:none}
+    .rooms button[aria-current=true]{background-color:var(--blue);box-shadow:none}
+    .rooms b{font-size:22px;padding-right:44px}.rooms span{font-size:15px;color:#d3dfeb}.rooms button[aria-current=true] span{color:#fff}
+    .rooms .new{right:14px;top:12px;font-size:15px;color:#fff}
+    .me{padding:18px 18px 10px;border-top:0;flex:none}
+    .tools{flex-direction:column;flex-wrap:nowrap;padding:0 18px 22px;flex:none}
+    .tools .lnk{display:block;text-align:left;font-size:17px;padding:12px 0;text-decoration:none;border-top:1px solid rgba(255,255,255,.16)}
     .day{margin-left:16px;margin-right:16px}
     .m{grid-template-columns:38px minmax(0,1fr);gap:0 12px;padding-left:16px;padding-right:16px}
     .m .av{width:38px;height:38px;font-size:18px}
@@ -275,14 +289,15 @@
 
 <main id="chat" class="chat hidden">
   <div class="grid">
-    <div class="bar">
-      <div class="bt"><h1>Members' chat</h1><p id="total"></p></div>
+    <div class="shade" id="shade"></div>
+    <div class="bar" id="bar">
+      <div class="bt"><h1>Members' chat</h1><p id="total"></p><button type="button" id="menuX" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
       <nav class="rooms" id="rooms" aria-label="Chat rooms"></nav>
       <div class="me"><div id="meAv"></div><div><b id="meName"></b><span id="whoami"></span></div></div>
-      <div class="tools"><button class="lnk hidden" id="modBtn">Moderation</button><button class="lnk" id="rulesBtn">Rules</button><button class="lnk" data-out>Log out</button></div>
+      <div class="tools"><button class="lnk hidden" id="modBtn">Moderation</button><button class="lnk" id="rulesBtn">Rules</button><a class="lnk site" href="/">SEACARE website</a><button class="lnk" data-out>Log out</button></div>
     </div>
     <section class="pane" aria-labelledby="rName">
-      <div class="phead" id="phead"><button type="button" id="back" aria-label="Back to all rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><h2 id="rName"></h2><p id="rAbout"></p></div></div>
+      <div class="phead" id="phead"><span class="pb" aria-hidden="true"><img src="img/icon-192.png" alt=""><b>SEACARE</b></span><div class="pt"><h2 id="rName"></h2><p id="rAbout"></p></div><button type="button" id="dots" aria-label="Menu: other rooms, rules and log out" aria-expanded="false" aria-controls="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v4h-4zM10 10h4v4h-4zM10 17h4v4h-4z"/></svg></button></div>
       <div class="list" id="list" tabindex="0" aria-label="Messages"></div>
       <button class="btn blue jump hidden" id="jump">New messages</button>
       <div class="comp">
@@ -312,6 +327,6 @@
 
 <seacare-footer></seacare-footer>
 
-<script type="module" src="community.js?v=4"></script>
+<script type="module" src="community.js?v=5"></script>
 </body>
 </html>
