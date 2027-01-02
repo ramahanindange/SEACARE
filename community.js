@@ -58,7 +58,7 @@ function mode(n) {
   $("gNewBox").classList.toggle("hidden", !n); $("gForgot").classList.toggle("hidden", n);
   $("gBtn").textContent = n ? "Create account" : "Log in"; $("gPass").autocomplete = n ? "new-password" : "current-password"; say("gMsg", "");
 }
-$("tabIn").onclick = () => mode(false); $("tabNew").onclick = () => mode(true);
+$("tabIn").onclick = () => mode(false); $("tabNew").onclick = () => mode(true); if (location.hash === "#new") mode(true);
 
 // Must match Firebase > Authentication > Settings > Password policy
 const NEED = "Choose a password with at least 10 characters, including a capital letter, a small letter and a number.";

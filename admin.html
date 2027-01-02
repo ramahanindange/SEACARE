@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://apis.google.com; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net https://www.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://apis.google.com; connect-src 'self' https://mail.seacare.or.tz https://*.googleapis.com https://www.google.com https://www.recaptcha.net https://www.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location.replace(window.self.location.href); } catch (e) {} }</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -719,6 +719,8 @@
     .chk4,.revbox{grid-template-columns:1fr}.perbar .btn{width:100%}
     .pv-acts .btn{padding:6px 8px;font-size:13px}
   }
+  .invbar{border-left:5px solid #0672b8;background:#f3f7fa;padding:16px 20px;margin:0 0 18px}.invbar b{font-size:18px}.invbar p{margin:4px 0 0}.invbar .btn{margin-top:12px}
+  .invbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#f3f7fa;border-left:5px solid #0672b8;padding:12px 16px;margin:14px 0}
 </style>
 </head>
 <body>
@@ -842,12 +844,12 @@
             </div>
             <div class="tools mem-only">
               <button class="btn ok" id="mailAllBtn"><svg><use href="#i-mail"/></svg>Email members</button>
-              <button class="btn sec" id="chatInvBtn">Invite to members' chat</button>
               <button class="btn sec" id="copyAllBtn"><svg><use href="#i-copy"/></svg>Copy emails shown</button>
               <button class="btn sec" id="logBtn">Sent emails</button>
               <p class="mailnote">Choose who gets it, pick a template and send one email to everyone in BCC, or a personal email to each member.</p>
             </div>
           </div>
+          <div id="inviteBar" class="invbar hidden"></div>
           <div id="flags"></div>
           <div class="bulk" id="bulk">
             <label class="selall"><input type="checkbox" id="selAll"> <span id="selN">Select all shown</span></label>
@@ -1015,7 +1017,7 @@
   });
 </script>
 <script type="module">
-  import { SDK, getSeacareApp } from "./firebase-config.js?v=13"; /* v4 */
+  import { SDK, getSeacareApp, RECAPTCHA_SITE_KEY } from "./firebase-config.js?v=13"; /* v6 */
   const sz = b => (b || 0) >= 1048576 ? ((b || 0) / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
   const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } = await import(`${SDK}/firebase-auth.js`);
   const { getFirestore, collection, getDocs, query, orderBy, where, doc, runTransaction, updateDoc, deleteDoc, setDoc, addDoc, serverTimestamp, writeBatch } = await import(`${SDK}/firebase-firestore.js`);
@@ -1569,6 +1571,7 @@
           ${warnedOpen(a) || missed(a) ? `<div class="dqnote" style="border-left-color:${missed(a) ? "#c0392b" : "#d8820c"}"><b>Warning sent</b>${a.warnedAt?.toDate ? " on " + a.warnedAt.toDate().toLocaleDateString("en-GB") : ""}. Deadline to reach ${TASKS_NEEDED} tasks: <b>${fmtD(a.warnUntil)}</b>${missed(a) ? " (passed)" : ` (${daysTo(a.warnUntil)} days left)`}.${a.warnNote ? " " + esc(a.warnNote) : ""}</div>` : ""}
           ${a.status === "disqualified" ? `<div class="dqnote"><b>Disqualified</b> ${a.disqualifiedAt ? "on " + a.disqualifiedAt.toDate().toLocaleDateString("en-GB") : ""}${a.disqualifyReason ? ": " + esc(a.disqualifyReason) : ""}. Tasks completed: ${nTasks(a)} of ${TASKS_NEEDED}.</div>` : ""}
           ${a.status === "approved" || a.status === "disqualified" ? taskBox(a) : ""}
+          ${inviteBox(a)}
           <div class="files" data-files="${esc(a.id)}"><span class="sub">Loading attachments...</span></div>
           ${memberNow(a) ? "" : reviewBlocks(a)}
           <div class="actions">
@@ -1584,6 +1587,55 @@
           </div>
         </div>
       </div>`).join("") : `<div class="empty">${filtersOn() ? "No one matches these filters." : "Nothing here yet."}</div>`;
+  }
+
+  // ================= AUTOMATIC WELCOME AND CHAT EMAIL =================
+  // Sent from info@seacare.or.tz by a small program on the SEACARE hosting (chat-invite.php).
+  // It reads the member from the database itself and only accepts SEACARE staff.
+  const MAILER = "https://mail.seacare.or.tz/chat-invite.php";
+  const mailOf = a => String(a.email || "").trim().toLowerCase();
+  const notInvited = a => a.status === "approved" && !!mailOf(a) && (!a.chatInvitedAt || (a.chatInviteTo && a.chatInviteTo !== mailOf(a)));
+  async function sendInvite(a) {
+    const { initializeAppCheck, getToken, ReCaptchaEnterpriseProvider } = await import(`${SDK}/firebase-app-check.js`);
+    const check = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+    const [idToken, ac] = await Promise.all([auth.currentUser.getIdToken(), getToken(check)]);
+    let r, j = {};
+    try { r = await fetch(MAILER, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken, appCheck: ac.token, appId: a.id }) }); j = await r.json(); }
+    catch { throw new Error("The SEACARE mail sender did not answer. Check your internet and try again."); }
+    if (!r.ok || !j.ok) throw new Error(j.error || "The email was not sent.");
+    const upd = { chatInvitedAt: serverTimestamp(), chatInviteTo: mailOf(a) };
+    await updateDoc(doc(db, "applications", a.id), upd).catch(e => console.warn("Invitation date not saved:", e.message));
+  }
+  // After an approval. The approval itself always stands, even if the email fails.
+  const inviteFailed = new Map(), inviteSent = new Set();
+  async function autoInvite(a) {
+    if (!mailOf(a)) return;
+    try { await sendInvite(a); inviteSent.add(a.id); inviteFailed.delete(a.id); } catch (e) { inviteFailed.set(a.id, e.message); console.warn(a.fullName, e.message); }
+  }
+  // Tells the administrator what happened to the emails of these members
+  function inviteReport(ids) {
+    const l = ids.map(byId).filter(Boolean), ok = l.filter(a => inviteSent.has(a.id)), bad = l.filter(a => inviteFailed.has(a.id)), none = l.filter(a => !mailOf(a));
+    return [ok.length ? `The welcome and community chat email was sent automatically to ${ok.length === 1 ? ok[0].email : plural(ok.length, "member")}.` : "",
+      bad.length ? `The email could NOT be sent to ${bad.map(a => a.fullName).join(", ")}: ${inviteFailed.get(bad[0].id)}\nYou can send it again from the member's record.` : "",
+      none.length ? `No email address: ${none.map(a => a.fullName).join(", ")}. Add one with Edit details and the email goes out by itself.` : ""].filter(Boolean).join("\n\n");
+  }
+  async function inviteAll(btn) {
+    const list = approved().filter(notInvited); if (!list.length) return;
+    if (!confirm(`Send the welcome and community chat email from info@seacare.or.tz to ${plural(list.length, "member")}?\n\n${list.map(a => "• " + a.fullName + " (" + a.email + ")").join("\n")}`)) return;
+    btn.disabled = true;
+    for (const [i, a] of list.entries()) { btn.textContent = `Sending ${i + 1} of ${list.length}...`; await autoInvite(a); }
+    await load(); alert(inviteReport(list.map(a => a.id)));
+  }
+  function renderInviteBar() {
+    const el = $("inviteBar"), on = ROLE === "admin" && view === "members" && tab === "approved"; el.classList.toggle("hidden", !on); if (!on) return;
+    const all = approved(), wait = all.filter(notInvited), none = all.filter(a => !mailOf(a)), ok = all.length - wait.length - none.length;
+    el.innerHTML = `<b>Community chat emails</b><p>${ok ? `${plural(ok, "member")} invited. ` : ""}${wait.length ? `${plural(wait.length, "member")} not invited yet. ` : ""}New members are emailed automatically when you approve or add them.${none.length ? ` Add an email address for ${none.map(a => esc(a.fullName)).join(", ")}.` : ""}</p>${wait.length ? `<button class="btn ok" type="button" data-inviteall>Send to ${wait.length === 1 ? "this member" : "these " + wait.length + " members"}</button>` : ""}`;
+  }
+  $("inviteBar").addEventListener("click", e => { const b = e.target.closest("[data-inviteall]"); if (b) inviteAll(b); });
+  function inviteBox(a) {
+    if (a.status !== "approved" || ROLE === "coord") return "";
+    const d = a.chatInvitedAt?.toDate?.(), again = d && !notInvited(a);
+    return `<div class="invbox"><b>Community chat</b>${!mailOf(a) ? "<span>Add an email address with Edit details, and the invitation goes out by itself.</span>" : `<span>${again ? `Invited on ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : "Not invited yet"}</span><button class="btn ${again ? "sec" : "ok"}" type="button" data-act="chatinvite">${again ? "Send again" : "Send invitation"}</button>`}</div>`;
   }
 
   // ================= ASSIGNMENTS =================
@@ -1843,6 +1895,7 @@
     try {
       if (act === "profile") { done(); return go("profile", a.id); }
       if (act === "mail") { done(); return openComposer({ ids: [a.id], tpl: a.status === "rejected" ? "rejected" : a.status === "info" ? "info" : "blank" }); }
+      if (act === "chatinvite") { el.textContent = "Sending..."; await sendInvite(a); await refresh(a.id); alert(`The email was sent to ${a.email} from info@seacare.or.tz.`); return; }
       if (await reviewAct(act, a, el, card)) { if (act !== "saverev") done(); return; }
       if (act === "approve") await approve(a);
       if (act === "warn") {
@@ -1961,7 +2014,7 @@
       tx.update(appRef, upd);
       if (email !== old) { if (old) tx.delete(doc(db, "emailIndex", old)); if (email) tx.set(doc(db, "emailIndex", email), { appId: a.id }); }
     });
-    if (a.status === "approved") await syncStats();
+    if (a.status === "approved") { await syncStats(); if (email && email !== old) { await autoInvite({ ...a, email }); if (inviteFailed.has(a.id)) alert(`The details are saved, but the chat email was not sent.\n\n${inviteFailed.get(a.id)}`); } }
   }
 
   function reopen(id) {
@@ -1999,17 +2052,19 @@
   }
 
   async function approve(a, extra = {}) {
+    let done = false;
     await runTransaction(db, async (tx) => {
-      const statsRef = doc(db, "stats", "members"), appRef = doc(db, "applications", a.id);
+      done = false; const statsRef = doc(db, "stats", "members"), appRef = doc(db, "applications", a.id);
       const [s, cur] = [await tx.get(statsRef), await tx.get(appRef)];
       if (cur.data().status === "approved") return;
       const last = s.exists() ? (s.data().lastNo || s.data().count || 0) : 0;
-      const next = last + 1;
+      const next = last + 1; done = true;
       tx.set(statsRef, { lastNo: next, updatedAt: serverTimestamp() }, { merge: true });
       tx.update(appRef, { status: "approved", memberNo: "SC-" + String(next).padStart(4, "0"),
                           decidedAt: serverTimestamp(), decidedBy: auth.currentUser.email, ...extra });
     });
     await syncStats();
+    if (done) await autoInvite(a);
   }
 
   // Recount approved members (total and per category) straight from the approved list
@@ -2091,6 +2146,7 @@
       });
       if (email) tx.set(doc(db, "emailIndex", email), { appId: appRef.id });
     });
+    if (email) await autoInvite({ id: appRef.id, email, fullName: m.name });
     return appRef.id;
   }
 
@@ -2104,10 +2160,10 @@
     if (!m.name.trim()) { $("addMsg").style.color = "var(--red)"; $("addMsg").textContent = "Please type the member's full name."; return; }
     btn.disabled = true;
     try {
-      await addExisting(m);
+      const newId = await addExisting(m);
       clearAdd();
       await load(); await syncStats();
-      $("addMsg").textContent = `${m.name.trim()} was added to Approved members.`;
+      $("addMsg").textContent = `${m.name.trim()} was added to Approved members. ${inviteReport([newId])}`;
       $("mName").focus();
     } catch (e) { $("addMsg").style.color = "var(--red)"; $("addMsg").textContent = e.message; }
     btn.disabled = false;
@@ -2181,6 +2237,7 @@
 
   // ---------- auto-flags on the members list ----------
   function renderFlags() {
+    renderInviteBar();
     const box = $("flags");
     if (view === "applications") {
       const p = apps.filter(a => a.status === "pending"), w7 = p.filter(a => waitDays(a) >= 7), w3 = p.filter(a => waitDays(a) >= 3 && waitDays(a) < 7);
@@ -2316,6 +2373,7 @@
         ${a.phone ? `<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${waNumber(a.phone)}">WhatsApp</a>` : ""}
         <button class="btn ghost" data-act="edit">Edit details</button>
       </div>
+      ${inviteBox(a)}
       <div class="grid2">
         <div class="card"><h3>Details</h3>
           <div class="dgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -2557,7 +2615,6 @@
     const t = mdTplObj(); if (!t?.id || !confirm(`Delete the template "${t.name}"?`)) return;
     try { await deleteDoc(doc(db, "templates", t.id)); await loadExtras(); mdTplOptions("b:blank"); mdApplyTpl(); } catch (e) { alert("Could not delete: " + e.message); }
   };
-  $("chatInvBtn").onclick = () => { const l = approved().filter(a => a.email); if (!l.length) return alert("No approved members have an email address yet."); openComposer({ ids: l.map(a => a.id), tpl: "chat", label: `${plural(l.length, "approved member")} with an email` }); };
   $("logBtn").onclick = () => { openComposer(); mdTab("log"); };
 
   // ================= STATISTICS: period, funnel, more charts, report =================
@@ -2813,7 +2870,7 @@
       await approve(a, { review: { checks, by: me, at: new Date().toISOString() }, log: withLog(a, "approve", "All review checks done") });
       await refresh(a.id);
       const b = byId(a.id);
-      if (b && (b.email || b.phone) && confirm(`${b.fullName} is now member ${b.memberNo}.\n\nOpen a welcome email?`)) openComposer({ ids: [b.id], tpl: "welcome" });
+      if (b) alert(`${b.fullName} is now member ${b.memberNo}.\n\n${inviteReport([b.id])}`);
       return true;
     }
     if (act === "confirmrej") {
@@ -2861,7 +2918,7 @@
       catch (err) { alert("Some approvals failed: " + err.message); }
       b.disabled = false; sel.clear(); await load();
       const ids = ok.map(a => a.id);
-      if (confirm(`${plural(ids.length, "new member")} approved.\n\nOpen welcome emails?`)) openComposer({ ids, tpl: "welcome", label: plural(ids.length, "new member") });
+      alert(`${plural(ids.length, "new member")} approved.\n\n${inviteReport(ids)}`);
     } else {
       const r = prompt(`Reject ${plural(list.length, "application")}?\n\n${list.map(a => "• " + a.fullName).join("\n")}\n\nReason (the applicants can be told this):`, REASONS[0]);
       if (r === null || !r.trim()) return;
